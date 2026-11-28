@@ -1,11 +1,8 @@
-From 6df43f9f22dc20681ae065a3f0688b50902a607b Mon Sep 17 00:00:00 2001
+From 45591a3f8aff7d34da1f7b787cbb596a1100fdee Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 27 Sep 2026 17:48:39 +0800
-Subject: [PATCH] kernel: app_profile: guard cap_ambient cred handling
+Subject: [PATCH 26/88] kernel: app_profile: guard cap_ambient cred handling
 
----
- kernel/policy/app_profile.c | 2 ++
- 1 file changed, 2 insertions(+)
 
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
 index 43443137..cf6d7a3e 100644

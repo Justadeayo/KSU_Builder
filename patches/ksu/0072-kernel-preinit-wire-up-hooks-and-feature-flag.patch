@@ -1,13 +1,8 @@
-From 552bedfc95278217d39326a685be24469d989244 Mon Sep 17 00:00:00 2001
+From 24b5327dc2f8ccf1a501999a22cbc878f765b376 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 20:18:14 +0800
-Subject: [PATCH] kernel: preinit: wire up hooks and feature flag
+Subject: [PATCH 72/88] kernel: preinit: wire up hooks and feature flag
 
----
- kernel/feature/sucompat.c         | 4 ++++
- kernel/runtime/ksud_integration.c | 1 +
- kernel/supercall/dispatch.c       | 3 +++
- 3 files changed, 8 insertions(+)
 
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
 index b61c21c7..bfc98097 100644

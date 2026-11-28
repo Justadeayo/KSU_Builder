@@ -1,11 +1,8 @@
-From d523458b860d069f187a57c91ec78156d6867285 Mon Sep 17 00:00:00 2001
+From bb14cc757a294d0e70a454ba792581635e18472a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 16 Nov 2025 09:07:13 +0800
-Subject: [PATCH] kernel: allowlist: move allowlist handling to kthread
+Subject: [PATCH 43/88] kernel: allowlist: move allowlist handling to kthread
 
----
- kernel/policy/allowlist.c | 23 +++++++++++++++++++----
- 1 file changed, 19 insertions(+), 4 deletions(-)
 
 diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 index 26c70223..c17f28de 100644

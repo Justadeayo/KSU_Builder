@@ -1,11 +1,8 @@
-From cc876b47a829eff79908ab25618a6892693edf0b Mon Sep 17 00:00:00 2001
+From 3cb2df58eebc353c63c940f4131ded22d69e65ba Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 11 Jul 2026 09:26:54 +0800
-Subject: [PATCH] workflows: restore ksuinit and LKM workflow
+Subject: [PATCH 84/88] workflows: restore ksuinit and LKM workflow
 
----
- .github/workflows/build-manager.yml | 10 ++++++++--
- 1 file changed, 8 insertions(+), 2 deletions(-)
 
 diff --git a/.github/workflows/build-manager.yml b/.github/workflows/build-manager.yml
 index 3ee2b735..a8adfea2 100644

@@ -1,14 +1,11 @@
-From bfd0a7605c25c9a80daa76ea1065272507d8314a Mon Sep 17 00:00:00 2001
+From bc8a02c1780e74b09e0bb5e1c54ede4d466ac67c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 24 Sep 2026 11:21:43 +0800
-Subject: [PATCH] kernel: feature: umount: adjust for downstream
+Subject: [PATCH 62/88] kernel: feature: umount: adjust for downstream
 
----
- kernel/feature/kernel_umount.c | 26 ++++++++++++++++++++++++++
- 1 file changed, 26 insertions(+)
 
 diff --git a/kernel/feature/kernel_umount.c b/kernel/feature/kernel_umount.c
-index e883b95f..3297df60 100644
+index 66646a1e..0c01801d 100644
 --- a/kernel/feature/kernel_umount.c
 +++ b/kernel/feature/kernel_umount.c
 @@ -21,6 +21,7 @@ static const struct ksu_feature_handler kernel_umount_handler = {

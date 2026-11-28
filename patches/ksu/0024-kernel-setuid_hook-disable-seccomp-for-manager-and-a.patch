@@ -1,17 +1,9 @@
-From 3e5f71a8a97bed49f32199e1e986f56f3bf8b511 Mon Sep 17 00:00:00 2001
+From 0fcc2993676557566d94984fdf7b8e1bbc613f43 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 2 Nov 2025 00:14:07 +0800
-Subject: [PATCH] kernel: setuid_hook: disable seccomp for manager and allowed uids
+Subject: [PATCH 24/88] kernel: setuid_hook: disable seccomp for manager and
+ allowed uids
 
----
- kernel/hook/lsm_hooks_list.c        |  4 ++++
- kernel/hook/lsm_hooks_manual.c      |  4 ++++
- kernel/hook/lsm_hooks_static.c      |  8 +++++++
- kernel/hook/lsm_hooks_ultralegacy.c |  4 ++++
- kernel/hook/setuid_hook.c           | 36 +++++++++++++++++++++++++++++
- kernel/ksu.c                        |  3 ++-
- 6 files changed, 58 insertions(+), 1 deletion(-)
- create mode 100644 kernel/hook/setuid_hook.c
 
 diff --git a/kernel/hook/lsm_hooks_list.c b/kernel/hook/lsm_hooks_list.c
 index f6143aa2..bbef4201 100644

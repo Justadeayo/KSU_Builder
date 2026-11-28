@@ -1,11 +1,9 @@
-From fa831dba4dba33149d201deb1c550c1ebb89ddb2 Mon Sep 17 00:00:00 2001
+From afcbbd744ce3da3d8e26fccaa0be55b9f6d70857 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 27 May 2026 23:16:22 +0800
-Subject: [PATCH] kernel: ksud: handle early newfstat module_rc size injection
+Subject: [PATCH 48/88] kernel: ksud: handle early newfstat module_rc size
+ injection
 
----
- kernel/runtime/ksud_integration.c | 40 ++++++++++++++++++++++++++++++-
- 1 file changed, 39 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
 index 7b46b66b..458317eb 100644

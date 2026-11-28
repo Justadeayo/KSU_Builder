@@ -1,16 +1,8 @@
-From 677a2d9180518fba0642b6c9905176aeebc8fa82 Mon Sep 17 00:00:00 2001
+From ba49b7ca6463153a08e6ee734cabd6f391456074 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 25 Nov 2026 11:11:22 +0100
-Subject: [PATCH] susfs: link fixes
+Subject: [PATCH 87/88] susfs: link fixes
 
----
- kernel/Makefile               |   4 ++
- kernel/feature/sucompat.c     |  22 ++++---
- kernel/feature/susfs_compat.c | 112 ++++++++++++++++++++++++++++++++++
- kernel/ksu.c                  |   4 ++
- kernel/selinux/rules.c        |  13 ++++
- 5 files changed, 148 insertions(+), 7 deletions(-)
- create mode 100644 kernel/feature/susfs_compat.c
 
 diff --git a/kernel/Makefile b/kernel/Makefile
 index 6687c3bd..8ad724ff 100644
@@ -107,7 +99,7 @@ index d883be0f..676b3cee 100644
  	return 0;
 diff --git a/kernel/feature/susfs_compat.c b/kernel/feature/susfs_compat.c
 new file mode 100644
-index 00000000..46ce4a71
+index 00000000..625fc66c
 --- /dev/null
 +++ b/kernel/feature/susfs_compat.c
 @@ -0,0 +1,102 @@

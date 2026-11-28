@@ -1,12 +1,9 @@
-From 342e2dda487162593b0c3b1d4a276f9d7027401c Mon Sep 17 00:00:00 2001
+From a388426ccc6cd34a9e2583585f9eb35163139e0b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 17 Apr 2026 13:37:22 +0800
-Subject: [PATCH] kernel: sucompat: rework sucompat and add manual hook support
+Subject: [PATCH 52/88] kernel: sucompat: rework sucompat and add manual hook
+ support
 
----
- kernel/Kconfig            |   9 +
- kernel/feature/sucompat.c | 418 +++++++++++++++++++++++++++++++++++++-
- 2 files changed, 426 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index 87490757..0eaedd93 100644

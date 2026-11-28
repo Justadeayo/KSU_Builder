@@ -1,12 +1,9 @@
-From b6d35eff350e46f42d2a6a5c4b9b5520ed977659 Mon Sep 17 00:00:00 2001
+From 28f63061fc78947b2c6608e8bc6922b8185a1b89 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 16 Nov 2025 09:05:16 +0800
-Subject: [PATCH] kernel: app_profile: shim escape_with_root_profile via kthread_escape
+Subject: [PATCH 41/88] kernel: app_profile: shim escape_with_root_profile via
+ kthread_escape
 
----
- kernel/policy/app_profile.c | 17 +++++++++++++++--
- kernel/policy/app_profile.h |  2 ++
- 2 files changed, 17 insertions(+), 2 deletions(-)
 
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
 index cf6d7a3e..15c710c6 100644

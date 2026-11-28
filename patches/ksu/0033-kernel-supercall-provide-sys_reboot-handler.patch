@@ -1,11 +1,8 @@
-From 1149462c5f9538041b0330a0ca2443aaf8e50b55 Mon Sep 17 00:00:00 2001
+From bf42bb3634e58ab538ac5cc5533903a6f061bf11 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 31 Oct 2025 05:20:15 +0800
-Subject: [PATCH] kernel: supercall: provide sys_reboot handler
+Subject: [PATCH 33/88] kernel: supercall: provide sys_reboot handler
 
----
- kernel/supercall/supercall.c | 36 ++++++++++++++++++++++++++++++++++++
- 1 file changed, 36 insertions(+)
 
 diff --git a/kernel/supercall/supercall.c b/kernel/supercall/supercall.c
 index 0777b8de..8800baa2 100644

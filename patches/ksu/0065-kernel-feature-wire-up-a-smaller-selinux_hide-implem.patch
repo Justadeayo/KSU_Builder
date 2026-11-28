@@ -1,13 +1,9 @@
-From 42a8da1c36c3be429f9c3f941b6c659f168994b6 Mon Sep 17 00:00:00 2001
+From fc98adbc2a13f1d63056437025f54f82e3c52cda Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 11 May 2026 19:31:03 +0800
-Subject: [PATCH] kernel: feature: wire up smaller selinux_hide implementation
+Subject: [PATCH 65/88] kernel: feature: wire up smaller selinux_hide
+ implementation
 
----
- kernel/feature/selinux_hide.c | 375 ++++++++++++++++++++++++++++++++++
- kernel/feature/selinux_hide.h | 292 ++++++++++++++++++++++++++
- kernel/selinux/rules.c        |   2 +
- 3 files changed, 669 insertions(+)
 
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
 index b45eb88f..5734deda 100644

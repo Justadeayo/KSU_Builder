@@ -1,11 +1,8 @@
-From 87a1563a2a097186d1f582629fce6514c9027c0e Mon Sep 17 00:00:00 2001
+From 7bfc1e2ef20a1968bcc419d618ef072ee4f35029 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 20 Mar 2026 20:46:01 +0800
-Subject: [PATCH] kernel: adapt namespace support feature to old kernels
+Subject: [PATCH 36/88] kernel: adapt namespace support feature to old kernels
 
----
- kernel/infra/su_mount_ns.c | 19 +++++++++++++++++++
- 1 file changed, 19 insertions(+)
 
 diff --git a/kernel/infra/su_mount_ns.c b/kernel/infra/su_mount_ns.c
 index 48028986..8b700279 100644

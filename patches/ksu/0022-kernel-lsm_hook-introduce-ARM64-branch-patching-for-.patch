@@ -1,11 +1,8 @@
-From e118f9ccec84746df1908a9082195fc1ee16028b Mon Sep 17 00:00:00 2001
+From ccd9d9ec26b725f69d70c2c346ed743dc2f87cb2 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 17 Nov 2026 20:13:12 +0800
-Subject: [PATCH] kernel: lsm_hook: add ARM64 BL branch patching for 6.8+
+Subject: [PATCH 22/88] kernel: lsm_hook: add ARM64 BL branch patching for 6.8+
 
----
- kernel/hook/lsm_hooks_static.c | 106 +++++++++++++++++++++++++++++++++
- 1 file changed, 106 insertions(+)
 
 diff --git a/kernel/hook/lsm_hooks_static.c b/kernel/hook/lsm_hooks_static.c
 index 685e76e5..c095777d 100644

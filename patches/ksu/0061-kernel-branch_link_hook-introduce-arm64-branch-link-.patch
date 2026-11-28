@@ -1,15 +1,9 @@
-From 882a9490df48e43ffb25ab5aeff6bf0cb24915f0 Mon Sep 17 00:00:00 2001
+From 98456aa72fcfb3605eba2382c1fb7555ed31b0ba Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 24 May 2026 23:34:10 +0800
-Subject: [PATCH] kernel: branch_link_hook: add experimental arm64 BL callsite hooking
+Subject: [PATCH 61/88] kernel: branch_link_hook: add experimental arm64 BL
+ callsite hooking
 
----
- kernel/Kconfig                       |  16 +
- kernel/Makefile                      |  12 +
- kernel/hook/branch_link_hook_arm64.c | 600 +++++++++++++++++++++++++++
- kernel/ksu.c                         |  11 +
- 4 files changed, 639 insertions(+)
- create mode 100644 kernel/hook/branch_link_hook_arm64.c
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index 26704d92..f54b64e6 100644
@@ -39,7 +33,7 @@ index 26704d92..f54b64e6 100644
  	bool "tamper sys_call_table for sucompat + sys_reboot"
  	depends on KSU
 diff --git a/kernel/Makefile b/kernel/Makefile
-index ce1ce735..5c5291cb 100644
+index 78929573..22b6ecee 100644
 --- a/kernel/Makefile
 +++ b/kernel/Makefile
 @@ -50,6 +50,18 @@ ifeq ($(shell grep -q "struct type_datum \*\*type_val_to_struct_array;" $(srctre

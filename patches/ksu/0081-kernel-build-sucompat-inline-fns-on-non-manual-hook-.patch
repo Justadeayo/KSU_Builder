@@ -1,11 +1,9 @@
-From f7ffc8fd6efabd99f78c8a5eb35bdb30328f55af Mon Sep 17 00:00:00 2001
+From 97bf32f2fa0ec47a2f8fd340501e3dba520fb624 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 25 Apr 2026 20:46:57 +0800
-Subject: [PATCH] kernel: build: inline sucompat fns on non-manual hook methods
+Subject: [PATCH 80/88] kernel: build: inline sucompat fns on non-manual hook
+ methods
 
----
- kernel/feature/sucompat.c | 18 ++++++++++++------
- 1 file changed, 12 insertions(+), 6 deletions(-)
 
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
 index 604f3f5b..d883be0f 100644

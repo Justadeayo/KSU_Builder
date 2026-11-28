@@ -1,17 +1,9 @@
-From 63c44f06b61f4dcccd336ce0aeee816ca67107cf Mon Sep 17 00:00:00 2001
+From dfc33e0593df37130adb0092530d9c95c30a93bb Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Apr 2025 14:53:14 +0800
-Subject: [PATCH] ksud: add armeabi-v7a support and bundle busybox/waitsys
+Subject: [PATCH 05/88] ksud: add armeabi-v7a support and bundle
+ busybox/waitsys
 
----
- .github/workflows/build-manager.yml |  12 ++++++++++++
- manager/app/build.gradle.kts        |   2 +-
- userspace/ksud/bin/arm/busybox      | Bin 0 -> 1282796 bytes
- userspace/ksud/bin/arm/waitsys      | Bin 0 -> 92704 bytes
- userspace/ksud/src/assets.rs        |   5 +++++
- 5 files changed, 18 insertions(+), 1 deletion(-)
- create mode 100755 userspace/ksud/bin/arm/busybox
- create mode 100755 userspace/ksud/bin/arm/waitsys
 
 diff --git a/.github/workflows/build-manager.yml b/.github/workflows/build-manager.yml
 index 33e35147..3ee2b735 100644
@@ -17534,10 +17526,10 @@ literal 0
 HcmV?d00001
 
 diff --git a/userspace/ksud/src/assets.rs b/userspace/ksud/src/assets.rs
-index 9b183b16..9c0556ca 100644
+index 98642a50..e156749f 100644
 --- a/userspace/ksud/src/assets.rs
 +++ b/userspace/ksud/src/assets.rs
-@@ -45,6 +45,11 @@ struct Asset;
+@@ -53,6 +53,11 @@ struct Asset;
  #[folder = "bin/aarch64"]
  struct Asset;
  

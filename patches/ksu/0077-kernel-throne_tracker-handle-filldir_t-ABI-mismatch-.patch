@@ -1,11 +1,9 @@
-From cafeaaaf0746830aa978438b5c47c478cee9cff1 Mon Sep 17 00:00:00 2001
+From b9bbb56454a65de4e9190e82099079671077cdc8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 15 Jun 2025 20:15:39 +0800
-Subject: [PATCH] kernel: throne_tracker: handle filldir_t ABI mismatch on <= 3.18
+Subject: [PATCH 77/88] kernel: throne_tracker: handle filldir_t ABI mismatch
+ on <= 3.18
 
----
- kernel/manager/throne_tracker.c | 11 ++++++++++-
- 1 file changed, 10 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/manager/throne_tracker.c b/kernel/manager/throne_tracker.c
 index 85d65a32..0ab22e9e 100644

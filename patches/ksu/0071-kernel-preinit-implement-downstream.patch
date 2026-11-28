@@ -1,13 +1,9 @@
-From 2834910e2617bfe93f1d096b58097365a52e2944 Mon Sep 17 00:00:00 2001
+From 6272dc6cb0a77f76da4faccae82add3bd8c39286 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 18:07:56 +0800
-Subject: [PATCH] kernel: preinit: implement downstream argv/envp handling
+Subject: [PATCH 71/88] kernel: preinit: implement downstream argv/envp
+ handling
 
----
- kernel/ksu.c             |   6 ++
- kernel/preinit/preinit.c | 200 ++++++++++++++++++++++++++++++++++++++-
- kernel/preinit/preinit.h |  33 ++++++-
- 3 files changed, 236 insertions(+), 3 deletions(-)
 
 diff --git a/kernel/ksu.c b/kernel/ksu.c
 index fa34c471..c1d9a196 100644

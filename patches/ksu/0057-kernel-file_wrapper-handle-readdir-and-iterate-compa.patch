@@ -1,11 +1,9 @@
-From a6461073fc04f74e09c14f79278b5f2ed877015f Mon Sep 17 00:00:00 2001
+From 63cb069242c2c53ae98f9f9ba754349dd67fd29d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 8 Nov 2025 19:27:29 +0800
-Subject: [PATCH] kernel: file_wrapper: handle readdir and iterate compat for UL
+Subject: [PATCH 57/88] kernel: file_wrapper: handle readdir and iterate compat
+ for UL
 
----
- kernel/infra/file_wrapper.c | 24 +++++++++++++++++++++---
- 1 file changed, 21 insertions(+), 3 deletions(-)
 
 diff --git a/kernel/infra/file_wrapper.c b/kernel/infra/file_wrapper.c
 index 479ef881..59dca316 100644

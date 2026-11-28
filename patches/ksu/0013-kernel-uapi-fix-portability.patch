@@ -1,20 +1,9 @@
-From 62c714279be4615cd4b39e1443e6a142d630f2f4 Mon Sep 17 00:00:00 2001
+From 3a6be4768e16884892ec509b4963aa5bb78416d8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 27 Mar 2026 20:01:50 +0800
-Subject: [PATCH] kernel: uapi: fix portability with #define and real header copies
+Subject: [PATCH 13/88] kernel: uapi: fix portability with #define and real
+ header copies
 
----
- kernel/include/uapi/app_profile.h |  65 ++++++++++
- kernel/include/uapi/feature.h     |  16 +++
- kernel/include/uapi/selinux.h     |  29 +++++
- kernel/include/uapi/sulog.h       |  32 +++++
- kernel/include/uapi/supercall.h   | 202 ++++++++++++++++++++++++++++++
- 5 files changed, 344 insertions(+)
- create mode 100644 kernel/include/uapi/app_profile.h
- create mode 100644 kernel/include/uapi/feature.h
- create mode 100644 kernel/include/uapi/selinux.h
- create mode 100644 kernel/include/uapi/sulog.h
- create mode 100644 kernel/include/uapi/supercall.h
 
 diff --git a/kernel/include/uapi/app_profile.h b/kernel/include/uapi/app_profile.h
 new file mode 100644

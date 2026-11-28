@@ -1,13 +1,8 @@
-From 1d6e992500304a675801ca954e8dfc64002cb26d Mon Sep 17 00:00:00 2001
+From e52128f219e24f6572e6ddda9f70fe5c56c81ddc Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 23 Aug 2026 15:49:29 +0800
-Subject: [PATCH] kernel: wire up hostsredirect
+Subject: [PATCH 86/88] kernel: wire up hostsredirect
 
----
- kernel/Kconfig              | 12 ++++++++++++
- kernel/ksu.c                |  4 ++++
- kernel/runtime/boot_event.c |  3 +++
- 3 files changed, 19 insertions(+)
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index ce0ab559..67ff0d23 100644

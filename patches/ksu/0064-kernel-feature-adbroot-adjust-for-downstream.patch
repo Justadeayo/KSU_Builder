@@ -1,15 +1,8 @@
-From db5beb1d72f638ec1d9e5cb87eed045b4ca9329f Mon Sep 17 00:00:00 2001
+From e10214ffe0599fc81c5bde27fc42a3272c9d9750 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 14 Nov 2026 16:15:00 +0800
-Subject: [PATCH] kernel: feature: adbroot: adjust for downstream
+Subject: [PATCH 64/88] kernel: feature: adbroot: adjust for downstream
 
----
- kernel/Kconfig            |   7 ++
- kernel/feature/adb_root.c | 205 +++++++++++++++++++++++++++++++++++++-
- kernel/feature/adb_root.h |   6 ++
- kernel/feature/sucompat.c |   4 +
- kernel/ksu.c              |   3 +
- 5 files changed, 224 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index f54b64e6..4d94a4dd 100644

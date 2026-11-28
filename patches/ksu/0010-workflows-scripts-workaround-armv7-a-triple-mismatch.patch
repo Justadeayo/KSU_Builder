@@ -1,11 +1,9 @@
-From 0e72d41ad6d5b55274c738f8d7f47b7f3835b33f Mon Sep 17 00:00:00 2001
+From 2465bc8a183e588c33a08c9018826b505572750a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 25 Mar 2026 13:23:11 +0800
-Subject: [PATCH] workflows: scripts: work around armv7/armv7a triple mismatch
+Subject: [PATCH 10/88] workflows: scripts: work around armv7/armv7a triple
+ mismatch
 
----
- .github/scripts/setup-rust-build.sh | 8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/.github/scripts/setup-rust-build.sh b/.github/scripts/setup-rust-build.sh
 index 4bb424c5..cd86c741 100644

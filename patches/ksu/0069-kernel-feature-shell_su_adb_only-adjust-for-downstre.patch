@@ -1,12 +1,9 @@
-From 57fde2383b8462b6f7c8398ddb5a85126d1081da Mon Sep 17 00:00:00 2001
+From c51a3b3db6789353820879dfeefcc925533f45f1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 12 Oct 2026 07:22:55 +0800
-Subject: [PATCH] kernel: feature: shell_su_adb_only: adjust for downstream
+Subject: [PATCH 69/88] kernel: feature: shell_su_adb_only: adjust for
+ downstream
 
----
- kernel/feature/shell_su_adb_only.c | 22 ++++++++++++++++++++--
- kernel/feature/shell_su_adb_only.h |  2 +-
- 2 files changed, 21 insertions(+), 3 deletions(-)
 
 diff --git a/kernel/feature/shell_su_adb_only.c b/kernel/feature/shell_su_adb_only.c
 index 438b1125..65730431 100644

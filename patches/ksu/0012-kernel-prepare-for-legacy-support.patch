@@ -1,128 +1,8 @@
-From 7532233d46cb1bc29831373ae14097ebe47e7065 Mon Sep 17 00:00:00 2001
+From 3a67519d2e8a39caefb91790402d3bd16a770e77 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 17:50:43 +0800
-Subject: [PATCH] kernel: add legacy support files
+Subject: [PATCH 12/88] kernel: add legacy support files
 
----
- kernel/LICENSE                     |  339 ++++++++
- kernel/feature/adb_root.c          |   61 ++
- kernel/feature/adb_root.h          |    7 +
- kernel/feature/kernel_umount.c     |  112 +++
- kernel/feature/kernel_umount.h     |   16 +
- kernel/feature/module_blacklist.c  |   85 ++
- kernel/feature/module_blacklist.h  |   13 +
- kernel/feature/selinux_hide.c      |   45 +
- kernel/feature/selinux_hide.h      |    7 +
- kernel/feature/shell_su_adb_only.c |   76 ++
- kernel/feature/shell_su_adb_only.h |   13 +
- kernel/feature/sucompat.c          |   53 ++
- kernel/feature/sucompat.h          |    7 +
- kernel/feature/sulog.c             |   57 ++
- kernel/feature/sulog.h             |    8 +
- kernel/include/arch.h              |  107 +++
- kernel/include/klog.h              |    9 +
- kernel/include/ksu.h               |   25 +
- kernel/include/util.h              |   79 ++
- kernel/infra/event_queue.c         |  393 +++++++++
- kernel/infra/event_queue.h         |   54 ++
- kernel/infra/file_wrapper.c        |  555 +++++++++++++
- kernel/infra/file_wrapper.h        |    7 +
- kernel/infra/su_mount_ns.c         |  137 +++
- kernel/infra/su_mount_ns.h         |   10 +
- kernel/ksu.c                       |   44 +
- kernel/manager/apk_sign.c          |  304 +++++++
- kernel/manager/apk_sign.h          |    7 +
- kernel/manager/manager_identity.h  |   41 +
- kernel/manager/throne_tracker.c    |  353 ++++++++
- kernel/manager/throne_tracker.h    |   10 +
- kernel/policy/allowlist.c          |  540 ++++++++++++
- kernel/policy/allowlist.h          |   60 ++
- kernel/policy/app_profile.c        |  150 ++++
- kernel/policy/app_profile.h        |   11 +
- kernel/policy/feature.c            |  294 +++++++
- kernel/policy/feature.h            |   35 +
- kernel/preinit/preinit.c           |   26 +
- kernel/preinit/preinit.h           |   11 +
- kernel/preinit/runner/runner.c     |  987 ++++++++++++++++++++++
- kernel/runtime/boot_event.c        |   57 ++
- kernel/runtime/ksud.h              |   14 +
- kernel/runtime/ksud_boot.h         |   15 +
- kernel/runtime/ksud_integration.c  |  259 ++++++
- kernel/selinux/rules.c             |  507 ++++++++++++
- kernel/selinux/selinux.c           |  243 ++++++
- kernel/selinux/selinux.h           |   45 +
- kernel/selinux/sepolicy.c          | 1241 ++++++++++++++++++++++++++++
- kernel/selinux/sepolicy.h          |   50 ++
- kernel/setup.sh                    |   75 ++
- kernel/sulog/event.c               |  298 +++++++
- kernel/sulog/event.h               |   15 +
- kernel/sulog/fd.c                  |   83 ++
- kernel/sulog/fd.h                  |    8 +
- kernel/supercall/dispatch.c        |  740 +++++++++++++++++
- kernel/supercall/internal.h        |   14 +
- kernel/supercall/perm.c            |   25 +
- kernel/supercall/supercall.c       |   85 ++
- kernel/supercall/supercall.h       |   26 +
- 59 files changed, 8948 insertions(+)
- create mode 100644 kernel/LICENSE
- create mode 100644 kernel/feature/adb_root.c
- create mode 100644 kernel/feature/adb_root.h
- create mode 100644 kernel/feature/kernel_umount.c
- create mode 100644 kernel/feature/kernel_umount.h
- create mode 100644 kernel/feature/module_blacklist.c
- create mode 100644 kernel/feature/module_blacklist.h
- create mode 100644 kernel/feature/selinux_hide.c
- create mode 100644 kernel/feature/selinux_hide.h
- create mode 100644 kernel/feature/shell_su_adb_only.c
- create mode 100644 kernel/feature/shell_su_adb_only.h
- create mode 100644 kernel/feature/sucompat.c
- create mode 100644 kernel/feature/sucompat.h
- create mode 100644 kernel/feature/sulog.c
- create mode 100644 kernel/feature/sulog.h
- create mode 100644 kernel/include/arch.h
- create mode 100644 kernel/include/klog.h
- create mode 100644 kernel/include/ksu.h
- create mode 100644 kernel/include/util.h
- create mode 100644 kernel/infra/event_queue.c
- create mode 100644 kernel/infra/event_queue.h
- create mode 100644 kernel/infra/file_wrapper.c
- create mode 100644 kernel/infra/file_wrapper.h
- create mode 100644 kernel/infra/su_mount_ns.c
- create mode 100644 kernel/infra/su_mount_ns.h
- create mode 100644 kernel/ksu.c
- create mode 100644 kernel/manager/apk_sign.c
- create mode 100644 kernel/manager/apk_sign.h
- create mode 100644 kernel/manager/manager_identity.h
- create mode 100644 kernel/manager/throne_tracker.c
- create mode 100644 kernel/manager/throne_tracker.h
- create mode 100644 kernel/policy/allowlist.c
- create mode 100644 kernel/policy/allowlist.h
- create mode 100644 kernel/policy/app_profile.c
- create mode 100644 kernel/policy/app_profile.h
- create mode 100644 kernel/policy/feature.c
- create mode 100644 kernel/policy/feature.h
- create mode 100644 kernel/preinit/preinit.c
- create mode 100644 kernel/preinit/preinit.h
- create mode 100644 kernel/preinit/runner/runner.c
- create mode 100644 kernel/runtime/boot_event.c
- create mode 100644 kernel/runtime/ksud.h
- create mode 100644 kernel/runtime/ksud_boot.h
- create mode 100644 kernel/runtime/ksud_integration.c
- create mode 100644 kernel/selinux/rules.c
- create mode 100644 kernel/selinux/selinux.c
- create mode 100644 kernel/selinux/selinux.h
- create mode 100644 kernel/selinux/sepolicy.c
- create mode 100644 kernel/selinux/sepolicy.h
- create mode 100755 kernel/setup.sh
- create mode 100644 kernel/sulog/event.c
- create mode 100644 kernel/sulog/event.h
- create mode 100644 kernel/sulog/fd.c
- create mode 100644 kernel/sulog/fd.h
- create mode 100644 kernel/supercall/dispatch.c
- create mode 100644 kernel/supercall/internal.h
- create mode 100644 kernel/supercall/perm.c
- create mode 100644 kernel/supercall/supercall.c
- create mode 100644 kernel/supercall/supercall.h
 
 diff --git a/kernel/LICENSE b/kernel/LICENSE
 new file mode 100644
@@ -551,7 +431,7 @@ index 00000000..82badd2c
 +#endif
 diff --git a/kernel/feature/kernel_umount.c b/kernel/feature/kernel_umount.c
 new file mode 100644
-index 00000000..e883b95f
+index 00000000..66646a1e
 --- /dev/null
 +++ b/kernel/feature/kernel_umount.c
 @@ -0,0 +1,112 @@
@@ -7999,7 +7879,7 @@ index 00000000..8ae79e3d
 +#endif
 diff --git a/kernel/setup.sh b/kernel/setup.sh
 new file mode 100755
-index 00000000..fa353770
+index 00000000..e298d696
 --- /dev/null
 +++ b/kernel/setup.sh
 @@ -0,0 +1,75 @@

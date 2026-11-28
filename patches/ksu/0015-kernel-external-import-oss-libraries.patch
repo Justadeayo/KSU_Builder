@@ -1,16 +1,9 @@
-From 51105e4fca44522f6ad9785630be51a86414377d Mon Sep 17 00:00:00 2001
+From 1ede165fa7e7f80a903f1bea5233ed289f1dbc15 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 24 Jul 2026 23:04:26 +0800
-Subject: [PATCH] kernel: external: import chibihash, hashtable and overflow helpers
+Subject: [PATCH 15/88] kernel: external: import chibihash, hashtable and
+ overflow helpers
 
----
- kernel/external/chibihash64.h     |  80 ++++++++
- kernel/external/linux_hashtable.h | 245 +++++++++++++++++++++++++
- kernel/external/linux_overflow.h  | 292 ++++++++++++++++++++++++++++++
- 3 files changed, 617 insertions(+)
- create mode 100644 kernel/external/chibihash64.h
- create mode 100644 kernel/external/linux_hashtable.h
- create mode 100644 kernel/external/linux_overflow.h
 
 diff --git a/kernel/external/chibihash64.h b/kernel/external/chibihash64.h
 new file mode 100644

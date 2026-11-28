@@ -1,11 +1,8 @@
-From 7ba8907364d437bc1ee4a980146f1e4b4be4bc7c Mon Sep 17 00:00:00 2001
+From 5153a1ea8b290b7d32075d47276daf3e1b5d4b03 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 13 Jun 2025 18:59:08 +0800
-Subject: [PATCH] kernel: throne_tracker: resolve s_magic for < 3.9
+Subject: [PATCH 75/88] kernel: throne_tracker: resolve s_magic for < 3.9
 
----
- kernel/manager/throne_tracker.c | 18 ++++++++++++------
- 1 file changed, 12 insertions(+), 6 deletions(-)
 
 diff --git a/kernel/manager/throne_tracker.c b/kernel/manager/throne_tracker.c
 index 7c577972..85d65a32 100644

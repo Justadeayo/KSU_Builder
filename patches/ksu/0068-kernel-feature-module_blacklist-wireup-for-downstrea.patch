@@ -1,12 +1,9 @@
-From bae8e97b32e3f159b96d01c9c8058866274bf44c Mon Sep 17 00:00:00 2001
+From f29736411cca3e7a8ba75e28b95d6c22d19233ed Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 11 Oct 2026 20:30:44 +0800
-Subject: [PATCH] kernel: feature: module_blacklist: wire up for downstream
+Subject: [PATCH 68/88] kernel: feature: module_blacklist: wire up for
+ downstream
 
----
- kernel/feature/module_blacklist.c | 68 ++++++++++++++++++++++++++++++-
- kernel/ksu.c                      | 10 +++++
- 2 files changed, 76 insertions(+), 2 deletions(-)
 
 diff --git a/kernel/feature/module_blacklist.c b/kernel/feature/module_blacklist.c
 index 9633f7a9..30e11260 100644

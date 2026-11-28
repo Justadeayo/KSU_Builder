@@ -1,31 +1,8 @@
-From 759a51dfaac6a2b005b30352e8923e460a6f9d68 Mon Sep 17 00:00:00 2001
+From 391bd98862db892c2abc8c606e11c5e802074858 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 17:46:17 +0800
-Subject: [PATCH] kernel: preinit/runner: remove nolibc dependence
+Subject: [PATCH 70/88] kernel: preinit/runner: remove nolibc dependence
 
----
- kernel/preinit/runner/Makefile                |  36 +
- kernel/preinit/runner/README                  |   7 +
- kernel/preinit/runner/picoprintf/LICENSE      |  21 +
- kernel/preinit/runner/picoprintf/README       |   2 +
- kernel/preinit/runner/picoprintf/picobool.h   |  20 +
- kernel/preinit/runner/picoprintf/picoprintf.c | 400 ++++++++
- kernel/preinit/runner/picoprintf/picoprintf.h |  44 +
- kernel/preinit/runner/runner.c                |  14 +-
- kernel/preinit/runner/runner_oot.h            | 316 ++++++
- kernel/preinit/runner/runner_xxd.h            | 956 ++++++++++++++++++
- kernel/preinit/runner/small_rt.h              | 183 ++++
- 11 files changed, 1994 insertions(+), 5 deletions(-)
- create mode 100644 kernel/preinit/runner/Makefile
- create mode 100644 kernel/preinit/runner/README
- create mode 100644 kernel/preinit/runner/picoprintf/LICENSE
- create mode 100644 kernel/preinit/runner/picoprintf/README
- create mode 100644 kernel/preinit/runner/picoprintf/picobool.h
- create mode 100644 kernel/preinit/runner/picoprintf/picoprintf.c
- create mode 100644 kernel/preinit/runner/picoprintf/picoprintf.h
- create mode 100644 kernel/preinit/runner/runner_oot.h
- create mode 100644 kernel/preinit/runner/runner_xxd.h
- create mode 100644 kernel/preinit/runner/small_rt.h
 
 diff --git a/kernel/preinit/runner/Makefile b/kernel/preinit/runner/Makefile
 new file mode 100644

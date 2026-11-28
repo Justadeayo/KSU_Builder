@@ -1,11 +1,9 @@
-From f7b2956a194056856016e67bcf5d6a2b2fdbb1f4 Mon Sep 17 00:00:00 2001
+From cc2f7a177deaddf012f81a61c316d200618fe9db Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 19 Nov 2026 19:44:15 +0800
-Subject: [PATCH] kernel: lsm_hook: escape init ksud call to root below 4.14
+Subject: [PATCH 54/88] kernel: lsm_hook: escape init ksud call to root below
+ 4.14
 
----
- kernel/hook/lsm_hooks_list.c | 37 ++++++++++++++++++++++++++++++++++++
- 1 file changed, 37 insertions(+)
 
 diff --git a/kernel/hook/lsm_hooks_list.c b/kernel/hook/lsm_hooks_list.c
 index 628ccb91..8d832933 100644

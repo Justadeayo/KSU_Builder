@@ -1,11 +1,9 @@
-From 56c01ef7bdef682deb297519842473bd8e638dc2 Mon Sep 17 00:00:00 2001
+From 7551db514e43973dc361769665af3da71923b13f Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 25 Apr 2026 12:23:49 +0800
-Subject: [PATCH] kernel: app_profile: adapt disable_seccomp to legacy kernels
+Subject: [PATCH 25/88] kernel: app_profile: adapt disable_seccomp to legacy
+ kernels
 
----
- kernel/policy/app_profile.c | 26 ++++++++++++++++++++++++--
- 1 file changed, 24 insertions(+), 2 deletions(-)
 
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
 index b85c3819..43443137 100644

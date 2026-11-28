@@ -1,17 +1,8 @@
-From 8de91aac92a21082801c2ee23df7e1f2e831e068 Mon Sep 17 00:00:00 2001
+From f41372f482308199692387fc132724206396871a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 25 Apr 2026 09:16:38 +0800
-Subject: [PATCH] kernel: pkg_observer: initialize for downstream
+Subject: [PATCH 23/88] kernel: pkg_observer: initialize for downstream
 
----
- kernel/hook/lsm_hooks_list.c        |   1 +
- kernel/hook/lsm_hooks_manual.c      |   1 +
- kernel/hook/lsm_hooks_static.c      |   3 +
- kernel/hook/lsm_hooks_ultralegacy.c |   1 +
- kernel/ksu.c                        |   1 +
- kernel/manager/pkg_observer.c       | 110 ++++++++++++++++++++++++++++
- 6 files changed, 117 insertions(+)
- create mode 100644 kernel/manager/pkg_observer.c
 
 diff --git a/kernel/hook/lsm_hooks_list.c b/kernel/hook/lsm_hooks_list.c
 index 28c06967..f6143aa2 100644

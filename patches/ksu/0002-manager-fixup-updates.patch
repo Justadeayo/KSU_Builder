@@ -1,14 +1,11 @@
-From fdc003e6bfc1cf400bff38cf6eb49cdb35dedf44 Mon Sep 17 00:00:00 2001
+From 73c324f2865c5e65b0744b474db39145ae57abe1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Nov 2025 22:53:21 +0800
-Subject: [PATCH] manager: fix update downloader
+Subject: [PATCH 02/88] manager: fix update downloader
 
----
- .../app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt  | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
-index a93a64ce..fa5bcbfb 100644
+index a93a64ce..62d7973b 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
 @@ -53,7 +53,7 @@ internal suspend fun isDownloadAvailable(uri: Uri): Boolean = withContext(Dispat

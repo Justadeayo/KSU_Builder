@@ -1,11 +1,9 @@
-From 723d1d85c1526c90fdf92b2eb90f987fc48a95e1 Mon Sep 17 00:00:00 2001
+From 8feb417cb0ede034398d9c506bf22d5431be2364 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 5 Dec 2025 12:34:04 +0800
-Subject: [PATCH] kernel: supercall: let userspace pull umount list entries
+Subject: [PATCH 35/88] kernel: supercall: let userspace pull umount list
+ entries
 
----
- kernel/supercall/dispatch.c | 49 +++++++++++++++++++++++++++++++++++++
- 1 file changed, 49 insertions(+)
 
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
 index ed1a6a7e..524ff3a4 100644

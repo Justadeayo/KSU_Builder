@@ -1,14 +1,9 @@
-From 70fa3c03cea87ea57671794f60c18842e79a14a8 Mon Sep 17 00:00:00 2001
+From 206443b4ada828612d76a73f26c951fc9ff06aa5 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 16 Dec 2025 18:52:32 +0800
-Subject: [PATCH] workflows: remove ddk-lkm job and trim build-manager steps
+Subject: [PATCH 03/88] workflows: remove ddk-lkm job and trim build-manager
+ steps
 
----
- .github/workflows/build-manager.yml | 38 +++----------
- .github/workflows/ddk-lkm.yml       | 83 -----------------------------
- .github/workflows/ksud-extra.yml    |  1 -
- .github/workflows/ksud.yml          |  1 -
- 4 files changed, 6 insertions(+), 117 deletions(-)
 
 diff --git a/.github/workflows/build-manager.yml b/.github/workflows/build-manager.yml
 index 7d9f66c9..8a903664 100644

@@ -1,11 +1,9 @@
-From 4a66f66daabe40d04c9de4bae33b252fae3297e9 Mon Sep 17 00:00:00 2001
+From c60e8f1de4930f6e6089dfb40a9d54c0da48d67c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 2 Nov 2026 10:05:56 +0800
-Subject: [PATCH] kernel: selinux/rules: backport policy generation tracking
+Subject: [PATCH 32/88] kernel: selinux/rules: backport policy generation
+ tracking
 
----
- kernel/selinux/rules.c | 34 ++++++++++++++++++++++++++++++++--
- 1 file changed, 32 insertions(+), 2 deletions(-)
 
 diff --git a/kernel/selinux/rules.c b/kernel/selinux/rules.c
 index 935a0652..d9b57e35 100644

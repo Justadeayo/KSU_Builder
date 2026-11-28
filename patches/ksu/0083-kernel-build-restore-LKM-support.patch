@@ -1,12 +1,8 @@
-From f7d838a76d1c98b7abbb1786318f894d9a91859d Mon Sep 17 00:00:00 2001
+From fb89f62266e32c18decd3f3df1ae83c55194fd8b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 11 Jul 2026 16:47:13 +0800
-Subject: [PATCH] kernel: build: restore LKM support
+Subject: [PATCH 82/88] kernel: build: restore LKM support
 
----
- kernel/Kconfig |  9 +++++-
- kernel/ksu.c   | 81 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 89 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index d9ad76d0..ce0ab559 100644

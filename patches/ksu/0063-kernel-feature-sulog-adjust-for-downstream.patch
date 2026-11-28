@@ -1,14 +1,8 @@
-From 05a55b000713163383b88fe69cf3f115a61bbee8 Mon Sep 17 00:00:00 2001
+From dd4ede6c8c9eadc7f6da3645d015e14ac549eec2 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 14 Nov 2026 19:42:39 +0800
-Subject: [PATCH] kernel: feature: sulog: adjust for downstream
+Subject: [PATCH 63/88] kernel: feature: sulog: adjust for downstream
 
----
- kernel/feature/sucompat.c |  4 +++
- kernel/feature/sulog.c    |  5 ++++
- kernel/sulog/event.c      | 24 +++++++++++-------
- kernel/sulog/event.h      | 53 +++++++++++++++++++++++++++++++++++++++
- 4 files changed, 77 insertions(+), 9 deletions(-)
 
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
 index 27d466a8..3c3e139d 100644

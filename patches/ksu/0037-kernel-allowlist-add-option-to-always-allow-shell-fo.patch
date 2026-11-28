@@ -1,14 +1,8 @@
-From 30deb26338be544078ff62d31b11d5e093a73080 Mon Sep 17 00:00:00 2001
+From eb86a42351fdae3746198ae065d7c789b023909a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 16 Mar 2026 17:51:39 +0800
-Subject: [PATCH] kernel: allowlist: add option to always allow shell su
+Subject: [PATCH 37/88] kernel: allowlist: add option to always allow shell su
 
----
- kernel/Kconfig            | 7 +++++++
- kernel/include/ksu.h      | 6 ++++++
- kernel/ksu.c              | 2 ++
- kernel/policy/allowlist.c | 4 ++--
- 4 files changed, 17 insertions(+), 2 deletions(-)
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index 88e918bd..b59e7aa5 100644

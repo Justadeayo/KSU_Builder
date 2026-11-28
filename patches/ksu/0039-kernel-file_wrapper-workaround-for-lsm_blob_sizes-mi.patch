@@ -1,11 +1,9 @@
-From 1eedcfedc739b98869cf1b6783720329f0a55d05 Mon Sep 17 00:00:00 2001
+From 95096358730917d00a5826225200644e20aceed5 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 30 Oct 2026 23:42:05 +0800
-Subject: [PATCH] kernel: file_wrapper: work around lsm_blob_sizes mismatch
+Subject: [PATCH 39/88] kernel: file_wrapper: work around lsm_blob_sizes
+ mismatch
 
----
- kernel/infra/file_wrapper.c | 43 ++++++++++++++++++++++++++++++++++++-
- 1 file changed, 42 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/infra/file_wrapper.c b/kernel/infra/file_wrapper.c
 index bd924e23..d9e26e8a 100644

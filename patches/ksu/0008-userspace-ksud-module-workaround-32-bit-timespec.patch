@@ -1,14 +1,12 @@
-From 4ed5062301459f7d800e356c7400d972f0c343a3 Mon Sep 17 00:00:00 2001
+From da38f75757c11859d4907d9bb30c8c5e6b071fa2 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 3 Oct 2026 18:45:40 +0800
-Subject: [PATCH] userspace: ksud: work around 32-bit timespec in module code
+Subject: [PATCH 08/88] userspace: ksud: work around 32-bit timespec in module
+ code
 
----
- userspace/ksud/src/module.rs | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/userspace/ksud/src/module.rs b/userspace/ksud/src/module.rs
-index 4794da07..01b87ee5 100644
+index ede7ecab..abf62ea9 100644
 --- a/userspace/ksud/src/module.rs
 +++ b/userspace/ksud/src/module.rs
 @@ -229,7 +229,7 @@ impl SigchldBlock {

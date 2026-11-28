@@ -1,40 +1,9 @@
-From 2ba747e7c3fd12a969f4fd8daf15c5f780a6e218 Mon Sep 17 00:00:00 2001
+From 8ef469bca1da9d069e3ddf35895f7be48436ea37 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 30 Jun 2026 19:11:15 +0800
-Subject: [PATCH] kernel: downstream: provide arm64 trampoline and kallsyms helpers
+Subject: [PATCH 18/88] kernel: downstream: provide arm64 trampoline and
+ kallsyms helpers
 
----
- kernel/downstream/arm64_branch_patch.h        | 166 ++++++
- .../downstream/arm64_syscall_table_mirror.h   | 210 +++++++
- kernel/downstream/arm64_tiny_trampoline.h     | 287 ++++++++++
- kernel/downstream/deprecated/kp_ksud.c        | 154 +++++
- .../downstream/deprecated/ksu_getpriority.h   | 213 +++++++
- .../downstream/deprecated/module_blacklist.h  | 135 +++++
- kernel/downstream/kallsyms_common.h           | 537 ++++++++++++++++++
- kernel/downstream/kprobes_common.h            |  37 ++
- kernel/downstream/ksu_hostsredirect.h         | 203 +++++++
- kernel/downstream/slow_avc_audit_defs.h       | 201 +++++++
- kernel/downstream/syscall_table_common.h      |  35 ++
- kernel/downstream/tiny_sulog.h                | 158 ++++++
- kernel/downstream/toolkit.h                   | 161 ++++++
- kernel/downstream/vmap_patch.h                | 187 ++++++
- kernel/kernel_compat.h                        |  12 +
- kernel/ksu.c                                  |  26 +
- 16 files changed, 2722 insertions(+)
- create mode 100644 kernel/downstream/arm64_branch_patch.h
- create mode 100644 kernel/downstream/arm64_syscall_table_mirror.h
- create mode 100644 kernel/downstream/arm64_tiny_trampoline.h
- create mode 100644 kernel/downstream/deprecated/kp_ksud.c
- create mode 100644 kernel/downstream/deprecated/ksu_getpriority.h
- create mode 100644 kernel/downstream/deprecated/module_blacklist.h
- create mode 100644 kernel/downstream/kallsyms_common.h
- create mode 100644 kernel/downstream/kprobes_common.h
- create mode 100644 kernel/downstream/ksu_hostsredirect.h
- create mode 100644 kernel/downstream/slow_avc_audit_defs.h
- create mode 100644 kernel/downstream/syscall_table_common.h
- create mode 100644 kernel/downstream/tiny_sulog.h
- create mode 100644 kernel/downstream/toolkit.h
- create mode 100644 kernel/downstream/vmap_patch.h
 
 diff --git a/kernel/downstream/arm64_branch_patch.h b/kernel/downstream/arm64_branch_patch.h
 new file mode 100644
@@ -1825,7 +1794,7 @@ index 00000000..1c580e2d
 +
 diff --git a/kernel/downstream/ksu_hostsredirect.h b/kernel/downstream/ksu_hostsredirect.h
 new file mode 100644
-index 00000000..7fc37efe
+index 00000000..b3695c57
 --- /dev/null
 +++ b/kernel/downstream/ksu_hostsredirect.h
 @@ -0,0 +1,203 @@

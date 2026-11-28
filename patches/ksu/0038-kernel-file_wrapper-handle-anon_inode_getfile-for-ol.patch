@@ -1,11 +1,9 @@
-From 75eb3d130e26a15f363939faa65f5c902088bb58 Mon Sep 17 00:00:00 2001
+From 732fabf10e6394b3e73c9ac8273418eafcce4a25 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 17 Dec 2025 18:02:05 +0800
-Subject: [PATCH] kernel: file_wrapper: handle anon_inode_getfile on old kernels
+Subject: [PATCH 38/88] kernel: file_wrapper: handle anon_inode_getfile on old
+ kernels
 
----
- kernel/infra/file_wrapper.c | 81 +------------------------------------
- 1 file changed, 2 insertions(+), 79 deletions(-)
 
 diff --git a/kernel/infra/file_wrapper.c b/kernel/infra/file_wrapper.c
 index 6260bb4e..bd924e23 100644

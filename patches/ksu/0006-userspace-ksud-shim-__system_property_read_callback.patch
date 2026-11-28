@@ -1,15 +1,8 @@
-From b5c0b4acc504cc74acb386cc455ef3fcf61b43da Mon Sep 17 00:00:00 2001
+From 14ad086ad69eec631414c771c0d3346482648b1a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Aug 2026 23:47:16 +0800
-Subject: [PATCH] userspace: ksud: shim __system_property_read_callback
+Subject: [PATCH 06/88] userspace: ksud: shim __system_property_read_callback
 
----
- userspace/ksud/Cargo.toml   |  1 +
- userspace/ksud/build.rs     |  1 +
- userspace/ksud/src/compat.c | 73 +++++++++++++++++++++++++++++++++++++
- userspace/ksud/src/utils.rs |  4 +-
- 4 files changed, 77 insertions(+), 2 deletions(-)
- create mode 100644 userspace/ksud/src/compat.c
 
 diff --git a/userspace/ksud/Cargo.toml b/userspace/ksud/Cargo.toml
 index 71ad7846..46c652d5 100644

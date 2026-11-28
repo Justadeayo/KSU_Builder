@@ -1,12 +1,9 @@
-From f73f4bc7e912f58bec83f157d48adac19f98a71b Mon Sep 17 00:00:00 2001
+From 7fac8f78368ea33260ff68e651297d2d1f29cd90 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 24 Mar 2026 13:47:40 +0800
-Subject: [PATCH] kernel: apk_sign, throne_tracker: heap-ify large stack buffers
+Subject: [PATCH 78/88] kernel: apk_sign, throne_tracker: heap-ify large stack
+ buffers
 
----
- kernel/manager/apk_sign.c       |  7 ++++---
- kernel/manager/throne_tracker.c | 14 ++++++++------
- 2 files changed, 12 insertions(+), 9 deletions(-)
 
 diff --git a/kernel/manager/apk_sign.c b/kernel/manager/apk_sign.c
 index a8e214df..c6269ff4 100644

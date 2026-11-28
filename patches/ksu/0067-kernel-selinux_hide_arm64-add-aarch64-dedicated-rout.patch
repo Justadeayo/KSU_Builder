@@ -1,14 +1,9 @@
-From aafb1d04554089fbf56719c304d4a11ae885aaed Mon Sep 17 00:00:00 2001
+From a1ffda1b71714095a479ac54433bec0ca5d17c53 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 17 Nov 2026 09:22:24 +0800
-Subject: [PATCH] kernel: selinux_hide_arm64: add aarch64 dedicated routine
+Subject: [PATCH 67/88] kernel: selinux_hide_arm64: add aarch64 dedicated
+ routine
 
----
- kernel/feature/selinux_hide.c       |   4 +
- kernel/feature/selinux_hide_arm64.c | 445 ++++++++++++++++++++++++++++
- kernel/ksu.c                        |   3 +
- 3 files changed, 452 insertions(+)
- create mode 100644 kernel/feature/selinux_hide_arm64.c
 
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
 index 5734deda..6dec810a 100644

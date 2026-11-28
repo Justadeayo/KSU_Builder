@@ -1,17 +1,8 @@
-From dd273ae7150985e9caa866c386319988888086fc Mon Sep 17 00:00:00 2001
+From 38db29a65b126aa2f28355516e8344f1cb10fbf4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 26 Mar 2026 13:49:07 +0800
-Subject: [PATCH] kernel: build: migrate to unity build
+Subject: [PATCH 14/88] kernel: build: migrate to unity build
 
----
- kernel/Kconfig           |  27 ++
- kernel/Makefile          | 130 +++++++++
- kernel/kernel_includes.h | 569 +++++++++++++++++++++++++++++++++++++++
- kernel/ksu.c             |  82 ++++++
- 4 files changed, 808 insertions(+)
- create mode 100644 kernel/Kconfig
- create mode 100644 kernel/Makefile
- create mode 100644 kernel/kernel_includes.h
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 new file mode 100644
@@ -48,7 +39,7 @@ index 00000000..9fb10020
 +endmenu
 diff --git a/kernel/Makefile b/kernel/Makefile
 new file mode 100644
-index 00000000..d511e59c
+index 00000000..a114f835
 --- /dev/null
 +++ b/kernel/Makefile
 @@ -0,0 +1,130 @@

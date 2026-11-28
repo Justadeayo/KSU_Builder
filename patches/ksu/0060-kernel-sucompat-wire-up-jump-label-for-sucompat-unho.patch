@@ -1,11 +1,9 @@
-From f218b50ffe269e19ead237c951ad6bd40409e015 Mon Sep 17 00:00:00 2001
+From 2f82165292dc8dc11620e8b2c96a0909ee4a56b4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 24 Apr 2026 14:13:29 +0800
-Subject: [PATCH] kernel: sucompat: wire up jump label for sucompat unhooking
+Subject: [PATCH 60/88] kernel: sucompat: wire up jump label for sucompat
+ unhooking
 
----
- kernel/feature/sucompat.c | 27 +++++++++++++++++++++++++++
- 1 file changed, 27 insertions(+)
 
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
 index e9b80229..27d466a8 100644

@@ -1,15 +1,9 @@
-From b463d831e8fe2db403f647e25df05c4cd8241507 Mon Sep 17 00:00:00 2001
+From a16a953886ee5f1bddf620c31cd2ce0f26ee6d63 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 12 Mar 2026 20:22:47 +0800
-Subject: [PATCH] manager: default to Material UI and add 32-bit/legacy modes
+Subject: [PATCH 01/88] manager: default to Material UI and add 32-bit/legacy
+ modes
 
----
- .../app/src/main/java/me/weishu/kernelsu/Kernels.kt  | 12 ++++++------
- .../src/main/java/me/weishu/kernelsu/ui/UiMode.kt    |  8 ++++----
- .../weishu/kernelsu/ui/screen/home/HomeMaterial.kt   |  6 ++----
- .../me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt   |  3 ---
- .../weishu/kernelsu/ui/webui/SuFilePathHandler.java  |  2 +-
- 5 files changed, 13 insertions(+), 18 deletions(-)
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/Kernels.kt b/manager/app/src/main/java/me/weishu/kernelsu/Kernels.kt
 index aaf7cbde..9d8f4d4c 100644

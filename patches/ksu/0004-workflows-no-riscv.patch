@@ -1,12 +1,8 @@
-From a7fdc3ea91b94f91f8af4973fdcdfd87794f06c4 Mon Sep 17 00:00:00 2001
+From 2d147900ee621aafe77bb42ec0a1ce8219c7e54c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 23 Sep 2026 22:55:18 +0800
-Subject: [PATCH] workflows: drop riscv builds
+Subject: [PATCH 04/88] workflows: drop riscv builds
 
----
- .github/workflows/build-manager.yml | 12 ------------
- .github/workflows/ksud-extra.yml    |  1 -
- 2 files changed, 13 deletions(-)
 
 diff --git a/.github/workflows/build-manager.yml b/.github/workflows/build-manager.yml
 index 8a903664..33e35147 100644

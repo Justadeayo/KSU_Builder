@@ -1,12 +1,8 @@
-From 12a775d2194aa0d9c5739613f73b6b64cbf7f4c0 Mon Sep 17 00:00:00 2001
+From d6ae00c6893e736920a9a746012cc70e31a388c9 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 21 Sep 2026 12:20:34 +0800
-Subject: [PATCH] kernel: arch, util: wire up ksyscall compat
+Subject: [PATCH 16/88] kernel: arch, util: wire up ksyscall compat
 
----
- kernel/include/arch.h | 51 +++++++++++++++++++++++++++++++
- kernel/include/util.h | 71 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 122 insertions(+)
 
 diff --git a/kernel/include/arch.h b/kernel/include/arch.h
 index af337458..a6418e6a 100644

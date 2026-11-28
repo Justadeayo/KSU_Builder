@@ -1,326 +1,9 @@
-From 39054b3c60db0189e2c0e6786db4d3a83befc706 Mon Sep 17 00:00:00 2001
+From c041555ab5679742a26d8a034f678e2077c44dae Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 21 Nov 2026 16:53:50 +0800
-Subject: [PATCH] kernel: remove upstream kernel sources before downstream import
+Subject: [PATCH 11/88] kernel: remove upstream kernel sources before
+ downstream import
 
----
- kernel/.clang-format                          |  548 ------
- kernel/.clangd.example                        |   13 -
- kernel/.gitignore                             |   27 -
- kernel/.vscode/c_cpp_properties.json          |   11 -
- kernel/.vscode/generate_compdb.py             |   92 -
- kernel/.vscode/tasks.json                     |   16 -
- kernel/Kbuild                                 |  204 ---
- kernel/Kconfig                                |   46 -
- kernel/LICENSE                                |  339 ----
- kernel/Makefile                               |   39 -
- kernel/build-all-x64.sh                       |   68 -
- kernel/build-all.sh                           |   33 -
- kernel/core/init.c                            |  265 ---
- kernel/feature/adb_root.c                     |  233 ---
- kernel/feature/adb_root.h                     |   12 -
- kernel/feature/kernel_umount.c                |  138 --
- kernel/feature/kernel_umount.h                |   23 -
- kernel/feature/module_blacklist.c             |   96 -
- kernel/feature/module_blacklist.h             |   13 -
- kernel/feature/selinux_hide.c                 | 1563 -----------------
- kernel/feature/selinux_hide.h                 |   10 -
- kernel/feature/shell_su_adb_only.c            |   88 -
- kernel/feature/shell_su_adb_only.h            |   15 -
- kernel/feature/sucompat.c                     |  273 ---
- kernel/feature/sucompat.h                     |   17 -
- kernel/feature/sulog.c                        |   66 -
- kernel/feature/sulog.h                        |   10 -
- kernel/hook/arm64/patch_memory.c              |  229 ---
- kernel/hook/arm64/syscall_hook.c              |  256 ---
- kernel/hook/lsm_hook.c                        |  475 -----
- kernel/hook/lsm_hook.h                        |   84 -
- kernel/hook/patch_memory.h                    |   33 -
- kernel/hook/riscv64/insn.h                    |   57 -
- kernel/hook/riscv64/patch_memory.c            |  194 --
- kernel/hook/riscv64/syscall_hook.c            |  255 ---
- kernel/hook/riscv64/syscall_regs.h            |   26 -
- kernel/hook/setuid_hook.c                     |   64 -
- kernel/hook/setuid_hook.h                     |   13 -
- kernel/hook/syscall_event_bridge.c            |  143 --
- kernel/hook/syscall_event_bridge.h            |   14 -
- kernel/hook/syscall_hook.h                    |   53 -
- kernel/hook/syscall_hook_manager.c            |  185 --
- kernel/hook/syscall_hook_manager.h            |   10 -
- kernel/hook/tp_marker.c                       |  162 --
- kernel/hook/tp_marker.h                       |   47 -
- kernel/hook/x86_64/patch_memory.c             |  193 --
- kernel/hook/x86_64/syscall_hook.c             |  396 -----
- kernel/include/arch.h                         |  107 --
- kernel/include/klog.h                         |   11 -
- kernel/include/ksu.h                          |   33 -
- kernel/include/uapi                           |    1 -
- kernel/include/util.h                         |   92 -
- kernel/infra/btf_parser.c                     |   72 -
- kernel/infra/btf_parser.h                     |   15 -
- kernel/infra/event_queue.c                    |  407 -----
- kernel/infra/event_queue.h                    |   63 -
- kernel/infra/file_wrapper.c                   |  600 -------
- kernel/infra/file_wrapper.h                   |   10 -
- kernel/infra/seccomp_cache.c                  |   65 -
- kernel/infra/seccomp_cache.h                  |   10 -
- kernel/infra/su_mount_ns.c                    |  156 --
- kernel/infra/su_mount_ns.h                    |   17 -
- kernel/infra/symbol_resolver.c                |  391 -----
- kernel/infra/symbol_resolver.h                |   11 -
- kernel/manager/apk_sign.c                     |  329 ----
- kernel/manager/apk_sign.h                     |    9 -
- kernel/manager/manager_identity.h             |   73 -
- kernel/manager/manager_observer.h             |   18 -
- kernel/manager/pkg_observer.c                 |  157 --
- kernel/manager/throne_tracker.c               |  371 ----
- kernel/manager/throne_tracker.h               |   26 -
- kernel/policy/allowlist.c                     |  618 -------
- kernel/policy/allowlist.h                     |   62 -
- kernel/policy/app_profile.c                   |  255 ---
- kernel/policy/app_profile.h                   |   16 -
- kernel/policy/feature.c                       |  303 ----
- kernel/policy/feature.h                       |   38 -
- kernel/preinit/blob.S                         |   12 -
- kernel/preinit/preinit.c                      |  163 --
- kernel/preinit/preinit.h                      |   43 -
- kernel/preinit/runner/nolibc/README.md        |    6 -
- kernel/preinit/runner/nolibc/arch-arm.h       |  197 ---
- kernel/preinit/runner/nolibc/arch-arm64.h     |  153 --
- kernel/preinit/runner/nolibc/arch-loongarch.h |  155 --
- kernel/preinit/runner/nolibc/arch-m68k.h      |  141 --
- kernel/preinit/runner/nolibc/arch-mips.h      |  270 ---
- kernel/preinit/runner/nolibc/arch-powerpc.h   |  219 ---
- kernel/preinit/runner/nolibc/arch-riscv.h     |  156 --
- kernel/preinit/runner/nolibc/arch-s390.h      |  192 --
- kernel/preinit/runner/nolibc/arch-sh.h        |  162 --
- kernel/preinit/runner/nolibc/arch-sparc.h     |  207 ---
- kernel/preinit/runner/nolibc/arch-x86.h       |  389 ----
- kernel/preinit/runner/nolibc/arch.h           |   44 -
- kernel/preinit/runner/nolibc/compiler.h       |   50 -
- kernel/preinit/runner/nolibc/crt.h            |   91 -
- kernel/preinit/runner/nolibc/ctype.h          |  102 --
- kernel/preinit/runner/nolibc/dirent.h         |  100 --
- kernel/preinit/runner/nolibc/elf.h            |   15 -
- kernel/preinit/runner/nolibc/errno.h          |   28 -
- kernel/preinit/runner/nolibc/fcntl.h          |   69 -
- kernel/preinit/runner/nolibc/getopt.h         |  101 --
- kernel/preinit/runner/nolibc/limits.h         |    7 -
- kernel/preinit/runner/nolibc/math.h           |   31 -
- kernel/preinit/runner/nolibc/nolibc.h         |  134 --
- kernel/preinit/runner/nolibc/poll.h           |   53 -
- kernel/preinit/runner/nolibc/sched.h          |   50 -
- kernel/preinit/runner/nolibc/signal.h         |   26 -
- kernel/preinit/runner/nolibc/stackprotector.h |   53 -
- kernel/preinit/runner/nolibc/std.h            |   34 -
- kernel/preinit/runner/nolibc/stdarg.h         |   16 -
- kernel/preinit/runner/nolibc/stdbool.h        |   16 -
- kernel/preinit/runner/nolibc/stddef.h         |   24 -
- kernel/preinit/runner/nolibc/stdint.h         |  132 --
- kernel/preinit/runner/nolibc/stdio.h          |  684 --------
- kernel/preinit/runner/nolibc/stdlib.h         |  546 ------
- kernel/preinit/runner/nolibc/string.h         |  331 ----
- kernel/preinit/runner/nolibc/sys.h            |  956 ----------
- kernel/preinit/runner/nolibc/sys/auxv.h       |   41 -
- kernel/preinit/runner/nolibc/sys/ioctl.h      |   29 -
- kernel/preinit/runner/nolibc/sys/mman.h       |   82 -
- kernel/preinit/runner/nolibc/sys/mount.h      |   37 -
- kernel/preinit/runner/nolibc/sys/prctl.h      |   36 -
- kernel/preinit/runner/nolibc/sys/random.h     |   34 -
- kernel/preinit/runner/nolibc/sys/reboot.h     |   34 -
- kernel/preinit/runner/nolibc/sys/resource.h   |   53 -
- kernel/preinit/runner/nolibc/sys/stat.h       |   94 -
- kernel/preinit/runner/nolibc/sys/syscall.h    |   19 -
- kernel/preinit/runner/nolibc/sys/sysmacros.h  |   20 -
- kernel/preinit/runner/nolibc/sys/time.h       |   49 -
- kernel/preinit/runner/nolibc/sys/timerfd.h    |   83 -
- kernel/preinit/runner/nolibc/sys/types.h      |    7 -
- kernel/preinit/runner/nolibc/sys/utsname.h    |   42 -
- kernel/preinit/runner/nolibc/sys/wait.h       |  105 --
- kernel/preinit/runner/nolibc/time.h           |  247 ---
- kernel/preinit/runner/nolibc/types.h          |  198 ---
- kernel/preinit/runner/nolibc/unistd.h         |   90 -
- kernel/preinit/runner/runner.c                |  987 -----------
- kernel/runtime/boot_event.c                   |   74 -
- kernel/runtime/ksud.h                         |   15 -
- kernel/runtime/ksud_boot.h                    |   17 -
- kernel/runtime/ksud_integration.c             |  679 -------
- kernel/selinux/inode.c                        |   93 -
- kernel/selinux/rules.c                        |  545 ------
- kernel/selinux/selinux.c                      |  236 ---
- kernel/selinux/selinux.h                      |   71 -
- kernel/selinux/sepolicy.c                     | 1034 -----------
- kernel/selinux/sepolicy.h                     |   46 -
- kernel/setup.sh                               |   75 -
- kernel/sulog/event.c                          |  335 ----
- kernel/sulog/event.h                          |   24 -
- kernel/sulog/fd.c                             |   96 -
- kernel/sulog/fd.h                             |    8 -
- kernel/supercall/dispatch.c                   | 1015 -----------
- kernel/supercall/internal.h                   |   18 -
- kernel/supercall/perm.c                       |   30 -
- kernel/supercall/supercall.c                  |  165 --
- kernel/supercall/supercall.h                  |   29 -
- kernel/tools/check_symbol.c                   |  188 --
- 158 files changed, 24721 deletions(-)
- delete mode 100644 kernel/.clang-format
- delete mode 100644 kernel/.clangd.example
- delete mode 100644 kernel/.gitignore
- delete mode 100644 kernel/.vscode/c_cpp_properties.json
- delete mode 100755 kernel/.vscode/generate_compdb.py
- delete mode 100644 kernel/.vscode/tasks.json
- delete mode 100644 kernel/Kbuild
- delete mode 100644 kernel/Kconfig
- delete mode 100644 kernel/LICENSE
- delete mode 100644 kernel/Makefile
- delete mode 100755 kernel/build-all-x64.sh
- delete mode 100755 kernel/build-all.sh
- delete mode 100644 kernel/core/init.c
- delete mode 100644 kernel/feature/adb_root.c
- delete mode 100644 kernel/feature/adb_root.h
- delete mode 100644 kernel/feature/kernel_umount.c
- delete mode 100644 kernel/feature/kernel_umount.h
- delete mode 100644 kernel/feature/module_blacklist.c
- delete mode 100644 kernel/feature/module_blacklist.h
- delete mode 100644 kernel/feature/selinux_hide.c
- delete mode 100644 kernel/feature/selinux_hide.h
- delete mode 100644 kernel/feature/shell_su_adb_only.c
- delete mode 100644 kernel/feature/shell_su_adb_only.h
- delete mode 100644 kernel/feature/sucompat.c
- delete mode 100644 kernel/feature/sucompat.h
- delete mode 100644 kernel/feature/sulog.c
- delete mode 100644 kernel/feature/sulog.h
- delete mode 100644 kernel/hook/arm64/patch_memory.c
- delete mode 100644 kernel/hook/arm64/syscall_hook.c
- delete mode 100644 kernel/hook/lsm_hook.c
- delete mode 100644 kernel/hook/lsm_hook.h
- delete mode 100644 kernel/hook/patch_memory.h
- delete mode 100644 kernel/hook/riscv64/insn.h
- delete mode 100644 kernel/hook/riscv64/patch_memory.c
- delete mode 100644 kernel/hook/riscv64/syscall_hook.c
- delete mode 100644 kernel/hook/riscv64/syscall_regs.h
- delete mode 100644 kernel/hook/setuid_hook.c
- delete mode 100644 kernel/hook/setuid_hook.h
- delete mode 100644 kernel/hook/syscall_event_bridge.c
- delete mode 100644 kernel/hook/syscall_event_bridge.h
- delete mode 100644 kernel/hook/syscall_hook.h
- delete mode 100644 kernel/hook/syscall_hook_manager.c
- delete mode 100644 kernel/hook/syscall_hook_manager.h
- delete mode 100644 kernel/hook/tp_marker.c
- delete mode 100644 kernel/hook/tp_marker.h
- delete mode 100644 kernel/hook/x86_64/patch_memory.c
- delete mode 100644 kernel/hook/x86_64/syscall_hook.c
- delete mode 100644 kernel/include/arch.h
- delete mode 100644 kernel/include/klog.h
- delete mode 100644 kernel/include/ksu.h
- delete mode 120000 kernel/include/uapi
- delete mode 100644 kernel/include/util.h
- delete mode 100644 kernel/infra/btf_parser.c
- delete mode 100644 kernel/infra/btf_parser.h
- delete mode 100644 kernel/infra/event_queue.c
- delete mode 100644 kernel/infra/event_queue.h
- delete mode 100644 kernel/infra/file_wrapper.c
- delete mode 100644 kernel/infra/file_wrapper.h
- delete mode 100644 kernel/infra/seccomp_cache.c
- delete mode 100644 kernel/infra/seccomp_cache.h
- delete mode 100644 kernel/infra/su_mount_ns.c
- delete mode 100644 kernel/infra/su_mount_ns.h
- delete mode 100644 kernel/infra/symbol_resolver.c
- delete mode 100644 kernel/infra/symbol_resolver.h
- delete mode 100644 kernel/manager/apk_sign.c
- delete mode 100644 kernel/manager/apk_sign.h
- delete mode 100644 kernel/manager/manager_identity.h
- delete mode 100644 kernel/manager/manager_observer.h
- delete mode 100644 kernel/manager/pkg_observer.c
- delete mode 100644 kernel/manager/throne_tracker.c
- delete mode 100644 kernel/manager/throne_tracker.h
- delete mode 100644 kernel/policy/allowlist.c
- delete mode 100644 kernel/policy/allowlist.h
- delete mode 100644 kernel/policy/app_profile.c
- delete mode 100644 kernel/policy/app_profile.h
- delete mode 100644 kernel/policy/feature.c
- delete mode 100644 kernel/policy/feature.h
- delete mode 100644 kernel/preinit/blob.S
- delete mode 100644 kernel/preinit/preinit.c
- delete mode 100644 kernel/preinit/preinit.h
- delete mode 100644 kernel/preinit/runner/nolibc/README.md
- delete mode 100644 kernel/preinit/runner/nolibc/arch-arm.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-arm64.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-loongarch.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-m68k.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-mips.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-powerpc.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-riscv.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-s390.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-sh.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-sparc.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch-x86.h
- delete mode 100644 kernel/preinit/runner/nolibc/arch.h
- delete mode 100644 kernel/preinit/runner/nolibc/compiler.h
- delete mode 100644 kernel/preinit/runner/nolibc/crt.h
- delete mode 100644 kernel/preinit/runner/nolibc/ctype.h
- delete mode 100644 kernel/preinit/runner/nolibc/dirent.h
- delete mode 100644 kernel/preinit/runner/nolibc/elf.h
- delete mode 100644 kernel/preinit/runner/nolibc/errno.h
- delete mode 100644 kernel/preinit/runner/nolibc/fcntl.h
- delete mode 100644 kernel/preinit/runner/nolibc/getopt.h
- delete mode 100644 kernel/preinit/runner/nolibc/limits.h
- delete mode 100644 kernel/preinit/runner/nolibc/math.h
- delete mode 100644 kernel/preinit/runner/nolibc/nolibc.h
- delete mode 100644 kernel/preinit/runner/nolibc/poll.h
- delete mode 100644 kernel/preinit/runner/nolibc/sched.h
- delete mode 100644 kernel/preinit/runner/nolibc/signal.h
- delete mode 100644 kernel/preinit/runner/nolibc/stackprotector.h
- delete mode 100644 kernel/preinit/runner/nolibc/std.h
- delete mode 100644 kernel/preinit/runner/nolibc/stdarg.h
- delete mode 100644 kernel/preinit/runner/nolibc/stdbool.h
- delete mode 100644 kernel/preinit/runner/nolibc/stddef.h
- delete mode 100644 kernel/preinit/runner/nolibc/stdint.h
- delete mode 100644 kernel/preinit/runner/nolibc/stdio.h
- delete mode 100644 kernel/preinit/runner/nolibc/stdlib.h
- delete mode 100644 kernel/preinit/runner/nolibc/string.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/auxv.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/ioctl.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/mman.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/mount.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/prctl.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/random.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/reboot.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/resource.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/stat.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/syscall.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/sysmacros.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/time.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/timerfd.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/types.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/utsname.h
- delete mode 100644 kernel/preinit/runner/nolibc/sys/wait.h
- delete mode 100644 kernel/preinit/runner/nolibc/time.h
- delete mode 100644 kernel/preinit/runner/nolibc/types.h
- delete mode 100644 kernel/preinit/runner/nolibc/unistd.h
- delete mode 100644 kernel/preinit/runner/runner.c
- delete mode 100644 kernel/runtime/boot_event.c
- delete mode 100644 kernel/runtime/ksud.h
- delete mode 100644 kernel/runtime/ksud_boot.h
- delete mode 100644 kernel/runtime/ksud_integration.c
- delete mode 100644 kernel/selinux/inode.c
- delete mode 100644 kernel/selinux/rules.c
- delete mode 100644 kernel/selinux/selinux.c
- delete mode 100644 kernel/selinux/selinux.h
- delete mode 100644 kernel/selinux/sepolicy.c
- delete mode 100644 kernel/selinux/sepolicy.h
- delete mode 100755 kernel/setup.sh
- delete mode 100644 kernel/sulog/event.c
- delete mode 100644 kernel/sulog/event.h
- delete mode 100644 kernel/sulog/fd.c
- delete mode 100644 kernel/sulog/fd.h
- delete mode 100644 kernel/supercall/dispatch.c
- delete mode 100644 kernel/supercall/internal.h
- delete mode 100644 kernel/supercall/perm.c
- delete mode 100644 kernel/supercall/supercall.c
- delete mode 100644 kernel/supercall/supercall.h
- delete mode 100644 kernel/tools/check_symbol.c
 
 diff --git a/kernel/.clang-format b/kernel/.clang-format
 deleted file mode 100644
@@ -2656,10 +2339,10 @@ index 177a8b9c..00000000
 -#endif
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
 deleted file mode 100644
-index 1e4ee63d..00000000
+index 9d4dd6ff..00000000
 --- a/kernel/feature/selinux_hide.c
 +++ /dev/null
-@@ -1,1563 +0,0 @@
+@@ -1,1589 +0,0 @@
 -#include "selinux_hide.h"
 -#include "infra/symbol_resolver.h"
 -#include "linux/jump_label.h"
@@ -2697,6 +2380,7 @@ index 1e4ee63d..00000000
 -#include "ksu.h"
 -#include "policy/feature.h"
 -#include "hook/lsm_hook.h"
+-#include "util.h"
 -
 -static DEFINE_MUTEX(selinux_hide_mutex);
 -static bool ksu_selinux_hide_enabled __read_mostly = false;
@@ -2743,18 +2427,25 @@ index 1e4ee63d..00000000
 -static void (*context_struct_compute_av_fn)(struct policydb *policydb, struct context *scontext,
 -                                            struct context *tcontext, u16 tclass, struct av_decision *avd,
 -                                            struct extended_perms *xperms) = NULL;
+-static int (*cap_capable_fn)(const struct cred *cred, struct user_namespace *targ_ns, int cap,
+-                             unsigned int opts) = NULL;
+-static void (*audit_log_n_untrustedstring_fn)(struct audit_buffer *ab, const char *string, size_t len) = NULL;
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
+-static int (*security_validate_transition_fn)(u32 oldsid, u32 newsid, u32 tasksid, u16 tclass) = NULL;
+-#else
+-static int (*security_validate_transition_fn)(struct selinux_state *state, u32 oldsid, u32 newsid, u32 tasksid,
+-                                              u16 tclass) = NULL;
+-#endif
 -
 -static write_op_fn *context_write, *access_write;
 -static write_op_fn orig_context_write, orig_access_write;
 -
 -#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
--#define ksu_avc_has_perm_compat(...) avc_has_perm(__VA_ARGS__)
 -#define ksu_security_bounded_transition_compat(...) security_bounded_transition(__VA_ARGS__)
--#define ksu_security_validate_transition_compat(...) security_validate_transition(__VA_ARGS__)
+-#define ksu_security_validate_transition_compat(...) security_validate_transition_fn(__VA_ARGS__)
 -#else
--#define ksu_avc_has_perm_compat(...) avc_has_perm(&selinux_state, __VA_ARGS__)
 -#define ksu_security_bounded_transition_compat(...) security_bounded_transition(&selinux_state, __VA_ARGS__)
--#define ksu_security_validate_transition_compat(...) security_validate_transition(&selinux_state, __VA_ARGS__)
+-#define ksu_security_validate_transition_compat(...) security_validate_transition_fn(&selinux_state, __VA_ARGS__)
 -#endif
 -
 -#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0)
@@ -3011,7 +2702,7 @@ index 1e4ee63d..00000000
 -        goto call_orig;
 -
 -    // Keep native force parsing for callers with CAP_MAC_ADMIN
--    if (!cap_capable(current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
+-    if (!cap_capable_fn || !cap_capable_fn(current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
 -        goto call_orig;
 -
 -    sbsec = ksu_selinux_superblock(inode->i_sb);
@@ -3052,13 +2743,16 @@ index 1e4ee63d..00000000
 -        struct audit_buffer *ab;
 -        size_t audit_size = value ? size : 0;
 -
+-        if (!audit_log_n_untrustedstring_fn)
+-            goto call_orig;
+-
 -        // Strip only final NUL so embedded NUL bytes remain in audit log
 -        if (audit_size && ((const char *)value)[audit_size - 1] == '\0')
 -            audit_size--;
 -        ab = audit_log_start(audit_context(), GFP_ATOMIC, AUDIT_SELINUX_ERR);
 -        if (ab) {
 -            audit_log_format(ab, "op=setxattr invalid_context=");
--            audit_log_n_untrustedstring(ab, value, audit_size);
+-            audit_log_n_untrustedstring_fn(ab, value, audit_size);
 -            audit_log_end(ab);
 -        }
 -    }
@@ -3068,6 +2762,8 @@ index 1e4ee63d..00000000
 -    rc = ksu_avc_has_perm_compat(sid, newsid, isec->sclass, FILE__RELABELTO, &ad);
 -    if (rc)
 -        return rc;
+-    if (!security_validate_transition_fn)
+-        goto call_orig;
 -    rc = ksu_security_validate_transition_compat(isec->sid, newsid, sid, isec->sclass);
 -    if (rc)
 -        return rc;
@@ -3202,6 +2898,19 @@ index 1e4ee63d..00000000
 -    context_struct_compute_av_fn = find_kernel_symbol_exact("context_struct_compute_av");
 -    if (!context_struct_compute_av_fn) {
 -        pr_warn("context_struct_compute_av not found!\n");
+-    }
+-
+-    cap_capable_fn = find_kernel_symbol_exact("cap_capable");
+-    if (!cap_capable_fn) {
+-        pr_warn("cap_capable not found!\n");
+-    }
+-    audit_log_n_untrustedstring_fn = find_kernel_symbol_exact("audit_log_n_untrustedstring");
+-    if (!audit_log_n_untrustedstring_fn) {
+-        pr_warn("audit_log_n_untrustedstring not found!\n");
+-    }
+-    security_validate_transition_fn = find_kernel_symbol_exact("security_validate_transition");
+-    if (!security_validate_transition_fn) {
+-        pr_warn("security_validate_transition not found!\n");
 -    }
 -
 -    context_write = &selinux_write_op[SEL_CONTEXT];
@@ -7932,10 +7641,10 @@ index 8fd1b18b..00000000
 \ No newline at end of file
 diff --git a/kernel/include/util.h b/kernel/include/util.h
 deleted file mode 100644
-index 3d26a276..00000000
+index f49c2860..00000000
 --- a/kernel/include/util.h
 +++ /dev/null
-@@ -1,92 +0,0 @@
+@@ -1,99 +0,0 @@
 -#ifndef __KSU_H_UTIL
 -#define __KSU_H_UTIL
 -
@@ -7950,6 +7659,7 @@ index 3d26a276..00000000
 -#include <linux/uaccess.h>
 -
 -#include "arch.h"
+-#include "avc.h"
 -
 -#if defined(__aarch64__)
 -#define KSU_SYS_PREFIX(name) __arm64_sys_##name
@@ -8026,6 +7736,12 @@ index 3d26a276..00000000
 -    path_put(&p);
 -    return f;
 -}
+-
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
+-#define ksu_avc_has_perm_compat(...) avc_has_perm(__VA_ARGS__)
+-#else
+-#define ksu_avc_has_perm_compat(...) avc_has_perm(&selinux_state, __VA_ARGS__)
+-#endif
 -
 -#endif
 diff --git a/kernel/infra/btf_parser.c b/kernel/infra/btf_parser.c
@@ -24516,7 +24232,7 @@ index 6a117fed..00000000
 -#endif
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
 deleted file mode 100644
-index caf18c7c..00000000
+index b2eca6e4..00000000
 --- a/kernel/supercall/dispatch.c
 +++ /dev/null
 @@ -1,1015 +0,0 @@
@@ -25355,7 +25071,7 @@ index caf18c7c..00000000
 -        .cmd = KSU_IOCTL_SET_SEPOLICY,
 -        .name = "SET_SEPOLICY",
 -        .handler = do_set_sepolicy,
--        .perm_check = only_root
+-        .perm_check = require_load_policy_perm
 -    },
 -    {
 -        .cmd = KSU_IOCTL_CHECK_SAFEMODE,
@@ -25537,10 +25253,10 @@ index caf18c7c..00000000
 -}
 diff --git a/kernel/supercall/internal.h b/kernel/supercall/internal.h
 deleted file mode 100644
-index ce62e9f8..00000000
+index 3308d1c2..00000000
 --- a/kernel/supercall/internal.h
 +++ /dev/null
-@@ -1,18 +0,0 @@
+@@ -1,19 +0,0 @@
 -#ifndef __KSU_H_SUPERCALL_INTERNAL
 -#define __KSU_H_SUPERCALL_INTERNAL
 -
@@ -25550,6 +25266,7 @@ index ce62e9f8..00000000
 -
 -bool only_manager(void);
 -bool only_root(void);
+-bool require_load_policy_perm(void);
 -bool manager_or_root(void);
 -bool always_allow(void);
 -bool allowed_for_su(void);
@@ -25561,15 +25278,17 @@ index ce62e9f8..00000000
 -#endif // __KSU_H_SUPERCALL_INTERNAL
 diff --git a/kernel/supercall/perm.c b/kernel/supercall/perm.c
 deleted file mode 100644
-index 974b5b4e..00000000
+index a101f84f..00000000
 --- a/kernel/supercall/perm.c
 +++ /dev/null
-@@ -1,30 +0,0 @@
+@@ -1,38 +0,0 @@
 -#include <linux/types.h>
 -
 -#include "supercall/internal.h"
 -#include "manager/manager_identity.h"
 -#include "policy/allowlist.h"
+-#include "util.h"
+-#include "objsec.h"
 -
 -bool only_manager(void)
 -{
@@ -25579,6 +25298,12 @@ index 974b5b4e..00000000
 -bool only_root(void)
 -{
 -    return current_uid().val == 0;
+-}
+-
+-bool require_load_policy_perm(void)
+-{
+-    return ksu_avc_has_perm_compat(current_sid(), SECINITSID_SECURITY, SECCLASS_SECURITY, SECURITY__LOAD_POLICY,
+-                                   NULL) == 0;
 -}
 -
 -bool manager_or_root(void)

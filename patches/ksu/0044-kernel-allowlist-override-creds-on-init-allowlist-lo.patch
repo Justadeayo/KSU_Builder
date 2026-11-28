@@ -1,11 +1,9 @@
-From f5c79fe9069835ff430ef82d3ac01f9ea16045b0 Mon Sep 17 00:00:00 2001
+From d5310ae96143ac4224d8e59a6042f8bad081b223 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 3 Oct 2026 11:54:51 +0800
-Subject: [PATCH] kernel: allowlist: override creds on init allowlist load
+Subject: [PATCH 44/88] kernel: allowlist: override creds on init allowlist
+ load
 
----
- kernel/policy/allowlist.c | 2 ++
- 1 file changed, 2 insertions(+)
 
 diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 index c17f28de..8030971a 100644

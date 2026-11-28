@@ -1,11 +1,8 @@
-From 85d509eccb8c6eb8d5f700a047c88646d0a09396 Mon Sep 17 00:00:00 2001
+From 3f005facf5dd5d53319a2862593009f52d953117 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 10 Nov 2025 20:09:01 +0800
-Subject: [PATCH] kernel: supercalls: partial backport of do_manage_mark
+Subject: [PATCH 40/88] kernel: supercalls: partial backport of do_manage_mark
 
----
- kernel/supercall/dispatch.c | 60 ++++++++++++++++++++++++++++++++++++-
- 1 file changed, 59 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
 index 524ff3a4..b42e72ac 100644

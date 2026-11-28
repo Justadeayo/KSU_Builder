@@ -1,14 +1,9 @@
-From 3db25c5ed392b49bd587654d7fbbb45ed9dd123a Mon Sep 17 00:00:00 2001
+From 13771b2ac930c19ab9cd844fa21b7294fd0a950e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 17 May 2026 14:17:27 +0800
-Subject: [PATCH] kernel: lsm_hook: wire up setprocattr and inode_setxattr for selinux_hide
+Subject: [PATCH 66/88] kernel: lsm_hook: wire up setprocattr and
+ inode_setxattr for selinux_hide
 
----
- kernel/hook/lsm_hooks_list.c        |  85 +++++++++++++++++++++++
- kernel/hook/lsm_hooks_manual.c      |  33 +++++++++
- kernel/hook/lsm_hooks_static.c      | 102 ++++++++++++++++++++++++++++
- kernel/hook/lsm_hooks_ultralegacy.c |  31 +++++++++
- 4 files changed, 251 insertions(+)
 
 diff --git a/kernel/hook/lsm_hooks_list.c b/kernel/hook/lsm_hooks_list.c
 index 8d832933..c1f10b73 100644

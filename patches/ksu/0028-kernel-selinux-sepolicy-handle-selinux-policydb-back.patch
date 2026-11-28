@@ -1,15 +1,11 @@
-From dcd0ab0bd3c119a2c3bf50f57ad08b5ededb7853 Mon Sep 17 00:00:00 2001
+From ab3ee0e3bbd9d0ea78694ae7afde9fa2fe53ddca Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 22 Dec 2025 15:12:05 +0800
-Subject: [PATCH] kernel: selinux/sepolicy: handle policydb backports
+Subject: [PATCH 28/88] kernel: selinux/sepolicy: handle policydb backports
 
----
- kernel/Makefile           |  9 +++++++
- kernel/selinux/sepolicy.c | 57 ++++++++++++++++++++++++++++++++++++---
- 2 files changed, 62 insertions(+), 4 deletions(-)
 
 diff --git a/kernel/Makefile b/kernel/Makefile
-index d511e59c..ce1ce735 100644
+index a114f835..78929573 100644
 --- a/kernel/Makefile
 +++ b/kernel/Makefile
 @@ -41,6 +41,15 @@ $(info -- KernelSU/compat: iterate_dir found!)

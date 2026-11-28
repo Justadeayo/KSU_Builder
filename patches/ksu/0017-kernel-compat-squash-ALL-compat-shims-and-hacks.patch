@@ -1,13 +1,8 @@
-From 346f3e1471e1a8c862a70e26a04b2106c50adb6c Mon Sep 17 00:00:00 2001
+From 00dac2555032b177987753ce864bf7c5805e8a40 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 11 Sep 2026 12:01:55 +0800
-Subject: [PATCH] kernel: compat: consolidate compat shims and hacks
+Subject: [PATCH 17/88] kernel: compat: consolidate compat shims and hacks
 
----
- kernel/kernel_compat.h | 629 +++++++++++++++++++++++++++++++++++++++++
- kernel/ksu.c           |   3 +
- 2 files changed, 632 insertions(+)
- create mode 100644 kernel/kernel_compat.h
 
 diff --git a/kernel/kernel_compat.h b/kernel/kernel_compat.h
 new file mode 100644

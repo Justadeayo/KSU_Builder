@@ -1,16 +1,8 @@
-From 40d4e1b78db9cba4c35b70b401f00ed75e5cda1d Mon Sep 17 00:00:00 2001
+From 31e9dde44706cb6afc05cd870e6b3dcaec32d3e5 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 5 Jan 2026 20:24:07 +0800
-Subject: [PATCH] kernel: syscall_table_hook: add syscall table tampering
+Subject: [PATCH 58/88] kernel: syscall_table_hook: add syscall table tampering
 
----
- kernel/Kconfig                         |  13 +
- kernel/hook/syscall_table_hook_arm.c   | 270 ++++++++++++++++
- kernel/hook/syscall_table_hook_arm64.c | 420 +++++++++++++++++++++++++
- kernel/ksu.c                           |  12 +
- 4 files changed, 715 insertions(+)
- create mode 100644 kernel/hook/syscall_table_hook_arm.c
- create mode 100644 kernel/hook/syscall_table_hook_arm64.c
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig
 index 0eaedd93..26704d92 100644

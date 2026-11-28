@@ -1,11 +1,8 @@
-From 767204ffb66c9358098b701d61c36bcd313590e0 Mon Sep 17 00:00:00 2001
+From 914a5ab1f8aa47f6f83a69e427728a4af7b9987b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 11 Jul 2026 19:54:39 +0800
-Subject: [PATCH] ksuinit: use mount API on 4.19
+Subject: [PATCH 85/88] ksuinit: use mount API on 4.19
 
----
- userspace/ksuinit/src/init.rs | 22 +++-------------------
- 1 file changed, 3 insertions(+), 19 deletions(-)
 
 diff --git a/userspace/ksuinit/src/init.rs b/userspace/ksuinit/src/init.rs
 index 92868b3e..7d54a248 100644

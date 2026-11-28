@@ -1,16 +1,11 @@
-From c9ce2d6c3c255458b8ce3e0509ba25662764bf2e Mon Sep 17 00:00:00 2001
+From 313ade7bd59d06edff8df4f4434e2bbbdc8e5df5 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 13 Nov 2025 08:22:18 +0800
-Subject: [PATCH] kernel: wire up uid_t/gid_t strict type check bypass
+Subject: [PATCH 79/88] kernel: wire up uid_t/gid_t strict type check bypass
 
----
- kernel/feature/kernel_umount.c |  4 ++--
- kernel/hook/setuid_hook.c      |  4 ++--
- kernel/policy/app_profile.c    | 20 ++++++++++----------
- 3 files changed, 14 insertions(+), 14 deletions(-)
 
 diff --git a/kernel/feature/kernel_umount.c b/kernel/feature/kernel_umount.c
-index 3297df60..d98e3190 100644
+index 0c01801d..b9812e44 100644
 --- a/kernel/feature/kernel_umount.c
 +++ b/kernel/feature/kernel_umount.c
 @@ -72,8 +72,8 @@ static inline void try_umount(const char *mnt, int flags)

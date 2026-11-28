@@ -1,12 +1,9 @@
-From c0308b4901f3fc0bd3ef952266efb19e7b009e01 Mon Sep 17 00:00:00 2001
+From 68532685c086c887638e5dbfda7a15f7274adb5c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 17 Apr 2026 13:40:39 +0800
-Subject: [PATCH] kernel: ksud: read: move second-stage apply to read hook
+Subject: [PATCH 50/88] kernel: ksud: read: move second-stage apply to read
+ hook
 
----
- kernel/runtime/ksud_integration.c | 9 +++++++++
- kernel/selinux/rules.c            | 4 ++++
- 2 files changed, 13 insertions(+)
 
 diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
 index 9c017c43..51f7e9c7 100644

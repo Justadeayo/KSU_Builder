@@ -1,11 +1,9 @@
-From 8cd1455fd549431f47f17d0f68b9a215da8ed8d7 Mon Sep 17 00:00:00 2001
+From 00bcb30fd4a237bcb99134e2b72ca1b253ab29c3 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 8 Jan 2026 01:08:12 +0800
-Subject: [PATCH] kernel: ksud: replace safemode input hook with input handler
+Subject: [PATCH 51/88] kernel: ksud: replace safemode input hook with input
+ handler
 
----
- kernel/runtime/ksud_integration.c | 141 +++++++++++++++++++++++++++++-
- 1 file changed, 140 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
 index 51f7e9c7..b990b361 100644
