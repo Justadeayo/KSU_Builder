@@ -11,8 +11,8 @@ source "${SCRIPT_DIR}/../config.env"
 DEVICE="${1:?Usage: ksu.sh <device>}"
 DEVICE_JSON="devices/${DEVICE}.json"
 
-: "${KSU_REPO_URL:?KSU_REPO_URL not set — source config.env first}"
-: "${KSU_REPO_PIN:?KSU_REPO_PIN not set — source config.env first}"
+: "${BAKASU_REPO_URL:?BAKASU_REPO_URL not set — source config.env first}"
+: "${BAKASU_REPO_PIN:?BAKASU_REPO_PIN not set — source config.env first}"
 : "${SUSFS_REPO_URL:?SUSFS_REPO_URL not set — source config.env first}"
 : "${SUSFS_REPO_PIN:?SUSFS_REPO_PIN not set — source config.env first}"
 
@@ -25,10 +25,10 @@ KSU_SRC="${WORKDIR}/.xcalibur-xf_deps/bakasu"
 SUSFS_SRC="${WORKDIR}/.xcalibur-xf_deps/susfs"
 mkdir -p "$(dirname "$KSU_SRC")"
 
-log "Cloning BakaSU (${KSU_REPO_PIN})"
+log "Cloning BakaSU (${BAKASU_REPO_PIN})"
 git init --quiet "$KSU_SRC"
-git -C "$KSU_SRC" remote add origin "$KSU_REPO_URL"
-git -C "$KSU_SRC" fetch --quiet --depth 1 origin "$KSU_REPO_PIN"
+git -C "$KSU_SRC" remote add origin "$BAKASU_REPO_URL"
+git -C "$KSU_SRC" fetch --quiet --depth 1 origin "$BAKASU_REPO_PIN"
 git -C "$KSU_SRC" checkout --quiet FETCH_HEAD
 KSU_COMMIT="$(git -C "$KSU_SRC" rev-parse HEAD)"
 log "BakaSU resolved to ${KSU_COMMIT}"
@@ -153,8 +153,8 @@ if [ "$UNSTATIC_APPLIED" -lt "$UNSTATIC_TOTAL" ]; then
     warn "$((UNSTATIC_TOTAL - UNSTATIC_APPLIED)) pattern(s) above were NOT applied — this is expected if they're already non-static in this tree, but if this is a NEW kernel source (different repo/version than previously verified), manually confirm BakaSU actually has the symbol access it needs before trusting this build."
 fi
 
-# NoMount: built-in driver, enabled whenever NOMOUNT_TAG is set
-if [ -n "${NOMOUNT_TAG:-}" ]; then
+# NoMount: built-in driver, enabled whenever NOMOUNT_REPO_PIN is set
+if [ -n "${NOMOUNT_REPO_PIN:-}" ]; then
     bash "${SCRIPT_DIR}/nomount.sh"
     fragment_add "$FRAGMENT_FILE" "-e CONFIG_NOMOUNT"
 fi
