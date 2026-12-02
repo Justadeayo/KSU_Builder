@@ -1,4 +1,4 @@
-From 391bd98862db892c2abc8c606e11c5e802074858 Mon Sep 17 00:00:00 2001
+From 9d61673cdf678cda7abe0d77f49be01992b3b625 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 17:46:17 +0800
 Subject: [PATCH 70/88] kernel: preinit/runner: remove nolibc dependence

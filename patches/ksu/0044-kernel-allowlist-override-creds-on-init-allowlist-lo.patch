@@ -1,4 +1,4 @@
-From d5310ae96143ac4224d8e59a6042f8bad081b223 Mon Sep 17 00:00:00 2001
+From b68efd22d13883fc2a15d819b58dc40fdde249d3 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 3 Oct 2026 11:54:51 +0800
 Subject: [PATCH 44/88] kernel: allowlist: override creds on init allowlist

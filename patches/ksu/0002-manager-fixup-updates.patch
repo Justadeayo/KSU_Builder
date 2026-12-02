@@ -1,4 +1,4 @@
-From 73c324f2865c5e65b0744b474db39145ae57abe1 Mon Sep 17 00:00:00 2001
+From b57e472fb114239d2cfee9e0b4e72c7458fba623 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Nov 2025 22:53:21 +0800
 Subject: [PATCH 02/88] manager: fix update downloader

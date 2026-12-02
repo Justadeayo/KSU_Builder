@@ -1,4 +1,4 @@
-From 1efc71c27d1f11962e2129efc4f814752297a522 Mon Sep 17 00:00:00 2001
+From 52ff08509bed593a28493b7061aab7edd0a38c3a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 21 Apr 2026 12:09:45 +0800
 Subject: [PATCH 49/88] kernel: ksud: wire up jump_label on vfs_read controlled

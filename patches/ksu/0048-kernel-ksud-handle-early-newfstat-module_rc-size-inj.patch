@@ -1,4 +1,4 @@
-From afcbbd744ce3da3d8e26fccaa0be55b9f6d70857 Mon Sep 17 00:00:00 2001
+From 447645d4a8de82443dd7d305d4a210072f86b39b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 27 May 2026 23:16:22 +0800
 Subject: [PATCH 48/88] kernel: ksud: handle early newfstat module_rc size

@@ -1,4 +1,4 @@
-From 0fcc2993676557566d94984fdf7b8e1bbc613f43 Mon Sep 17 00:00:00 2001
+From cfb01f546dbf204f34940839378119244af10949 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 2 Nov 2025 00:14:07 +0800
 Subject: [PATCH 24/88] kernel: setuid_hook: disable seccomp for manager and

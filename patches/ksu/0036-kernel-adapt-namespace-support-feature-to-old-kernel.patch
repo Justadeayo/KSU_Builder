@@ -1,4 +1,4 @@
-From 7bfc1e2ef20a1968bcc419d618ef072ee4f35029 Mon Sep 17 00:00:00 2001
+From 1e3f85d75da44a8d1325a54c69ed43d38275afb1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 20 Mar 2026 20:46:01 +0800
 Subject: [PATCH 36/88] kernel: adapt namespace support feature to old kernels

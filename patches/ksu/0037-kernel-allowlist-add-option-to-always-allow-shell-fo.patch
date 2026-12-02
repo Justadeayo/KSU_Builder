@@ -1,4 +1,4 @@
-From eb86a42351fdae3746198ae065d7c789b023909a Mon Sep 17 00:00:00 2001
+From 4779cca320fe6ac5c3756a00660086205a7f0a57 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 16 Mar 2026 17:51:39 +0800
 Subject: [PATCH 37/88] kernel: allowlist: add option to always allow shell su

@@ -1,4 +1,4 @@
-From 7551db514e43973dc361769665af3da71923b13f Mon Sep 17 00:00:00 2001
+From e38c88e5083dde7557d0f8ee6f8478e76ce8fd32 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 25 Apr 2026 12:23:49 +0800
 Subject: [PATCH 25/88] kernel: app_profile: adapt disable_seccomp to legacy

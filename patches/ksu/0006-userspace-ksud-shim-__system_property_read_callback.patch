@@ -1,4 +1,4 @@
-From 14ad086ad69eec631414c771c0d3346482648b1a Mon Sep 17 00:00:00 2001
+From 1429304a6d7ffbad559b752be3c0a028d7d105a6 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Aug 2026 23:47:16 +0800
 Subject: [PATCH 06/88] userspace: ksud: shim __system_property_read_callback

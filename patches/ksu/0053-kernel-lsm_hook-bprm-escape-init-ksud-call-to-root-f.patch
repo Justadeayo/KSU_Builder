@@ -1,4 +1,4 @@
-From fb38ca1e5187b8b1a06f3948c8685fa7b0fa047e Mon Sep 17 00:00:00 2001
+From 3c49a933d025343ee5bf0e2f018180443f6f5616 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 21 May 2026 20:19:28 +0800
 Subject: [PATCH 53/88] kernel: lsm_hook: escape init ksud call to root on 3.x

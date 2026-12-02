@@ -1,4 +1,4 @@
-From e10214ffe0599fc81c5bde27fc42a3272c9d9750 Mon Sep 17 00:00:00 2001
+From 961bd24de299f3abcf00f069edfffa2c78d700a8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 14 Nov 2026 16:15:00 +0800
 Subject: [PATCH 64/88] kernel: feature: adbroot: adjust for downstream

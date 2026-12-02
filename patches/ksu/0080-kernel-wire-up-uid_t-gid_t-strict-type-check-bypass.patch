@@ -1,4 +1,4 @@
-From 313ade7bd59d06edff8df4f4434e2bbbdc8e5df5 Mon Sep 17 00:00:00 2001
+From 5f116ad13c3cf769c7da25edb3cf0a99cb1e31c8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 13 Nov 2025 08:22:18 +0800
 Subject: [PATCH 79/88] kernel: wire up uid_t/gid_t strict type check bypass

@@ -1,4 +1,4 @@
-From c041555ab5679742a26d8a034f678e2077c44dae Mon Sep 17 00:00:00 2001
+From 9a6c2ed68d7950a9edf9dd83096cb4fd7613ecdb Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 21 Nov 2026 16:53:50 +0800
 Subject: [PATCH 11/88] kernel: remove upstream kernel sources before
@@ -1517,10 +1517,10 @@ index 37adfe82..00000000
 -ls -l kernelsu-*.ko
 diff --git a/kernel/core/init.c b/kernel/core/init.c
 deleted file mode 100644
-index 81f3b658..00000000
+index a9bf073e..00000000
 --- a/kernel/core/init.c
 +++ /dev/null
-@@ -1,265 +0,0 @@
+@@ -1,266 +0,0 @@
 -#include <linux/export.h>
 -#include <linux/fs.h>
 -#include <linux/kobject.h>
@@ -1783,6 +1783,7 @@ index 81f3b658..00000000
 -MODULE_DESCRIPTION("Android KernelSU");
 -#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
 -MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
+-MODULE_IMPORT_NS("ANDROID_GKI_VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 -#else
 -MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
 -#endif
