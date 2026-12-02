@@ -156,7 +156,7 @@ cmd_ksu_setup() {
 
     cd "$kdir"
     NM_ON=false
-    if [ -n "${NOMOUNT_TAG:-}" ] && [ "${NOMOUNT_ENABLED:-true}" = "true" ] && [ "$ksu_type" = "KernelSU" ]; then
+    if [ -n "${NOMOUNT_REPO_PIN:-}" ] && [ "${NOMOUNT_ENABLED:-true}" = "true" && [ "$ksu_type" = "KernelSU" ]; then
         NM_ON=true
         bash "${script_dir}/nomount.sh"
     fi

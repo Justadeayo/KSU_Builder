@@ -89,7 +89,9 @@ jobs:
           path: builder
 
       - name: Fetch patched KernelSU source
-        run: KSU_DEST="$GITHUB_WORKSPACE/KernelSU" bash builder/scripts/ksu-fetch.sh - builder/patches/ksu
+        run: |
+          set -a; . builder/config.env; set +a
+          KSU_DEST="$GITHUB_WORKSPACE/KernelSU" bash builder/scripts/ksu-fetch.sh - builder/patches/ksu
 
       - name: Setup rustup
         run: |
@@ -137,7 +139,9 @@ jobs:
 
       - name: Fetch patched KernelSU source
         working-directory: .
-        run: KSU_DEST="$GITHUB_WORKSPACE/KernelSU" bash builder/scripts/ksu-fetch.sh - builder/patches/ksu
+        run: |
+          set -a; . builder/config.env; set +a
+          KSU_DEST="$GITHUB_WORKSPACE/KernelSU" bash builder/scripts/ksu-fetch.sh - builder/patches/ksu
 
       - name: Write key
         if: ${{ github.event_name != 'pull_request' || github.ref_type == 'tag' || github.event_name == 'workflow_call' }}
@@ -227,7 +231,9 @@ jobs:
           path: builder
 
       - name: Fetch patched KernelSU source
-        run: KSU_DEST="$GITHUB_WORKSPACE/KernelSU" bash builder/scripts/ksu-fetch.sh - builder/patches/ksu
+        run: |
+          set -a; . builder/config.env; set +a
+          KSU_DEST="$GITHUB_WORKSPACE/KernelSU" bash builder/scripts/ksu-fetch.sh - builder/patches/ksu
 
       - name: Setup need_upload
         id: need_upload

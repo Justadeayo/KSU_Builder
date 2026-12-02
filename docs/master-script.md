@@ -21,7 +21,7 @@ Commands read these from the calling workflow's `env:` block:
 
 - `CCACHE_DIR`, `CCACHE_MAXSIZE`, `CCACHE_BASEDIR`, `CCACHE_NOHASHDIR` for the compile step
 - `REQUIRE_KSU_TAMPER`, set from the root type. When `true`, the compile step fails if the final `.config` lost `CONFIG_KSU_TAMPER_SYSCALL_TABLE`
-- `NOMOUNT_ENABLED`, set from the `nomount` input. NoMount is integrated only when this is `true`, `NOMOUNT_TAG` is set, and the root type is `KernelSU`
+- `NOMOUNT_ENABLED`, set from the `nomount` input. NoMount is integrated only when this is `true`, `NOMOUNT_REPO_PIN` is set, and the root type is `KernelSU`
 - `GH_TOKEN` for `prune-ccache`
 - `AK3_REPO`, `AK3_BRANCH` for `anykernel`. Both default to the AnyKernel3 fork in the Forking table
 
@@ -50,11 +50,11 @@ The BakaSU path uses its own scripts. Each one is listed here so you know where 
 | `common.sh` | Most scripts | Logging (`log`, `warn`, `die`), the device-JSON reader (`read_field`), `verify_kernel_version` |
 | `env.sh` | `bakasu.yml` | Reads the device file, checks `arch` is `arm64`, fetches Clang if needed, sets the cross-compile environment |
 | `variant.sh` | `bakasu.yml` | Runs `ksu.sh` for the `ksu` variant. Does nothing for `nsu` |
-| `ksu.sh` | `variant.sh` | Installs BakaSU at the resolved commit, applies the SUSFS patch, applies the device port if needed, exports static symbols, integrates NoMount when `NOMOUNT_TAG` is set, and writes the config fragment |
+| `ksu.sh` | `variant.sh` | Installs BakaSU at the resolved commit, applies the SUSFS patch, applies the device port if needed, exports static symbols, integrates NoMount when `NOMOUNT_REPO_PIN` is set, and writes the config fragment |
 | `compile.sh` | `bakasu.yml` | Builds the kernel with the config fragment, checks NoMount, packages the AnyKernel3 zip, and writes the version files |
 | `ksu-fetch.sh` | `ksu-setup`, `build-manager.yml` | Clones upstream KernelSU, applies `patches/ksu`, and links the driver into the kernel tree (or only writes the source when `KSU_DEST` is set) |
 | `susfs-setup.sh` | `ksu-setup` (kernelsu path) | Applies the pinned SUSFS kernel patch and inline hooks, and the device port when needed |
-| `nomount.sh` | `ksu.sh`, `ksu-setup` | Clones NoMount at `NOMOUNT_TAG` and runs its kernel setup |
+| `nomount.sh` | `ksu.sh`, `ksu-setup` | Clones NoMount at `NOMOUNT_REPO_PIN` and runs its kernel setup |
 | `resolve-device.py` | Config job of both build workflows | Merges non-empty inputs over `devices/<device>.json` and prints the resolved config |
 | `ccache-summary.sh` | Both build workflows | Resets ccache counters and writes the hit rate to the job summary |
 

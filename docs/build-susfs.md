@@ -35,7 +35,7 @@ Actions → *BakaSU Kernel Build* → *Run workflow*. Leave every input empty to
 4. **release:** runs only with `create_release`.
 5. **cache cleanup:** after a successful build, deletes old ccache entries for the device and branch.
 
-BakaSU follows `main` through `KSU_REPO_PIN` in `config.env`, so each run uses the latest commit. SUSFS and NoMount are pinned to commits or tags in the same file. A patch that doesn't apply to the kernel tree fails the build, and its rejects are uploaded as an artifact.
+BakaSU is pinned through `BAKASU_REPO_PIN` in `config.env`. Bump that pin to move it. SUSFS and NoMount are pinned to commits or tags in the same file. A patch that doesn't apply to the kernel tree fails the build, and its rejects are uploaded as an artifact.
 
 ---
 
@@ -67,7 +67,7 @@ See [Secrets and outputs](secrets-and-outputs.md) for the full list.
 | :--- | :--- |
 | `devices/<name>.json` | Device settings: `arch`, kernel repo, branch, defconfig, kernel version, kernel name, Clang version, AnyKernel3 repo and branch |
 | `devices/patches/` | Per-device patches, such as the cmdline SUSFS port |
-| `config.env` | BakaSU repo and branch (`main`), SUSFS repo and pinned commit, NoMount repo and tag (`NOMOUNT_TAG`, empty disables NoMount for BakaSU builds) |
+| `config.env` | BakaSU repo and pinned commit (`BAKASU_REPO_PIN`), SUSFS repo and pinned commit, NoMount repo and pin (`NOMOUNT_REPO_PIN`, empty disables NoMount) |
 | `patches/ksu/` | KernelSU patches applied by `scripts/ksu-fetch.sh` |
 | `patches/susfs/Kconfig.susfs` | The SUSFS Kconfig block appended to KernelSU's Kconfig when it is missing |
 | `scripts/` | `resolve-device.py`, `env.sh`, `variant.sh`, `ksu.sh`, `compile.sh`, `master.sh`, `notify.sh`, and the rest. See [Master script](master-script.md) |

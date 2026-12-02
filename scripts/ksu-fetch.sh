@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-only
-# Fetch tiann/KernelSU main, apply patches/ksu, and link the driver into a kernel tree.
+# Fetch tiann/KernelSU at KSU_REPO_PIN, apply patches/ksu, and link the driver into a kernel tree.
 # Usage: ksu-fetch.sh <kernel-dir> [patch-dir]   |   KSU_DEST=<dir> ksu-fetch.sh - [patch-dir]
 set -euo pipefail
 
@@ -10,8 +10,10 @@ source "${SCRIPT_DIR}/common.sh"
 KDIR="${1:-}"
 PATCH_DIRS=("${@:2}")
 [ "${#PATCH_DIRS[@]}" -gt 0 ] || PATCH_DIRS=("${SCRIPT_DIR}/../patches/ksu")
-UPSTREAM_URL="${KSU_UPSTREAM_URL:-https://github.com/tiann/KernelSU.git}"
-UPSTREAM_REF="${KSU_UPSTREAM_REF:-main}"
+: "${KSU_REPO_URL:?KSU_REPO_URL not set — source config.env first}"
+: "${KSU_REPO_PIN:?KSU_REPO_PIN not set — source config.env first}"
+UPSTREAM_URL="$KSU_REPO_URL"
+UPSTREAM_REF="$KSU_REPO_PIN"
 
 if [ -n "${KSU_DEST:-}" ]; then
     SOURCE_ONLY=1

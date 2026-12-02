@@ -46,7 +46,7 @@ None of the googlesource refs has that version. Check the name on [googlesource]
 ## KernelSU and NoMount (`kernelsu.yml`)
 
 ### NoMount setup fails
-`scripts/nomount.sh` stops the build if the `fs/nomount` symlink, its line in `fs/Makefile`, or its Kconfig line is missing afterwards. Check that `NOMOUNT_TAG` in `config.env` names a tag that exists in the NoMount repo. To build without NoMount, turn off the `nomount` input on the run, or set `NOMOUNT_TAG` empty in `config.env` to disable it everywhere.
+`scripts/nomount.sh` stops the build if the `fs/nomount` symlink, its line in `fs/Makefile`, or its Kconfig line is missing afterwards. Check that `NOMOUNT_REPO_PIN` in `config.env` names a commit that exists in the NoMount repo. To build without NoMount, turn off the `nomount` input on the run, or set `NOMOUNT_REPO_PIN` empty in `config.env` to disable it everywhere.
 
 ### `NoMount is integrated but CONFIG_NOMOUNT=y is missing`
 This comes from `compile.sh`, used by the BakaSU path. The NoMount config option was dropped by `olddefconfig`. Check that the config fragment still has `-e CONFIG_NOMOUNT`.
@@ -69,7 +69,7 @@ The workflow looks for two known messages in the build log and adds a clear anno
 - `static_export_check.mk`: the BakaSU integration check failed. See the [BakaSU manual integration guide](https://bakasu.org/guide/manual-integrate).
 
 ### BakaSU is not at the resolved commit
-`scripts/ksu.sh` resolves `KSU_REPO_PIN` (`main` by default) to one commit at the start of the run, then fails with "BakaSU is not at <commit>" if setup didn't check out that commit. Look at the "BakaSU resolved to" line in the log, and confirm that commit exists in the BakaSU repository. The SuSFS pin is `SUSFS_REPO_PIN`, in the same file.
+`scripts/ksu.sh` checks out `BAKASU_REPO_PIN`, which must be a commit at the start of the run, then fails with "BakaSU is not at <commit>" if setup didn't check out that commit. Look at the "BakaSU resolved to" line in the log, and confirm that commit exists in the BakaSU repository. The SuSFS pin is `SUSFS_REPO_PIN`, in the same file.
 
 ### `kernel_version mismatch`
 The `kernel_version` in `devices/<name>.json` doesn't match the kernel's `Makefile`. The preflight step checks this before the build starts. Update the device file.

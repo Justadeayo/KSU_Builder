@@ -41,7 +41,7 @@ jobs:
         run: |
           set -euo pipefail
           source config.env
-          echo "NOMOUNT_TAG=${NOMOUNT_TAG}" >> "$GITHUB_ENV"
+          echo "NOMOUNT_REPO_PIN=${NOMOUNT_REPO_PIN}" >> "$GITHUB_ENV"
           rm -rf /tmp/susfs-ver && git init -q /tmp/susfs-ver
           git -C /tmp/susfs-ver remote add origin "$SUSFS_REPO_URL"
           git -C /tmp/susfs-ver fetch -q --depth 1 origin "$SUSFS_REPO_PIN"
@@ -106,7 +106,7 @@ jobs:
           generate_release_notes: false
           body: |
             * Included SUSFS ${{ env.SUSFS_VERSION }}
-            * Added support for ${{ env.NOMOUNT_TAG }} NoMount meta modules
+            * Added support for ${{ env.NOMOUNT_REPO_PIN }} NoMount meta modules
             * Added Eruda debugging for modules WebUI
             * Synced with upstream changes.
             * Other Improvement to kernel side
