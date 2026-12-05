@@ -1,4 +1,4 @@
-From aaee0f8fc7db7fa9ff48fad27bb9daecfc4c4aae Mon Sep 17 00:00:00 2001
+From 727d9d91cdd60801ca9b0e6a8d7dc1f7e6a208d2 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 24 Mar 2026 13:47:40 +0800
 Subject: [PATCH 78/88] kernel: apk_sign, throne_tracker: heap-ify large stack

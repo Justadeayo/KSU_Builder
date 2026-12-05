@@ -1,14 +1,14 @@
-From 1429304a6d7ffbad559b752be3c0a028d7d105a6 Mon Sep 17 00:00:00 2001
+From ac55bce9e1e4c69ae340958223da2cb0228c8ee7 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Aug 2026 23:47:16 +0800
 Subject: [PATCH 06/88] userspace: ksud: shim __system_property_read_callback
 
 
 diff --git a/userspace/ksud/Cargo.toml b/userspace/ksud/Cargo.toml
-index 71ad7846..46c652d5 100644
+index 604d3875..e7db4e34 100644
 --- a/userspace/ksud/Cargo.toml
 +++ b/userspace/ksud/Cargo.toml
-@@ -61,3 +61,4 @@ prop-rs-android = { git = "https://github.com/KernelSU2/ksu_props", rev = "ddb6e
+@@ -61,3 +61,4 @@ prop-rs-android = { git = "https://github.com/KernelSU2/ksu_props", rev = "f5c0e
  
  [build-dependencies]
  bindgen = "0.73"

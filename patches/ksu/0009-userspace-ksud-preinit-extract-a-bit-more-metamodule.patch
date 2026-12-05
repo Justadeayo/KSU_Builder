@@ -1,4 +1,4 @@
-From 13fc59c99a476add66e5daa96391e485e342e4aa Mon Sep 17 00:00:00 2001
+From 02d9c85dbee13810656dd0a7975ee1151e709852 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 21 Oct 2026 19:57:01 +0800
 Subject: [PATCH 09/88] userspace: ksud: preinit: extract more of /metamodule

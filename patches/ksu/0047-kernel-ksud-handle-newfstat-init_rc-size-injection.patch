@@ -1,4 +1,4 @@
-From 034e333099505b7364fbb59770336e4b9447ebfb Mon Sep 17 00:00:00 2001
+From a50cb9b7c1e51a612813c54ce294bdee7965f4bf Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 24 Mar 2026 08:37:18 +0800
 Subject: [PATCH 47/88] kernel: ksud: handle newfstat init_rc size injection

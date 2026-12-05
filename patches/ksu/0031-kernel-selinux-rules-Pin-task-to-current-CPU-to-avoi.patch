@@ -1,4 +1,4 @@
-From 76d8ab5ae27a526742aaf9dc045162bee83484e3 Mon Sep 17 00:00:00 2001
+From ccad0c17b2564e2211debbc374d66e5fe5dcc686 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 27 Mar 2026 01:14:53 +0800
 Subject: [PATCH 31/88] kernel: selinux/rules: pin task to current CPU during

@@ -1,4 +1,4 @@
-From 9a6c2ed68d7950a9edf9dd83096cb4fd7613ecdb Mon Sep 17 00:00:00 2001
+From 41ca734a068062f9189ff8772084fd11322bb61c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 21 Nov 2026 16:53:50 +0800
 Subject: [PATCH 11/88] kernel: remove upstream kernel sources before
@@ -1517,10 +1517,10 @@ index 37adfe82..00000000
 -ls -l kernelsu-*.ko
 diff --git a/kernel/core/init.c b/kernel/core/init.c
 deleted file mode 100644
-index a9bf073e..00000000
+index 7c4daa98..00000000
 --- a/kernel/core/init.c
 +++ /dev/null
-@@ -1,266 +0,0 @@
+@@ -1,268 +0,0 @@
 -#include <linux/export.h>
 -#include <linux/fs.h>
 -#include <linux/kobject.h>
@@ -1536,6 +1536,7 @@ index a9bf073e..00000000
 -#include "klog.h" // IWYU pragma: keep
 -#include "manager/manager_observer.h"
 -#include "manager/throne_tracker.h"
+-#include "hook/syscall_event_bridge.h"
 -#include "hook/syscall_hook_manager.h"
 -#include "hook/lsm_hook.h"
 -#include "runtime/ksud.h"
@@ -1700,6 +1701,7 @@ index a9bf073e..00000000
 -        ksu_allowlist_init();
 -        ksu_load_allow_list();
 -
+-        ksu_stop_ksud_execve_hook();
 -        ksu_syscall_hook_manager_init();
 -
 -        ksu_throne_tracker_init();

@@ -1,4 +1,4 @@
-From 6654e05a9369a59a286eb5509a2e54b2b44d9195 Mon Sep 17 00:00:00 2001
+From 1acb97535283af6b44112fb541395eb1f43a46ae Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 16 Dec 2025 18:52:32 +0800
 Subject: [PATCH 03/88] workflows: remove ddk-lkm job and trim build-manager
