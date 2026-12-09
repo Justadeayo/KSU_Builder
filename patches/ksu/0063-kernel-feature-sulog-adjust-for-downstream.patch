@@ -1,4 +1,4 @@
-From 3bf2ab959db52ba6a5bec49f68228dca910b2b97 Mon Sep 17 00:00:00 2001
+From 58925a4f7907cba4f7842059411f1094794051ac Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 14 Nov 2026 19:42:39 +0800
 Subject: [PATCH 63/88] kernel: feature: sulog: adjust for downstream

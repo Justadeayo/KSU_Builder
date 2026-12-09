@@ -1,4 +1,4 @@
-From ebb7d3627ee11ca705c82212331aa0cb41319db0 Mon Sep 17 00:00:00 2001
+From 4c7817420d5a2911ec554024f2491ff80c22f177 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 3 Oct 2026 18:45:40 +0800
 Subject: [PATCH 08/88] userspace: ksud: work around 32-bit timespec in module
@@ -6,7 +6,7 @@ Subject: [PATCH 08/88] userspace: ksud: work around 32-bit timespec in module
 
 
 diff --git a/userspace/ksud/src/module.rs b/userspace/ksud/src/module.rs
-index ede7ecab..abf62ea9 100644
+index d2bdfe2e..3f3cfbdd 100644
 --- a/userspace/ksud/src/module.rs
 +++ b/userspace/ksud/src/module.rs
 @@ -229,7 +229,7 @@ impl SigchldBlock {

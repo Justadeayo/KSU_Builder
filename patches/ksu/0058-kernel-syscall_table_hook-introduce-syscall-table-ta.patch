@@ -1,4 +1,4 @@
-From d4c9ecc8800e8eae934e2bdefd067279c81d53e5 Mon Sep 17 00:00:00 2001
+From 9c700b6d8a1c61a53dac39ea9398b98ad5f22477 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 5 Jan 2026 20:24:07 +0800
 Subject: [PATCH 58/88] kernel: syscall_table_hook: add syscall table tampering

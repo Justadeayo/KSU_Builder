@@ -1,4 +1,4 @@
-From d053012d612fe776140f433038bdd86f14e75719 Mon Sep 17 00:00:00 2001
+From a6ac724514aa0f4ae14bf175f5df1daf605ec4b2 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Apr 2025 14:53:14 +0800
 Subject: [PATCH 05/88] ksud: add armeabi-v7a support and bundle
@@ -56,10 +56,10 @@ index 33e35147..3ee2b735 100644
              -K "$SIGN_KEYSTORE_FILE" \
              -A "$SIGN_KEY_ALIAS" \
 diff --git a/manager/app/build.gradle.kts b/manager/app/build.gradle.kts
-index 79662358..fb503b6a 100644
+index 6b2f6088..b433ee2b 100644
 --- a/manager/app/build.gradle.kts
 +++ b/manager/app/build.gradle.kts
-@@ -160,7 +160,7 @@ android {
+@@ -161,7 +161,7 @@ android {
          }
  
          ndk {

@@ -1,4 +1,4 @@
-From fb4e79227a973d505f2ec47067ce5d5ae647d379 Mon Sep 17 00:00:00 2001
+From 85d7ab404707149e7163ae098627f56848d85f0e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 17 Apr 2026 13:51:44 +0800
 Subject: [PATCH 55/88] kernel: ksud: add kthread as unhook watchdog

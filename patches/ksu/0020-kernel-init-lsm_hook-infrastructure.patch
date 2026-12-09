@@ -1,4 +1,4 @@
-From 8590a1ffeb3d4741f21a138d5170f03118daec90 Mon Sep 17 00:00:00 2001
+From ffce78853758c2548b35533d64d7631096659130 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 4 Aug 2026 18:18:13 +0800
 Subject: [PATCH 20/88] kernel: init lsm_hook infrastructure

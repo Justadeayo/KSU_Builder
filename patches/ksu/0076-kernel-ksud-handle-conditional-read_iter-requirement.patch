@@ -1,4 +1,4 @@
-From 074eef84b4d7a3d78fc9759a04c3594da7628921 Mon Sep 17 00:00:00 2001
+From dfe3c3e06e55dc175717ab0e04dd130f45ed67ae Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 13 Jun 2025 18:53:15 +0800
 Subject: [PATCH 76/88] kernel: ksud: handle conditional read_iter requirement

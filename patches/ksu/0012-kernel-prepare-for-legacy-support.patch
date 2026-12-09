@@ -1,4 +1,4 @@
-From fc607848d805f53b9608758f63f6f8829e9bba2b Mon Sep 17 00:00:00 2001
+From ee7a049e87928ccd1054594f3090a52f67e18beb Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 17:50:43 +0800
 Subject: [PATCH 12/88] kernel: add legacy support files

@@ -1,4 +1,4 @@
-From d063fc1a592206c31b1c3a7b4f5b19648c2e5fa7 Mon Sep 17 00:00:00 2001
+From c645d6885bb49f4462a114bbc887a2dd71fc4b76 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 12 Mar 2026 20:22:47 +0800
 Subject: [PATCH 01/88] manager: default to Material UI and add 32-bit/legacy
@@ -88,10 +88,10 @@ index 0ab0323c..4110e0a5 100644
                  else -> "GKI"
              }
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
-index 4dbbd847..11add2ec 100644
+index 6bf3251e..c5a4e0b9 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
-@@ -135,9 +135,6 @@ fun HomePagerMiuix(
+@@ -137,9 +137,6 @@ fun HomePagerMiuix(
                          } else if (state.showKernelPrBuildWarning) {
                              WarningCard(stringResource(id = R.string.home_pr_kernel_warning), level = WarningLevel.Notice)
                          }

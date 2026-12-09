@@ -1,22 +1,22 @@
-From ad63f175fb1b3300023e4b558109ae34922c8adf Mon Sep 17 00:00:00 2001
+From 3359184132357149ff0fa79927fd2b104b3ec06e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Nov 2025 22:53:21 +0800
 Subject: [PATCH 02/88] manager: fix update downloader
 
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
-index a93a64ce..62d7973b 100644
+index 1cb04175..e474b9fd 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
 @@ -53,7 +53,7 @@ internal suspend fun isDownloadAvailable(uri: Uri): Boolean = withContext(Dispat
+ }
  
- fun checkNewVersion(): LatestVersionInfo {
-     if (!isNetworkAvailable(ksuApp)) return LatestVersionInfo()
+ suspend fun checkNewVersion(): LatestVersionInfo = runCatching {
 -    val url = "https://api.github.com/repos/tiann/KernelSU/releases/latest"
 +    val url = "https://api.github.com/repos/Justadeayo/KSU_Builder/releases/latest"
-     // default null value if failed
-     val defaultValue = LatestVersionInfo()
-     runCatching {
+     val request = Request.Builder().url(url).build()
+     val json = ksuApp.updateHttpClient.newCall(request).readJson(timeoutMillis = 5_000)
+     val changelog = json.optString("body")
 -- 
 2.43.0
 

@@ -1,4 +1,4 @@
-From 7c009ebbbd66244c995c1f32f28bd25923080934 Mon Sep 17 00:00:00 2001
+From 5e420f09b3410b3b70b07657f04a8a50fada1dda Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 12 Oct 2026 07:22:55 +0800
 Subject: [PATCH 69/88] kernel: feature: shell_su_adb_only: adjust for

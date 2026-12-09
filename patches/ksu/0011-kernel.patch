@@ -1,4 +1,4 @@
-From 41ca734a068062f9189ff8772084fd11322bb61c Mon Sep 17 00:00:00 2001
+From 8ba91bd4a139e50267e45902b7f8d85b275f459e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 21 Nov 2026 16:53:50 +0800
 Subject: [PATCH 11/88] kernel: remove upstream kernel sources before
@@ -7467,7 +7467,7 @@ index b875f069..00000000
 -#endif /* __x86_64__ */
 diff --git a/kernel/include/arch.h b/kernel/include/arch.h
 deleted file mode 100644
-index af337458..00000000
+index 9ee19eef..00000000
 --- a/kernel/include/arch.h
 +++ /dev/null
 @@ -1,107 +0,0 @@
@@ -7549,7 +7549,7 @@ index af337458..00000000
 -#error "Unsupported arch"
 -#endif
 -
--/* allow some architecutres to override `struct pt_regs` */
+-/* allow some architectures to override `struct pt_regs` */
 -#ifndef __PT_REGS_CAST
 -#define __PT_REGS_CAST(x) (x)
 -#endif
@@ -20898,10 +20898,10 @@ index 09384def..00000000
 -#endif
 diff --git a/kernel/runtime/ksud_boot.h b/kernel/runtime/ksud_boot.h
 deleted file mode 100644
-index c12c520a..00000000
+index 30339e26..00000000
 --- a/kernel/runtime/ksud_boot.h
 +++ /dev/null
-@@ -1,17 +0,0 @@
+@@ -1,18 +0,0 @@
 -#ifndef __KSU_H_KSUD_BOOT
 -#define __KSU_H_KSUD_BOOT
 -
@@ -20912,6 +20912,7 @@ index c12c520a..00000000
 -void on_boot_completed(void);
 -
 -bool ksu_is_safe_mode(void);
+-bool ksu_is_fastbootd_requested(void);
 -
 -int nuke_ext4_sysfs(const char *mnt);
 -
@@ -20921,10 +20922,10 @@ index c12c520a..00000000
 -#endif // __KSU_H_KSUD_BOOT
 diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
 deleted file mode 100644
-index a4fb4138..00000000
+index 67cd9087..00000000
 --- a/kernel/runtime/ksud_integration.c
 +++ /dev/null
-@@ -1,679 +0,0 @@
+@@ -1,701 +0,0 @@
 -#include "feature/selinux_hide.h"
 -#include <linux/rcupdate.h>
 -#include <linux/slab.h>
@@ -21405,8 +21406,14 @@ index a4fb4138..00000000
 -}
 -
 -static unsigned int volumedown_pressed_count = 0;
+-static unsigned int volumeup_pressed_count = 0;
 -
 -static bool is_volumedown_enough(unsigned int count)
+-{
+-    return count >= 3;
+-}
+-
+-static bool is_volumeup_enough(unsigned int count)
 -{
 -    return count >= 3;
 -}
@@ -21424,7 +21431,23 @@ index a4fb4138..00000000
 -        }
 -    }
 -
+-    if (*type == EV_KEY && *code == KEY_VOLUMEUP) {
+-        int val = *value;
+-        if (val) {
+-            // key pressed, count it
+-            volumeup_pressed_count += 1;
+-            if (is_volumeup_enough(volumeup_pressed_count)) {
+-                ksu_stop_input_hook_runtime();
+-            }
+-        }
+-    }
+-
 -    return 0;
+-}
+-
+-bool ksu_is_fastbootd_requested(void)
+-{
+-    return !ksu_boot_completed && is_volumeup_enough(volumeup_pressed_count);
 -}
 -
 -bool ksu_is_safe_mode()
@@ -24235,10 +24258,10 @@ index 6a117fed..00000000
 -#endif
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
 deleted file mode 100644
-index b2eca6e4..00000000
+index 17181182..00000000
 --- a/kernel/supercall/dispatch.c
 +++ /dev/null
-@@ -1,1015 +0,0 @@
+@@ -1,1039 +0,0 @@
 -#include <linux/capability.h>
 -#include <linux/cred.h>
 -#include <linux/kallsyms.h>
@@ -24432,6 +24455,24 @@ index b2eca6e4..00000000
 -
 -    if (copy_to_user(arg, &cmd, sizeof(cmd))) {
 -        pr_err("check_safemode: copy_to_user failed\n");
+-        return -EFAULT;
+-    }
+-
+-    return 0;
+-}
+-
+-static int do_check_fastbootd(void __user *arg)
+-{
+-    struct ksu_check_fastbootd_cmd cmd;
+-
+-    cmd.requested = ksu_is_fastbootd_requested();
+-
+-    if (cmd.requested) {
+-        pr_warn("fastbootd rescue requested!\n");
+-    }
+-
+-    if (copy_to_user(arg, &cmd, sizeof(cmd))) {
+-        pr_err("check_fastbootd: copy_to_user failed\n");
 -        return -EFAULT;
 -    }
 -
@@ -25081,6 +25122,12 @@ index b2eca6e4..00000000
 -        .name = "CHECK_SAFEMODE",
 -        .handler = do_check_safemode,
 -        .perm_check = always_allow
+-    },
+-    {
+-        .cmd = KSU_IOCTL_CHECK_FASTBOOTD,
+-        .name = "CHECK_FASTBOOTD",
+-        .handler = do_check_fastbootd,
+-        .perm_check = only_root
 -    },
 -    {
 -        .cmd = KSU_IOCTL_GET_ALLOW_LIST,

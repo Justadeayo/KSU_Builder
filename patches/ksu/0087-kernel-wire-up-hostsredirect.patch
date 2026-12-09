@@ -1,4 +1,4 @@
-From 43b6f3b4f6a2eb55e3dc3e105866ab6f73692b4a Mon Sep 17 00:00:00 2001
+From 4214b9b55ab3d7b274965c3a423c1c7ed15d88f0 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 23 Aug 2026 15:49:29 +0800
 Subject: [PATCH 86/88] kernel: wire up hostsredirect

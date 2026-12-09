@@ -1,4 +1,4 @@
-From e52fafdf9c1482325905e64aa26950c7c6aa6459 Mon Sep 17 00:00:00 2001
+From ecd82309f755419825763381aa04b252fd4afb28 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 18:07:56 +0800
 Subject: [PATCH 71/88] kernel: preinit: implement downstream argv/envp
