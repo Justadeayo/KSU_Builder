@@ -96,11 +96,14 @@ jobs:
             echo 'variants=["ksu"]' >> "$GITHUB_OUTPUT"
           fi
 
+  # Posts the single live message before any build container starts. Later jobs edit it.
   notify_start:
     needs: config
     runs-on: ubuntu-24.04
     outputs:
-      epoch: ${{ steps.start.outputs.epoch }}
+      msg_id: ${{ steps.progress.outputs.msg_id }}
+      started: ${{ steps.progress.outputs.started }}
+      run_id: ${{ steps.progress.outputs.run_id }}
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -109,13 +112,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: builder
-      - id: start
+      - id: progress
         run: |
           DEV=$(jq -r .device <<<"$RESOLVED")
           NAME=$(jq -r .kernel_name <<<"$RESOLVED")
-          CLANG=$(jq -r .clang_version <<<"$RESOLVED")
           MODE='${{ inputs.build_nonksu && 'BakaSU + non-KSU' || 'BakaSU' }}'
-          echo "epoch=$(bash builder/scripts/notify.sh start "$DEV" "$NAME" "$MODE" "clang-$CLANG")" >> "$GITHUB_OUTPUT"
+          bash builder/scripts/progress.sh start "$NAME Build" "$DEV" "$MODE" "" >> "$GITHUB_OUTPUT"
 
   build:
     needs:
@@ -140,11 +142,24 @@ jobs:
       RESOLVED: ${{ needs.config.outputs.resolved }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
+      PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }} Build
+      PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
+      PROGRESS_VARIANT: ${{ matrix.variant }}
+      PROGRESS_LOG: ${{ github.workspace }}/kernel_src/${{ fromJSON(needs.config.outputs.resolved).device }}-${{ matrix.variant }}-build.log
     steps:
       - name: Checkout builder
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: builder
+
+      # One listener for the whole run (ksu is always in the matrix), so taps aren't split
+      # between jobs. Its timer and Refresh cover the rest of this job.
+      - name: Start progress listener (Refresh + timer)
+        if: matrix.variant == 'ksu'
+        run: bash builder/scripts/progress.sh listen
 
       - name: Set up swap space
         continue-on-error: true
@@ -299,9 +314,13 @@ jobs:
           DEV=$(jq -r .device <<<"$RESOLVED")
           NAME=$(jq -r .kernel_name <<<"$RESOLVED")
           CLANG=$(jq -r .clang_version <<<"$RESOLVED")
-          bash builder/scripts/notify.sh finish "$DEV" "$NAME" "clang-$CLANG" "${{ needs.notify_start.outputs.epoch }}" \
+          bash builder/scripts/notify.sh finish "$DEV" "$NAME" "clang-$CLANG" "${{ needs.notify_start.outputs.started }}" \
             "zips/xcalibur-xf-$DEV-ksu/*.zip:BakaSU" \
             "zips/xcalibur-xf-$DEV-nsu/*.zip:non-KSU"
+
+      - name: Final status on progress message
+        if: always()
+        run: bash builder/scripts/progress.sh finish "✅ <b>Build succeeded and files uploaded</b>"
 
   notify_failed:
     needs:
@@ -314,17 +333,20 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       RESOLVED: ${{ needs.config.outputs.resolved }}
+      PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
+      PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }} Build
+      PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
+      PROGRESS_VARIANT: BakaSU
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           path: builder
+      - name: Final status on progress message
+        run: bash builder/scripts/progress.sh finish "❌ <b>Build failed</b> — see the workflow run for logs at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - name: Notify failure
-        run: |
-          DEV=$(jq -r .device <<<"$RESOLVED")
-          NAME=$(jq -r .kernel_name <<<"$RESOLVED")
-          CLANG=$(jq -r .clang_version <<<"$RESOLVED")
-          bash builder/scripts/notify.sh fail "$DEV" "$NAME" "clang-$CLANG" "${{ needs.notify_start.outputs.epoch }}" \
-            "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: bash builder/scripts/notify.sh fail
 
   release:
     needs:
