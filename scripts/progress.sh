@@ -2,18 +2,18 @@
 # scripts/progress.sh — one live Telegram message for a whole run, reusable by any workflow.
 #
 # The message is posted by the first job (before any container starts). Later jobs
-# receive its IDs as outputs and keep editing it. It has a 🔄 Refresh button, a timer,
-# and host stats, and ends with the final status.
+# receive its IDs as outputs and keep editing it. It has a 🔄 Refresh button and a timer,
+# and ends with the final status. Every value shown comes from the environment.
 #
 # Commands:
-#   start   <title> <device> <variant> <log-file>
+#   start   <kernel-name> <device> <variant> <log-file> [susfs] [nomount] [manager]
 #           Posts the message. Prints msg_id, started, run_id as key=value lines
-#           (append them to $GITHUB_OUTPUT).
+#           (append them to $GITHUB_OUTPUT). Flags are true/false; empty shows n/a.
 #   listen
 #           Starts the detached listener that answers Refresh and ticks the timer.
-#           Needs PROGRESS_* env (see below). Writes its pid to $RUNNER_TEMP/progress.pid.
+#           Needs PROGRESS_* env. Writes its pid to $RUNNER_TEMP/progress/listener.pid.
 #   set     <current> <total>
-#           Optional: drives the progress bar.
+#           Drives the progress bar, ETA and count.
 #   unlisten
 #           Stops the listener started by `listen` in this job.
 #   finish  <final-status-html>
@@ -21,13 +21,13 @@
 #
 # Environment:
 #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   required; if unset the script does nothing
-#   PROGRESS_TICK                          seconds between timer refreshes (default 60)
-#   PROGRESS_MSG_ID, PROGRESS_STARTED, PROGRESS_RUN_ID,
-#   PROGRESS_TITLE, PROGRESS_DEVICE, PROGRESS_VARIANT, PROGRESS_LOG
+#   PROGRESS_TICK                          seconds between timer refreshes (default 15)
+#   PROGRESS_MSG_ID, PROGRESS_STARTED, PROGRESS_RUN_ID, PROGRESS_TITLE, PROGRESS_DEVICE,
+#   PROGRESS_VARIANT, PROGRESS_SUSFS, PROGRESS_NOMOUNT, PROGRESS_MANAGER, PROGRESS_LOG
 #                                          set by the job that ran `start`, passed on as outputs
 #
 # Note: all listeners share one bot's getUpdates queue, so only one progress message per
-# bot should be live at a time. Parallel jobs racing for taps can lose a tap.
+# bot should be live at a time. Parallel runs can lose Refresh taps; the timer still works.
 
 set -uo pipefail
 
@@ -63,6 +63,22 @@ build_keyboard() {
     fi
 }
 
+# yn <value> — true/false from workflow inputs; anything else (not applicable) shows n/a
+yn() {
+    case "${1:-}" in
+        true)  echo "Yes" ;;
+        false) echo "No" ;;
+        *)     echo "n/a" ;;
+    esac
+}
+
+# Progress state written by `set`: "<current> <total>"
+progress_values() {
+    [ -f "$STATE_DIR/progress" ] || return 1
+    read -r PCUR PTOTAL < "$STATE_DIR/progress"
+    [ "${PTOTAL:-0}" -gt 0 ] 2>/dev/null
+}
+
 system_block() {
     local os cores load1 cpu_pct mem_used mem_total mem_pct disk_free disk_total disk_pct uptime_s
     os=$(. /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-unknown}")
@@ -82,41 +98,56 @@ system_block() {
 EOF
 }
 
-progress_block() {
-    [ -f "$STATE_DIR/progress" ] || return 0
-    local cur total pct filled bar i
-    read -r cur total < "$STATE_DIR/progress"
-    [ "${total:-0}" -gt 0 ] 2>/dev/null || return 0
-    pct=$(( cur * 100 / total ))
-    [ "$pct" -gt 100 ] && pct=100
-    filled=$(( pct / 5 ))
-    bar=""
-    for ((i = 0; i < 20; i++)); do
-        if [ "$i" -lt "$filled" ]; then bar+="█"; else bar+="░"; fi
-    done
-    echo "📈 Progress: <code>[${bar}]</code> <b>${pct}%</b>"
-    echo "🛠 Actions: <code>${cur}/${total}</code>"
+progress_line() {
+    local pct filled bar i
+    if progress_values; then
+        pct=$(( PCUR * 100 / PTOTAL ))
+        [ "$pct" -gt 100 ] && pct=100
+        filled=$(( pct / 5 ))
+        bar=""
+        for ((i = 0; i < 20; i++)); do
+            if [ "$i" -lt "$filled" ]; then bar+="█"; else bar+="░"; fi
+        done
+        echo "[${bar}] ${pct}% (${PCUR}/${PTOTAL})"
+    else
+        echo "Waiting for build output"
+    fi
+}
+
+eta_line() {
+    local elapsed=$1
+    if progress_values && [ "$PCUR" -gt 0 ]; then
+        fmt_dur $(( elapsed * (PTOTAL - PCUR) / PCUR ))
+    else
+        echo "Calculating"
+    fi
 }
 
 render() {
-    local elapsed last_line
+    local elapsed
     elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
-    last_line=""
-    if [ -n "${PROGRESS_LOG:-}" ] && [ -f "$PROGRESS_LOG" ]; then
-        last_line=$(tail -n 1 "$PROGRESS_LOG" 2>/dev/null | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' | cut -c1-180 | html_escape)
-    fi
-    echo "<b>${PROGRESS_TITLE}</b>"
-    echo
-    echo "🔄 Status: <b>Running</b>"
-    echo "📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>"
-    echo "🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>"
-    echo "🕛 Elapsed: <code>$(fmt_dur "$elapsed")</code>"
-    progress_block
-    [ -n "$last_line" ] && echo "📝 Latest: <code>${last_line}</code>"
-    echo
-    echo "<b>System</b>"
-    system_block
-    echo "<i>Updated $(TZ=Africa/Lagos date '+%H:%M:%S WAT') · tap Refresh for an instant update</i>"
+    cat <<EOF
+<b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
+
+🔄 <b>Status</b>
+📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>
+🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>
+Susfs: $(yn "${PROGRESS_SUSFS:-}")
+Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
+Manager: $(yn "${PROGRESS_MANAGER:-}")
+
+🕛 <b>Elapsed</b>
+$(fmt_dur "$elapsed")
+
+<b>ETA</b>
+$(eta_line "$elapsed")
+
+📈 <b>Progress</b>
+$(progress_line | html_escape)
+
+🖥 <b>System</b>
+$(system_block)
+EOF
 }
 
 push() {
@@ -132,12 +163,13 @@ push() {
 }
 
 cmd_start() {
-    local title=$1 device=$2 variant=$3 log=$4
+    local title=$1 device=$2 variant=$3 log=$4 susfs=${5:-} nomount=${6:-} manager=${7:-}
     enabled || return 0
     local started run_id
     started=$(date +%s)
     run_id=${GITHUB_RUN_ID:-$started}-${GITHUB_RUN_ATTEMPT:-1}-${GITHUB_JOB:-job}
     export PROGRESS_TITLE="$title" PROGRESS_DEVICE="$device" PROGRESS_VARIANT="$variant"
+    export PROGRESS_SUSFS="$susfs" PROGRESS_NOMOUNT="$nomount" PROGRESS_MANAGER="$manager"
     export PROGRESS_LOG="$log" PROGRESS_STARTED="$started" PROGRESS_RUN_ID="$run_id"
     local text resp msg_id
     text=$(render)
@@ -210,13 +242,18 @@ cmd_finish() {
         -d message_id="$PROGRESS_MSG_ID" \
         -d parse_mode="HTML" \
         -d disable_web_page_preview="true" \
-        --data-urlencode "text=<b>${PROGRESS_TITLE}</b>
+        --data-urlencode "text=<b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
 
+🔄 <b>Status</b>
 ${final}
 📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>
 🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>
-🕛 Total time: <code>$(fmt_dur "$elapsed")</code>
-<i>Finished $(TZ=Africa/Lagos date '+%H:%M:%S WAT')</i>" \
+Susfs: $(yn "${PROGRESS_SUSFS:-}")
+Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
+Manager: $(yn "${PROGRESS_MANAGER:-}")
+
+🕛 <b>Total time</b>
+$(fmt_dur "$elapsed")" \
         --data-urlencode "reply_markup=$(build_keyboard "")" >/dev/null 2>&1 || true
 }
 

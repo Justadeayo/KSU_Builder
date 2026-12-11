@@ -104,6 +104,9 @@ jobs:
       msg_id: ${{ steps.progress.outputs.msg_id }}
       started: ${{ steps.progress.outputs.started }}
       run_id: ${{ steps.progress.outputs.run_id }}
+      susfs: ${{ steps.progress.outputs.susfs }}
+      nomount: ${{ steps.progress.outputs.nomount }}
+      manager: ${{ steps.progress.outputs.manager }}
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -117,7 +120,15 @@ jobs:
           DEV=$(jq -r .device <<<"$RESOLVED")
           NAME=$(jq -r .kernel_name <<<"$RESOLVED")
           MODE='${{ inputs.build_nonksu && 'BakaSU + non-KSU' || 'BakaSU' }}'
-          bash builder/scripts/progress.sh start "$NAME Build" "$DEV" "$MODE" "" >> "$GITHUB_OUTPUT"
+          # A feature is on when its pin is set in config.env.
+          source builder/config.env
+          S=$([ -n "${SUSFS_REPO_PIN:-}" ] && echo true || echo false)
+          N=$([ -n "${NOMOUNT_REPO_PIN:-}" ] && echo true || echo false)
+          M=false  # BakaSU does not build a manager
+          echo "susfs=$S" >> "$GITHUB_OUTPUT"
+          echo "nomount=$N" >> "$GITHUB_OUTPUT"
+          echo "manager=$M" >> "$GITHUB_OUTPUT"
+          bash builder/scripts/progress.sh start "$NAME" "$DEV" "$MODE" "" "$S" "$N" "$M" >> "$GITHUB_OUTPUT"
 
   build:
     needs:
@@ -145,9 +156,12 @@ jobs:
       PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
       PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
       PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
-      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }} Build
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}
       PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       PROGRESS_VARIANT: ${{ matrix.variant }}
+      PROGRESS_SUSFS: ${{ needs.notify_start.outputs.susfs }}
+      PROGRESS_NOMOUNT: ${{ needs.notify_start.outputs.nomount }}
+      PROGRESS_MANAGER: ${{ needs.notify_start.outputs.manager }}
       PROGRESS_LOG: ${{ github.workspace }}/kernel_src/${{ fromJSON(needs.config.outputs.resolved).device }}-${{ matrix.variant }}-build.log
     steps:
       - name: Checkout builder
@@ -305,6 +319,15 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       RESOLVED: ${{ needs.config.outputs.resolved }}
+      PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
+      PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}
+      PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
+      PROGRESS_VARIANT: BakaSU
+      PROGRESS_SUSFS: ${{ needs.notify_start.outputs.susfs }}
+      PROGRESS_NOMOUNT: ${{ needs.notify_start.outputs.nomount }}
+      PROGRESS_MANAGER: ${{ needs.notify_start.outputs.manager }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -340,9 +363,12 @@ jobs:
       PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
       PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
       PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
-      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }} Build
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}
       PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       PROGRESS_VARIANT: BakaSU
+      PROGRESS_SUSFS: ${{ needs.notify_start.outputs.susfs }}
+      PROGRESS_NOMOUNT: ${{ needs.notify_start.outputs.nomount }}
+      PROGRESS_MANAGER: ${{ needs.notify_start.outputs.manager }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

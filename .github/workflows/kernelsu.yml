@@ -154,7 +154,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: progress
-        run: bash scripts/progress.sh start "${KERNEL_NAME} Build" "$DEVICE" "$KSU_LABEL" "" >> "$GITHUB_OUTPUT"
+        run: bash scripts/progress.sh start "$KERNEL_NAME" "$DEVICE" "$KSU_LABEL" "" "${{ inputs.susfs }}" "${{ inputs.nomount }}" "${{ inputs.build_manager }}" >> "$GITHUB_OUTPUT"
 
   build-manager:
     if: ${{ inputs.build_manager }}
@@ -175,9 +175,12 @@ jobs:
       PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
       PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
       PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
-      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }} Build
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }}
       PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       PROGRESS_VARIANT: ${{ inputs.ksu_type }}
+      PROGRESS_SUSFS: ${{ inputs.susfs }}
+      PROGRESS_NOMOUNT: ${{ inputs.nomount }}
+      PROGRESS_MANAGER: ${{ inputs.build_manager }}
       PROGRESS_LOG: ${{ github.workspace }}/build.log
       DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       KERNEL_REPO: ${{ fromJSON(needs.config.outputs.resolved).kernel_repo }}
@@ -286,9 +289,12 @@ jobs:
       PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
       PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
       PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
-      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }} Build
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }}
       PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       PROGRESS_VARIANT: ${{ inputs.ksu_type }}
+      PROGRESS_SUSFS: ${{ inputs.susfs }}
+      PROGRESS_NOMOUNT: ${{ inputs.nomount }}
+      PROGRESS_MANAGER: ${{ inputs.build_manager }}
     steps:
       - uses: actions/checkout@v7
 
@@ -329,9 +335,12 @@ jobs:
       PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
       PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
       PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
-      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }} Build
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }}
       PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       PROGRESS_VARIANT: ${{ inputs.ksu_type }}
+      PROGRESS_SUSFS: ${{ inputs.susfs }}
+      PROGRESS_NOMOUNT: ${{ inputs.nomount }}
+      PROGRESS_MANAGER: ${{ inputs.build_manager }}
     steps:
       - uses: actions/checkout@v7
 
