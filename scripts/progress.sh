@@ -32,7 +32,7 @@
 set -uo pipefail
 
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}"
-TICK="${PROGRESS_TICK:-60}"
+TICK="${PROGRESS_TICK:-15}"
 STATE_DIR="${RUNNER_TEMP:-/tmp}/progress"
 
 enabled() {

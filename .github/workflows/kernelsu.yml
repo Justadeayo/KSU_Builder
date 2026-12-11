@@ -263,6 +263,10 @@ jobs:
           device: ${{ env.DEVICE }}
           branch: ${{ env.KERNEL_BRANCH }}
 
+      - name: Final status if cancelled
+        if: cancelled()
+        run: bash scripts/progress.sh finish "⛔ <b>Build cancelled</b>"
+
   notify_finish:
     needs:
       - config

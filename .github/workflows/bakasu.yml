@@ -291,6 +291,10 @@ jobs:
           branch: ${{ fromJSON(needs.config.outputs.resolved).kernel_branch }}
           suffix: -${{ matrix.variant }}
 
+      - name: Final status if cancelled
+        if: cancelled() && matrix.variant == 'ksu'
+        run: bash builder/scripts/progress.sh finish "⛔ <b>Build cancelled</b>"
+
   notify_finish:
     needs:
       - config
