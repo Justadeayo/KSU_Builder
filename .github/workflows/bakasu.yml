@@ -194,11 +194,7 @@ jobs:
           source scripts/common.sh
           verify_kernel_version "${{ fromJSON(needs.config.outputs.resolved).kernel_version }}"
 
-      - name: Start progress message (${{ matrix.variant }})
-        run: bash scripts/progress.sh start "$RUNNER_TEMP/progress-${{ matrix.variant }}" "BakaSU Build" "$DEVICE" "${{ matrix.variant }}" "$GITHUB_WORKSPACE/kernel_src/${DEVICE}-${{ matrix.variant }}-build.log"
-
       - name: Build (${{ env.DEVICE }} / ${{ matrix.variant }})
-        id: build
         working-directory: kernel_src
         run: |
           set -euo pipefail
@@ -206,16 +202,6 @@ jobs:
           source scripts/env.sh "${DEVICE}"
           bash scripts/variant.sh "${DEVICE}" "${{ matrix.variant }}"
           bash scripts/compile.sh "${DEVICE}" "${{ matrix.variant }}"
-
-      - name: Stop progress message (${{ matrix.variant }})
-        if: always()
-        run: |
-          if [ "${{ steps.build.outcome }}" = "success" ]; then
-            STATUS="✅ <b>Build succeeded</b>"
-          else
-            STATUS="❌ <b>Build failed</b>"
-          fi
-          bash scripts/progress.sh stop "$RUNNER_TEMP/progress-${{ matrix.variant }}" "$STATUS"
 
       - name: Package patch rejects (on failure)
         if: failure()

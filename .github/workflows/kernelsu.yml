@@ -137,22 +137,24 @@ jobs:
           RESOLVED="$(python3 scripts/resolve-device.py devices)"
           echo "resolved=${RESOLVED}" >> "$GITHUB_OUTPUT"
 
+  # Posts the single live message before the build container starts. Later jobs edit it.
   notify_start:
     needs: config
     runs-on: ubuntu-24.04
     outputs:
-      epoch: ${{ steps.start.outputs.epoch }}
+      msg_id: ${{ steps.progress.outputs.msg_id }}
+      started: ${{ steps.progress.outputs.started }}
+      run_id: ${{ steps.progress.outputs.run_id }}
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       KERNEL_NAME: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }}
       KSU_LABEL: ${{ inputs.ksu_type }}
-      CLANG: ${{ fromJSON(needs.config.outputs.resolved).clang_version }}
     steps:
       - uses: actions/checkout@v7
-      - id: start
-        run: echo "epoch=$(bash scripts/notify.sh start "$DEVICE" "$KERNEL_NAME" "$KSU_LABEL" "$CLANG")" >> "$GITHUB_OUTPUT"
+      - id: progress
+        run: bash scripts/progress.sh start "${KERNEL_NAME} Build" "$DEVICE" "$KSU_LABEL" "" >> "$GITHUB_OUTPUT"
 
   build-manager:
     if: ${{ inputs.build_manager }}
@@ -160,7 +162,9 @@ jobs:
     secrets: inherit
 
   build:
-    needs: config
+    needs:
+      - config
+      - notify_start
     runs-on: ubuntu-24.04
     container:
       image: ghcr.io/justadeayo/xcalibur-build-env:ubuntu-24.04-clang-r596125
@@ -168,6 +172,13 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
+      PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }} Build
+      PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
+      PROGRESS_VARIANT: ${{ inputs.ksu_type }}
+      PROGRESS_LOG: ${{ github.workspace }}/build.log
       DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       KERNEL_REPO: ${{ fromJSON(needs.config.outputs.resolved).kernel_repo }}
       KERNEL_BRANCH: ${{ fromJSON(needs.config.outputs.resolved).kernel_branch }}
@@ -182,6 +193,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Start progress listener (Refresh + timer)
+        run: bash scripts/progress.sh listen
 
       - name: Set up swap space
         uses: pierotofy/set-swap-space@master
@@ -218,9 +232,6 @@ jobs:
       - name: Reset ccache statistics
         run: bash scripts/ccache-summary.sh reset
 
-      - name: Start progress message
-        run: bash scripts/progress.sh start "$RUNNER_TEMP/progress" "${KERNEL_NAME} Build" "$DEVICE" "${KSU_TYPE}" "$GITHUB_WORKSPACE/build.log"
-
       - name: Compile kernel
         id: compile
         env:
@@ -229,15 +240,6 @@ jobs:
           export CCACHE_DIR="$HOME/.ccache" CCACHE_MAXSIZE=5G CCACHE_BASEDIR="$GITHUB_WORKSPACE" CCACHE_NOHASHDIR=1
           bash scripts/master.sh compile "clang-$CLANG_VERSION" "$DEFCONFIG" kernel "$GITHUB_WORKSPACE/build.log"
 
-      - name: Stop progress message
-        if: always()
-        run: |
-          if [ "${{ steps.compile.outcome }}" = "success" ]; then
-            STATUS="✅ <b>Compile succeeded</b>"
-          else
-            STATUS="❌ <b>Compile failed</b>"
-          fi
-          bash scripts/progress.sh stop "$RUNNER_TEMP/progress" "$STATUS"
 
       - name: CCache summary
         if: always()
@@ -275,8 +277,14 @@ jobs:
       DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       KERNEL_NAME: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }}
       CLANG: ${{ fromJSON(needs.config.outputs.resolved).clang_version }}
-      EPOCH: ${{ needs.notify_start.outputs.epoch }}
+      EPOCH: ${{ needs.notify_start.outputs.started }}
       KSU_LABEL: ${{ inputs.ksu_type }}
+      PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
+      PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }} Build
+      PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
+      PROGRESS_VARIANT: ${{ inputs.ksu_type }}
     steps:
       - uses: actions/checkout@v7
 
@@ -296,6 +304,10 @@ jobs:
       - name: Notify finish
         run: bash scripts/notify.sh finish "$DEVICE" "$KERNEL_NAME" "$CLANG" "$EPOCH" "kernel_out/*.zip:$KSU_LABEL" "manager_apk/*.apk:Manager APK"
 
+      - name: Final status on progress message
+        if: always()
+        run: bash scripts/progress.sh finish "✅ <b>Build succeeded and files uploaded</b>"
+
   notify_failed:
     needs:
       - config
@@ -309,12 +321,21 @@ jobs:
       DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       KERNEL_NAME: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }}
       CLANG: ${{ fromJSON(needs.config.outputs.resolved).clang_version }}
-      EPOCH: ${{ needs.notify_start.outputs.epoch }}
+      EPOCH: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_MSG_ID: ${{ needs.notify_start.outputs.msg_id }}
+      PROGRESS_STARTED: ${{ needs.notify_start.outputs.started }}
+      PROGRESS_RUN_ID: ${{ needs.notify_start.outputs.run_id }}
+      PROGRESS_TITLE: ${{ fromJSON(needs.config.outputs.resolved).kernel_name }}${{ inputs.susfs && inputs.ksu_type != 'None' && '-SUSFS' || '' }} Build
+      PROGRESS_DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
+      PROGRESS_VARIANT: ${{ inputs.ksu_type }}
     steps:
       - uses: actions/checkout@v7
 
+      - name: Final status on progress message
+        run: bash scripts/progress.sh finish "❌ <b>Build failed</b> — see the workflow run for logs at ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
       - name: Notify failure
-        run: bash scripts/notify.sh fail "$DEVICE" "$KERNEL_NAME" "$CLANG" "$EPOCH" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: bash scripts/notify.sh fail
 
   cache-cleanup:
     needs:

@@ -1,34 +1,44 @@
 #!/usr/bin/env bash
-# scripts/progress.sh — live build progress message for Telegram (reusable by any workflow).
+# scripts/progress.sh — one live Telegram message for a whole run, reusable by any workflow.
 #
-# One message is posted and then edited in place with live stats. It has a
-# "🔄 Refresh" button (tap to update immediately) and refreshes on a timer.
+# The message is posted by the first job (before any container starts). Later jobs
+# receive its IDs as outputs and keep editing it. It has a 🔄 Refresh button, a timer,
+# and host stats, and ends with the final status.
 #
-# Usage:
-#   progress.sh start <state-dir> <title> <device> <variant> <log-file>
-#   progress.sh set   <state-dir> <current> <total>       # optional: drives the progress bar
-#   progress.sh stop  <state-dir> <final-status-html>     # kills listener, finalises message
+# Commands:
+#   start   <title> <device> <variant> <log-file>
+#           Posts the message. Prints msg_id, started, run_id as key=value lines
+#           (append them to $GITHUB_OUTPUT).
+#   listen
+#           Starts the detached listener that answers Refresh and ticks the timer.
+#           Needs PROGRESS_* env (see below). Writes its pid to $RUNNER_TEMP/progress.pid.
+#   set     <current> <total>
+#           Optional: drives the progress bar.
+#   unlisten
+#           Stops the listener started by `listen` in this job.
+#   finish  <final-status-html>
+#           Edits the message with the final status, removes the button, shows total time.
 #
 # Environment:
 #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   required; if unset the script does nothing
 #   PROGRESS_TICK                          seconds between timer refreshes (default 60)
-#   PROGRESS_RUN_ID                        id used in the button callback (default: derived)
+#   PROGRESS_MSG_ID, PROGRESS_STARTED, PROGRESS_RUN_ID,
+#   PROGRESS_TITLE, PROGRESS_DEVICE, PROGRESS_VARIANT, PROGRESS_LOG
+#                                          set by the job that ran `start`, passed on as outputs
 #
-# State lives in <state-dir>: msg_id, started, meta, progress, listener.pid, run_id.
-# Callback buttons carry "refresh:<run_id>", so a listener only reacts to its own run.
-# Note: all listeners share one bot's getUpdates queue, so only run one progress
-# message per bot at a time (parallel jobs will race for taps).
+# Note: all listeners share one bot's getUpdates queue, so only one progress message per
+# bot should be live at a time. Parallel jobs racing for taps can lose a tap.
 
 set -uo pipefail
 
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}"
 TICK="${PROGRESS_TICK:-60}"
+STATE_DIR="${RUNNER_TEMP:-/tmp}/progress"
 
 enabled() {
     [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]
 }
 
-# html_escape: keeps log lines and names from breaking HTML parse mode.
 html_escape() {
     sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
 }
@@ -40,13 +50,11 @@ fmt_dur() {
     else printf '%dm %ds' "$m" "$s"; fi
 }
 
-# tg <method> [curl args...]  — returns the JSON body; non-2xx returns non-zero.
 tg() {
     local method=$1; shift
     curl -sf --max-time 40 -X POST "$API/$method" "$@"
 }
 
-# build_keyboard <run_id>  — the inline Refresh button (empty keyboard when finished)
 build_keyboard() {
     if [ -n "${1:-}" ]; then
         jq -cn --arg d "refresh:$1" '{inline_keyboard:[[{text:"🔄 Refresh",callback_data:$d}]]}'
@@ -55,7 +63,6 @@ build_keyboard() {
     fi
 }
 
-# system_block — compact host stats (CPU, RAM, disk, load, uptime)
 system_block() {
     local os cores load1 cpu_pct mem_used mem_total mem_pct disk_free disk_total disk_pct uptime_s
     os=$(. /etc/os-release 2>/dev/null; echo "${PRETTY_NAME:-unknown}")
@@ -75,12 +82,10 @@ system_block() {
 EOF
 }
 
-# progress_block — bar + counts if `set` was called, otherwise nothing.
 progress_block() {
-    local dir=$1
-    [ -f "$dir/progress" ] || return 0
+    [ -f "$STATE_DIR/progress" ] || return 0
     local cur total pct filled bar i
-    read -r cur total < "$dir/progress"
+    read -r cur total < "$STATE_DIR/progress"
     [ "${total:-0}" -gt 0 ] 2>/dev/null || return 0
     pct=$(( cur * 100 / total ))
     [ "$pct" -gt 100 ] && pct=100
@@ -93,25 +98,20 @@ progress_block() {
     echo "🛠 Actions: <code>${cur}/${total}</code>"
 }
 
-# render <state-dir> — prints the full HTML message for the current moment.
 render() {
-    local dir=$1
-    local title device variant log started now elapsed last_line
-    IFS='|' read -r title device variant log < "$dir/meta"
-    started=$(cat "$dir/started")
-    now=$(date +%s)
-    elapsed=$(( now - started ))
+    local elapsed last_line
+    elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
     last_line=""
-    if [ -f "$log" ]; then
-        last_line=$(tail -n 1 "$log" 2>/dev/null | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' | cut -c1-180 | html_escape)
+    if [ -n "${PROGRESS_LOG:-}" ] && [ -f "$PROGRESS_LOG" ]; then
+        last_line=$(tail -n 1 "$PROGRESS_LOG" 2>/dev/null | sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' | cut -c1-180 | html_escape)
     fi
-    echo "<b>${title}</b>"
+    echo "<b>${PROGRESS_TITLE}</b>"
     echo
-    echo "🔄 Status: <b>Building</b>"
-    echo "📱 Device: <code>$(echo "$device" | html_escape)</code>"
-    echo "🏷 Variant: <code>$(echo "$variant" | html_escape)</code>"
+    echo "🔄 Status: <b>Running</b>"
+    echo "📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>"
+    echo "🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>"
     echo "🕛 Elapsed: <code>$(fmt_dur "$elapsed")</code>"
-    progress_block "$dir"
+    progress_block
     [ -n "$last_line" ] && echo "📝 Latest: <code>${last_line}</code>"
     echo
     echo "<b>System</b>"
@@ -119,25 +119,51 @@ render() {
     echo "<i>Updated $(TZ=Africa/Lagos date '+%H:%M:%S WAT') · tap Refresh for an instant update</i>"
 }
 
-# push <state-dir> [keyboard-run-id] — edits the progress message with the current render.
 push() {
-    local dir=$1 run_id=${2:-}
-    local msg_id text kb
-    msg_id=$(cat "$dir/msg_id")
-    text=$(render "$dir")
-    kb=$(build_keyboard "$run_id")
+    local text
+    text=$(render)
     tg editMessageText \
         -d chat_id="$TELEGRAM_CHAT_ID" \
-        -d message_id="$msg_id" \
+        -d message_id="$PROGRESS_MSG_ID" \
         -d parse_mode="HTML" \
         -d disable_web_page_preview="true" \
         --data-urlencode "text=${text}" \
-        --data-urlencode "reply_markup=${kb}" >/dev/null 2>&1 || true
+        --data-urlencode "reply_markup=$(build_keyboard "$PROGRESS_RUN_ID")" >/dev/null 2>&1 || true
 }
 
-# listen <state-dir> <run_id> — background loop: answers Refresh taps and ticks the timer.
-listen() {
-    local dir=$1 run=$2
+cmd_start() {
+    local title=$1 device=$2 variant=$3 log=$4
+    enabled || return 0
+    local started run_id
+    started=$(date +%s)
+    run_id=${GITHUB_RUN_ID:-$started}-${GITHUB_RUN_ATTEMPT:-1}-${GITHUB_JOB:-job}
+    export PROGRESS_TITLE="$title" PROGRESS_DEVICE="$device" PROGRESS_VARIANT="$variant"
+    export PROGRESS_LOG="$log" PROGRESS_STARTED="$started" PROGRESS_RUN_ID="$run_id"
+    local text resp msg_id
+    text=$(render)
+    resp=$(tg sendMessage \
+        -d chat_id="$TELEGRAM_CHAT_ID" \
+        -d parse_mode="HTML" \
+        -d disable_web_page_preview="true" \
+        --data-urlencode "text=${text}" \
+        --data-urlencode "reply_markup=$(build_keyboard "$run_id")") || { echo "::warning::Progress message not sent" >&2; return 0; }
+    msg_id=$(jq -r '.result.message_id' <<<"$resp")
+    {
+        echo "msg_id=${msg_id}"
+        echo "started=${started}"
+        echo "run_id=${run_id}"
+    }
+}
+
+cmd_listen() {
+    enabled || return 0
+    mkdir -p "$STATE_DIR"
+    # Detach so the listener keeps running after this step ends.
+    setsid nohup bash "$0" _loop >"$STATE_DIR/listener.log" 2>&1 < /dev/null &
+    echo $! > "$STATE_DIR/listener.pid"
+}
+
+loop() {
     local offset=0 last_tick now resp u id data cbid
     last_tick=$(date +%s)
     while true; do
@@ -147,86 +173,62 @@ listen() {
             id=$(jq -r '.update_id' <<<"$u")
             offset=$(( id + 1 ))
             data=$(jq -r '.callback_query.data // empty' <<<"$u")
-            [ "$data" = "refresh:${run}" ] || continue
+            [ "$data" = "refresh:${PROGRESS_RUN_ID}" ] || continue
             cbid=$(jq -r '.callback_query.id' <<<"$u")
             tg answerCallbackQuery -d callback_query_id="$cbid" -d text="Refreshed" >/dev/null 2>&1 || true
-            push "$dir" "$run"
+            push
             last_tick=$(date +%s)
         done <<< "$(jq -c '.result[]?' <<<"$resp" 2>/dev/null)"
 
         now=$(date +%s)
         if [ $(( now - last_tick )) -ge "$TICK" ]; then
-            push "$dir" "$run"
+            push
             last_tick=$now
         fi
     done
 }
 
-cmd_start() {
-    local dir=$1 title=$2 device=$3 variant=$4 log=$5
-    enabled || return 0
-    mkdir -p "$dir"
-    local run=${PROGRESS_RUN_ID:-${GITHUB_RUN_ID:-$(date +%s)}-${GITHUB_RUN_ATTEMPT:-1}}
-    printf '%s\n' "$run" > "$dir/run_id"
-    printf '%s|%s|%s|%s\n' "$title" "$device" "$variant" "$log" > "$dir/meta"
-    date +%s > "$dir/started"
-    local text kb resp
-    text=$(render "$dir")
-    kb=$(build_keyboard "$run")
-    resp=$(tg sendMessage \
-        -d chat_id="$TELEGRAM_CHAT_ID" \
-        -d parse_mode="HTML" \
-        -d disable_web_page_preview="true" \
-        --data-urlencode "text=${text}" \
-        --data-urlencode "reply_markup=${kb}") || { echo "::warning::Progress message not sent" >&2; return 0; }
-    jq -r '.result.message_id' <<<"$resp" > "$dir/msg_id"
-    # Detach so the listener survives the step that started it.
-    setsid nohup bash "$0" _listen "$dir" "$run" >"$dir/listener.log" 2>&1 < /dev/null &
-    echo $! > "$dir/listener.pid"
-}
-
 cmd_set() {
-    local dir=$1 cur=$2 total=$3
-    printf '%s %s\n' "$cur" "$total" > "$dir/progress"
+    mkdir -p "$STATE_DIR"
+    printf '%s %s\n' "$1" "$2" > "$STATE_DIR/progress"
 }
 
-cmd_stop() {
-    local dir=$1 final=$2
+cmd_unlisten() {
+    [ -f "$STATE_DIR/listener.pid" ] && kill "$(cat "$STATE_DIR/listener.pid")" 2>/dev/null
+    return 0
+}
+
+cmd_finish() {
+    local final=$1
     enabled || return 0
-    [ -f "$dir/listener.pid" ] && kill "$(cat "$dir/listener.pid")" 2>/dev/null
-    [ -f "$dir/msg_id" ] || return 0
-    local msg_id now started elapsed
-    msg_id=$(cat "$dir/msg_id")
-    IFS='|' read -r title device variant log < "$dir/meta"
-    started=$(cat "$dir/started")
-    now=$(date +%s)
-    elapsed=$(( now - started ))
+    cmd_unlisten
+    [ -n "${PROGRESS_MSG_ID:-}" ] || return 0
+    local elapsed
+    elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
     tg editMessageText \
         -d chat_id="$TELEGRAM_CHAT_ID" \
-        -d message_id="$msg_id" \
+        -d message_id="$PROGRESS_MSG_ID" \
         -d parse_mode="HTML" \
         -d disable_web_page_preview="true" \
-        --data-urlencode "text=<b>${title}</b>
+        --data-urlencode "text=<b>${PROGRESS_TITLE}</b>
 
 ${final}
-📱 Device: <code>$(echo "$device" | html_escape)</code>
-🏷 Variant: <code>$(echo "$variant" | html_escape)</code>
+📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>
+🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>
 🕛 Total time: <code>$(fmt_dur "$elapsed")</code>
 <i>Finished $(TZ=Africa/Lagos date '+%H:%M:%S WAT')</i>" \
         --data-urlencode "reply_markup=$(build_keyboard "")" >/dev/null 2>&1 || true
 }
 
 case "${1:-}" in
-    start)   shift; cmd_start "$@" ;;
-    set)     shift; cmd_set "$@" ;;
-    stop)    shift; cmd_stop "$@" ;;
-    _listen)
-        shift
-        enabled || exit 0
-        listen "$1" "$2"
-        ;;
+    start)    shift; cmd_start "$@" ;;
+    listen)   cmd_listen ;;
+    set)      shift; cmd_set "$@" ;;
+    unlisten) cmd_unlisten ;;
+    finish)   shift; cmd_finish "$@" ;;
+    _loop)    enabled || exit 0; loop ;;
     *)
-        echo "usage: progress.sh start|set|stop ..." >&2
+        echo "usage: progress.sh start|listen|set|unlisten|finish ..." >&2
         exit 2
         ;;
 esac
