@@ -218,12 +218,26 @@ jobs:
       - name: Reset ccache statistics
         run: bash scripts/ccache-summary.sh reset
 
+      - name: Start progress message
+        run: bash scripts/progress.sh start "$RUNNER_TEMP/progress" "${KERNEL_NAME} Build" "$DEVICE" "${KSU_TYPE}" "$GITHUB_WORKSPACE/build.log"
+
       - name: Compile kernel
+        id: compile
         env:
           REQUIRE_KSU_TAMPER: ${{ inputs.ksu_type == 'KernelSU' }}
         run: |
           export CCACHE_DIR="$HOME/.ccache" CCACHE_MAXSIZE=5G CCACHE_BASEDIR="$GITHUB_WORKSPACE" CCACHE_NOHASHDIR=1
           bash scripts/master.sh compile "clang-$CLANG_VERSION" "$DEFCONFIG" kernel "$GITHUB_WORKSPACE/build.log"
+
+      - name: Stop progress message
+        if: always()
+        run: |
+          if [ "${{ steps.compile.outcome }}" = "success" ]; then
+            STATUS="✅ <b>Compile succeeded</b>"
+          else
+            STATUS="❌ <b>Compile failed</b>"
+          fi
+          bash scripts/progress.sh stop "$RUNNER_TEMP/progress" "$STATUS"
 
       - name: CCache summary
         if: always()
