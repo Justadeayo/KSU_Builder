@@ -151,9 +151,17 @@ eta_line() {
     fi
 }
 
+# current_file — the source file of the most recent compile line in the log
+current_file() {
+    local f
+    f=$(grep -E '^  +(CC|AS) ' "${PROGRESS_LOG:-/dev/null}" 2>/dev/null | tail -n 1 | awk '{print $NF}')
+    [ -n "$f" ] && echo "$f" || echo "waiting for first object"
+}
+
 render() {
-    local elapsed
+    local elapsed compiling=""
     elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
+    [ -f "$STATE_DIR/compile_started" ] && compiling=1
     cat <<EOF
 <b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
 ⚙️ <b>Task:</b> $(current_task | html_escape)
@@ -167,12 +175,21 @@ render() {
 
 🕛 <b>Elapsed</b>
 $(fmt_dur "$elapsed")
+EOF
+    if [ -n "$compiling" ]; then
+        cat <<EOF
+
+🔨 <b>Compiling</b>
+<code>$(current_file | html_escape)</code>
 
 ⏳ <b>ETA</b>
 $(eta_line "$elapsed")
 
 📈 <b>Progress</b>
 $(progress_line | html_escape)
+EOF
+    fi
+    cat <<EOF
 
 🖥 <b>System</b>
 $(system_block)
