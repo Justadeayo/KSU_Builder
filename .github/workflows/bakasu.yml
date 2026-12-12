@@ -175,6 +175,10 @@ jobs:
         if: matrix.variant == 'ksu'
         run: bash builder/scripts/progress.sh listen
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Set up swap space"
+
       - name: Set up swap space
         continue-on-error: true
         run: |
@@ -183,13 +187,25 @@ jobs:
           sudo mkswap /swapfile
           sudo swapon /swapfile
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Save resolved device config"
+
       - name: Save resolved device config
         run: printf '%s\n' "$RESOLVED" > resolved.json
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Clone kernel source"
 
       - name: Clone kernel source
         run: |
           git clone --depth 1 -b "${{ fromJSON(needs.config.outputs.resolved).kernel_branch }}" \
             "${{ fromJSON(needs.config.outputs.resolved).kernel_repo }}" kernel_src
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Link preinstalled clang"
 
       - name: Link preinstalled clang
         run: |
@@ -199,14 +215,26 @@ jobs:
             ln -sfn "/opt/toolchains/$V" "kernel_src/toolchain/$V"
           fi
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Restore ccache"
+
       - name: Restore ccache
         uses: ./builder/.github/actions/ccache-restore
         with:
           device: ${{ env.DEVICE }}
           branch: ${{ fromJSON(needs.config.outputs.resolved).kernel_branch }}
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Reset ccache statistics"
+
       - name: Reset ccache statistics
         run: bash builder/scripts/ccache-summary.sh reset
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Stage builder files into kernel source"
 
       - name: Stage builder files into kernel source
         run: |
@@ -216,12 +244,20 @@ jobs:
           # env.sh and read_field expect {"<device>": {...}}, so wrap the resolved config.
           printf '{"%s": %s}\n' "$DEVICE" "$RESOLVED" > "kernel_src/devices/${DEVICE}.json"
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Preflight — verify declared kernel version"
+
       - name: Preflight — verify declared kernel version
         working-directory: kernel_src
         run: |
           set -euo pipefail
           source scripts/common.sh
           verify_kernel_version "${{ fromJSON(needs.config.outputs.resolved).kernel_version }}"
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Build (${{ env.DEVICE }} / ${{ matrix.variant }})"
 
       - name: Build (${{ env.DEVICE }} / ${{ matrix.variant }})
         working-directory: kernel_src
@@ -232,6 +268,10 @@ jobs:
           bash scripts/variant.sh "${DEVICE}" "${{ matrix.variant }}"
           bash scripts/compile.sh "${DEVICE}" "${{ matrix.variant }}"
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Package patch rejects (on failure)"
+
       - name: Package patch rejects (on failure)
         if: failure()
         working-directory: kernel_src
@@ -241,6 +281,10 @@ jobs:
             tar -czf ../patch-rejects.tar.gz --null -T ../rejects.list
           fi
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Upload patch rejects"
+
       - name: Upload patch rejects
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -248,6 +292,10 @@ jobs:
           name: xcalibur-xf-${{ env.DEVICE }}-${{ matrix.variant }}-rejects
           path: patch-rejects.tar.gz
           if-no-files-found: ignore
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Diagnose known build failures"
 
       - name: Diagnose known build failures
         if: failure()
@@ -265,12 +313,20 @@ jobs:
             echo "::warning::Build log not found, cannot run diagnosis."
           fi
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Upload flashable zip"
+
       - name: Upload flashable zip
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: xcalibur-xf-${{ env.DEVICE }}-${{ matrix.variant }}
           path: kernel_src/XCalibur-XF_*.zip
           if-no-files-found: error
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Upload debug artifacts"
 
       - name: Upload debug artifacts
         if: always()
@@ -281,6 +337,10 @@ jobs:
             kernel_src/*-build.log
             kernel_src/*-config
           if-no-files-found: warn
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Upload KSU version info"
 
       - name: Upload KSU version info
         if: matrix.variant == 'ksu'
@@ -293,9 +353,17 @@ jobs:
             kernel_src/${{ env.DEVICE }}-bakasu-managers.txt
           if-no-files-found: error
 
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "CCache summary"
+
       - name: CCache summary
         if: always()
         run: bash builder/scripts/ccache-summary.sh report
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Save ccache"
 
       - name: Save ccache
         if: always()
@@ -304,6 +372,10 @@ jobs:
           device: ${{ env.DEVICE }}
           branch: ${{ fromJSON(needs.config.outputs.resolved).kernel_branch }}
           suffix: -${{ matrix.variant }}
+
+      - name: Task
+        continue-on-error: true
+        run: bash builder/scripts/progress.sh task "Final status if cancelled"
 
       - name: Final status if cancelled
         if: cancelled() && matrix.variant == 'ksu'

@@ -225,6 +225,14 @@ cmd_compile() {
         die "CONFIG_KSU_TAMPER_SYSCALL_TABLE is not enabled in the final .config. Root would fail."
     fi
 
+    # Count the compile commands a dry run would execute, so the progress message can show
+    # a real bar and ETA. Skipped quietly if progress.sh is not next to this script.
+    local total progress_sh
+    progress_sh="$(dirname "$0")/progress.sh"
+    total=$(make -n O=out CLANG_TRIPLE=aarch64-linux-gnu- 2>/dev/null | grep -c -E ' -c .*\.(c|S)( |$)' || true)
+    log "progress: ${total:-0} compile steps expected"
+    [ -f "$progress_sh" ] && bash "$progress_sh" begin-compile "${total:-0}" || true
+
     set +e
     make -j"$(nproc)" O=out CLANG_TRIPLE=aarch64-linux-gnu- 2>&1 | tee "$logf"
     local status=${PIPESTATUS[0]}

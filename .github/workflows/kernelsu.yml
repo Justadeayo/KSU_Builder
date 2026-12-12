@@ -200,11 +200,19 @@ jobs:
       - name: Start progress listener (Refresh + timer)
         run: bash scripts/progress.sh listen
 
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Set up swap space"
+
       - name: Set up swap space
         uses: pierotofy/set-swap-space@master
         continue-on-error: true
         with:
           swap-size-gb: 16
+
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Restore ccache"
 
       - name: Restore ccache
         uses: ./.github/actions/ccache-restore
@@ -212,10 +220,18 @@ jobs:
           device: ${{ env.DEVICE }}
           branch: ${{ env.KERNEL_BRANCH }}
 
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Clone kernel source"
+
       - name: Clone kernel source
         run: |
           rm -rf kernel
           git clone --depth=1 -b "$KERNEL_BRANCH" "$KERNEL_REPO" kernel
+
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Link clang"
 
       - name: Link clang
         run: |
@@ -227,13 +243,25 @@ jobs:
             bash scripts/master.sh clang "$V" "toolchains/$V"
           fi
 
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Set up root manager and defconfig"
+
       - name: Set up root manager and defconfig
         env:
           NOMOUNT_ENABLED: ${{ inputs.nomount }}
         run: bash scripts/master.sh ksu-setup kernel "$KSU_TYPE" "arch/arm64/configs/$DEFCONFIG" "${{ inputs.susfs }}"
 
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Reset ccache statistics"
+
       - name: Reset ccache statistics
         run: bash scripts/ccache-summary.sh reset
+
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Compile kernel"
 
       - name: Compile kernel
         id: compile
@@ -244,14 +272,26 @@ jobs:
           bash scripts/master.sh compile "clang-$CLANG_VERSION" "$DEFCONFIG" kernel "$GITHUB_WORKSPACE/build.log"
 
 
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "CCache summary"
+
       - name: CCache summary
         if: always()
         run: bash scripts/ccache-summary.sh report
+
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Package AnyKernel3 zip"
 
       - name: Package AnyKernel3 zip
         run: |
           ZIP=$(bash scripts/master.sh anykernel "kernel/out/arch/arm64/boot" "$KERNEL_NAME" "$DEVICE" "$KSU_TYPE" "toolchains/clang-$CLANG_VERSION/bin")
           echo "ZIP_NAME=${ZIP%.zip}" >> "$GITHUB_ENV"
+
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Upload kernel zip"
 
       - name: Upload kernel zip
         uses: actions/upload-artifact@v7
@@ -259,12 +299,20 @@ jobs:
           name: kernel-zip
           path: "*.zip"
 
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Save ccache"
+
       - name: Save ccache
         if: always()
         uses: ./.github/actions/ccache-save
         with:
           device: ${{ env.DEVICE }}
           branch: ${{ env.KERNEL_BRANCH }}
+
+      - name: Task
+        continue-on-error: true
+        run: bash scripts/progress.sh task "Final status if cancelled"
 
       - name: Final status if cancelled
         if: cancelled()

@@ -73,6 +73,13 @@ build_keyboard() {
 }
 
 # yn <value> — true/false from workflow inputs; anything else (not applicable) shows n/a
+# current_task — the step the job is on right now, set by `progress.sh task`
+current_task() {
+    local t
+    t=$(cat "$STATE_DIR/task" 2>/dev/null)
+    echo "${t:-Starting}"
+}
+
 yn() {
     case "${1:-}" in
         true)  echo "Yes" ;;
@@ -119,14 +126,26 @@ progress_line() {
         done
         echo "[${bar}] ${pct}% (${PCUR}/${PTOTAL})"
     else
-        echo "Waiting for build output"
+        bar=""
+        for ((i = 0; i < 20; i++)); do bar+="░"; done
+        local done_steps=""
+        if [ -f "$STATE_DIR/progress" ]; then
+            read -r done_steps _ < "$STATE_DIR/progress"
+        fi
+        if [ -n "$done_steps" ] && [ "$done_steps" -gt 0 ] 2>/dev/null; then
+            echo "[${bar}] 0% (${done_steps} compile steps done, total not known)"
+        else
+            echo "[${bar}] 0% (counting steps)"
+        fi
     fi
 }
 
 eta_line() {
-    local elapsed=$1
-    if progress_values && [ "$PCUR" -gt 0 ]; then
-        fmt_dur $(( elapsed * (PTOTAL - PCUR) / PCUR ))
+    local now cs
+    if progress_values && [ "$PCUR" -gt 0 ] && [ -f "$STATE_DIR/compile_started" ]; then
+        now=$(date +%s)
+        cs=$(cat "$STATE_DIR/compile_started")
+        fmt_dur $(( (now - cs) * (PTOTAL - PCUR) / PCUR ))
     else
         echo "Calculating"
     fi
@@ -137,18 +156,19 @@ render() {
     elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
     cat <<EOF
 <b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
+⚙️ <b>Task:</b> $(current_task | html_escape)
 
 🔄 <b>Status</b>
 📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>
 🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>
-Susfs: $(yn "${PROGRESS_SUSFS:-}")
-Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
-Manager: $(yn "${PROGRESS_MANAGER:-}")
+🛡 Susfs: $(yn "${PROGRESS_SUSFS:-}")
+🧩 Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
+📦 Manager: $(yn "${PROGRESS_MANAGER:-}")
 
 🕛 <b>Elapsed</b>
 $(fmt_dur "$elapsed")
 
-<b>ETA</b>
+⏳ <b>ETA</b>
 $(eta_line "$elapsed")
 
 📈 <b>Progress</b>
@@ -161,6 +181,7 @@ EOF
 
 push() {
     local text
+    refresh_progress
     text=$(render)
     edit_message "$text" "$(build_keyboard "$PROGRESS_RUN_ID")"
 }
@@ -258,6 +279,32 @@ cmd_set() {
     printf '%s %s\n' "$1" "$2" > "$STATE_DIR/progress"
 }
 
+# begin-compile <total> — called when the real compile starts, with the dry-run count
+cmd_begin_compile() {
+    mkdir -p "$STATE_DIR"
+    printf '%s\n' "$1" > "$STATE_DIR/total"
+    date +%s > "$STATE_DIR/compile_started"
+    printf '0 %s\n' "$1" > "$STATE_DIR/progress"
+    return 0
+}
+
+# refresh_progress — reads finished compile steps from the log (lines like "  CC  file.o")
+refresh_progress() {
+    [ -f "$STATE_DIR/compile_started" ] || return 0
+    local total cur
+    total=$(cat "$STATE_DIR/total" 2>/dev/null || echo 0)
+    cur=$(grep -c -E '^  (CC|AS) ' "${PROGRESS_LOG:-/dev/null}" 2>/dev/null || true)
+    printf '%s %s\n' "${cur:-0}" "${total:-0}" > "$STATE_DIR/progress"
+}
+
+cmd_task() {
+    mkdir -p "$STATE_DIR"
+    printf '%s\n' "$1" > "$STATE_DIR/task"
+    # Show the new task now, without waiting for the next tick.
+    if enabled && [ -n "${PROGRESS_MSG_ID:-}" ]; then push; fi
+    return 0
+}
+
 cmd_unlisten() {
     [ -f "$STATE_DIR/listener.pid" ] && kill "$(cat "$STATE_DIR/listener.pid")" 2>/dev/null
     return 0
@@ -268,37 +315,37 @@ cmd_finish() {
     enabled || return 0
     cmd_unlisten
     [ -n "${PROGRESS_MSG_ID:-}" ] || return 0
-    local elapsed
+    local elapsed text
     elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
-    tg editMessageText \
-        -d chat_id="$TELEGRAM_CHAT_ID" \
-        -d message_id="$PROGRESS_MSG_ID" \
-        -d parse_mode="HTML" \
-        -d disable_web_page_preview="true" \
-        --data-urlencode "text=<b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
+    text=$(cat <<EOF
+<b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
 
 🔄 <b>Status</b>
 ${final}
 📱 Device: <code>$(echo "$PROGRESS_DEVICE" | html_escape)</code>
 🏷 Variant: <code>$(echo "$PROGRESS_VARIANT" | html_escape)</code>
-Susfs: $(yn "${PROGRESS_SUSFS:-}")
-Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
-Manager: $(yn "${PROGRESS_MANAGER:-}")
+🛡 Susfs: $(yn "${PROGRESS_SUSFS:-}")
+🧩 Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
+📦 Manager: $(yn "${PROGRESS_MANAGER:-}")
 
 🕛 <b>Total time</b>
-$(fmt_dur "$elapsed")" \
-        --data-urlencode "reply_markup=$(build_keyboard "")" >/dev/null 2>&1 || true
+$(fmt_dur "$elapsed")
+EOF
+)
+    edit_message "$text" "$(build_keyboard "")"
 }
 
 case "${1:-}" in
     start)    shift; cmd_start "$@" ;;
     listen)   cmd_listen ;;
     set)      shift; cmd_set "$@" ;;
+    task)     shift; cmd_task "$@" ;;
+    begin-compile) shift; cmd_begin_compile "$@" ;;
     unlisten) cmd_unlisten ;;
     finish)   shift; cmd_finish "$@" ;;
     _loop)    enabled || exit 0; loop ;;
     *)
-        echo "usage: progress.sh start|listen|set|unlisten|finish ..." >&2
+        echo "usage: progress.sh start|listen|set|task|unlisten|finish ..." >&2
         exit 2
         ;;
 esac
