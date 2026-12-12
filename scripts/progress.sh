@@ -34,9 +34,18 @@ set -uo pipefail
 API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN:-}"
 TICK="${PROGRESS_TICK:-15}"
 STATE_DIR="${RUNNER_TEMP:-/tmp}/progress"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 enabled() {
     [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]
+}
+
+# banner_file — assets/banners/<device>.jpg if it exists. When it does, the message is a
+# photo and the status text is its caption.
+banner_file() {
+    local f="$SCRIPT_DIR/../assets/banners/${PROGRESS_DEVICE:-}.jpg"
+    [ -n "${PROGRESS_DEVICE:-}" ] && [ -f "$f" ] && echo "$f"
+    return 0
 }
 
 html_escape() {
@@ -153,13 +162,27 @@ EOF
 push() {
     local text
     text=$(render)
-    tg editMessageText \
-        -d chat_id="$TELEGRAM_CHAT_ID" \
-        -d message_id="$PROGRESS_MSG_ID" \
-        -d parse_mode="HTML" \
-        -d disable_web_page_preview="true" \
-        --data-urlencode "text=${text}" \
-        --data-urlencode "reply_markup=$(build_keyboard "$PROGRESS_RUN_ID")" >/dev/null 2>&1 || true
+    edit_message "$text" "$(build_keyboard "$PROGRESS_RUN_ID")"
+}
+
+# edit_message <html> <reply_markup-json> — caption for photo messages, text otherwise
+edit_message() {
+    if [ -n "$(banner_file)" ]; then
+        tg editMessageCaption \
+            --form-string chat_id="$TELEGRAM_CHAT_ID" \
+            --form-string message_id="$PROGRESS_MSG_ID" \
+            --form-string parse_mode="HTML" \
+            --form-string caption="$1" \
+            --form-string reply_markup="$2" >/dev/null 2>&1 || true
+    else
+        tg editMessageText \
+            -d chat_id="$TELEGRAM_CHAT_ID" \
+            -d message_id="$PROGRESS_MSG_ID" \
+            -d parse_mode="HTML" \
+            -d disable_web_page_preview="true" \
+            --data-urlencode "text=$1" \
+            --data-urlencode "reply_markup=$2" >/dev/null 2>&1 || true
+    fi
 }
 
 cmd_start() {
@@ -171,14 +194,24 @@ cmd_start() {
     export PROGRESS_TITLE="$title" PROGRESS_DEVICE="$device" PROGRESS_VARIANT="$variant"
     export PROGRESS_SUSFS="$susfs" PROGRESS_NOMOUNT="$nomount" PROGRESS_MANAGER="$manager"
     export PROGRESS_LOG="$log" PROGRESS_STARTED="$started" PROGRESS_RUN_ID="$run_id"
-    local text resp msg_id
+    local text resp msg_id banner
     text=$(render)
+    banner=$(banner_file)
+    if [ -n "$banner" ]; then
+        resp=$(tg sendPhoto \
+            --form-string chat_id="$TELEGRAM_CHAT_ID" \
+            --form-string parse_mode="HTML" \
+            -F photo=@"$banner" \
+            --form-string caption="$text" \
+            --form-string reply_markup="$(build_keyboard "$run_id")") || { echo "::warning::Progress message not sent" >&2; return 0; }
+    else
     resp=$(tg sendMessage \
         -d chat_id="$TELEGRAM_CHAT_ID" \
         -d parse_mode="HTML" \
         -d disable_web_page_preview="true" \
         --data-urlencode "text=${text}" \
         --data-urlencode "reply_markup=$(build_keyboard "$run_id")") || { echo "::warning::Progress message not sent" >&2; return 0; }
+    fi
     msg_id=$(jq -r '.result.message_id' <<<"$resp")
     {
         echo "msg_id=${msg_id}"
