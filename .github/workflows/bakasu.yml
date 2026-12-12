@@ -162,7 +162,6 @@ jobs:
       PROGRESS_SUSFS: ${{ needs.notify_start.outputs.susfs }}
       PROGRESS_NOMOUNT: ${{ needs.notify_start.outputs.nomount }}
       PROGRESS_MANAGER: ${{ needs.notify_start.outputs.manager }}
-      PROGRESS_LOG: ${{ github.workspace }}/kernel_src/${{ fromJSON(needs.config.outputs.resolved).device }}-${{ matrix.variant }}-build.log
     steps:
       - name: Checkout builder
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1

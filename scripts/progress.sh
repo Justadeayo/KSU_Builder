@@ -12,8 +12,8 @@
 #   listen
 #           Starts the detached listener that answers Refresh and ticks the timer.
 #           Needs PROGRESS_* env. Writes its pid to $RUNNER_TEMP/progress/listener.pid.
-#   set     <current> <total>
-#           Drives the progress bar, ETA and count.
+#   task    <name>
+#           Shows the step the job is on right now in the message and refreshes it.
 #   unlisten
 #           Stops the listener started by `listen` in this job.
 #   finish  <final-status-html>
@@ -23,7 +23,7 @@
 #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   required; if unset the script does nothing
 #   PROGRESS_TICK                          seconds between timer refreshes (default 15)
 #   PROGRESS_MSG_ID, PROGRESS_STARTED, PROGRESS_RUN_ID, PROGRESS_TITLE, PROGRESS_DEVICE,
-#   PROGRESS_VARIANT, PROGRESS_SUSFS, PROGRESS_NOMOUNT, PROGRESS_MANAGER, PROGRESS_LOG
+#   PROGRESS_VARIANT, PROGRESS_SUSFS, PROGRESS_NOMOUNT, PROGRESS_MANAGER
 #                                          set by the job that ran `start`, passed on as outputs
 #
 # Note: all listeners share one bot's getUpdates queue, so only one progress message per
@@ -72,27 +72,13 @@ build_keyboard() {
     fi
 }
 
-# yn <value> — true/false from workflow inputs; anything else (not applicable) shows n/a
-# current_task — the step the job is on right now, set by `progress.sh task`
-current_task() {
-    local t
-    t=$(cat "$STATE_DIR/task" 2>/dev/null)
-    echo "${t:-Starting}"
-}
-
+# yn <value> — Yes/No from workflow inputs; anything else (not applicable) shows n/a
 yn() {
     case "${1:-}" in
         true)  echo "Yes" ;;
         false) echo "No" ;;
         *)     echo "n/a" ;;
     esac
-}
-
-# Progress state written by `set`: "<current> <total>"
-progress_values() {
-    [ -f "$STATE_DIR/progress" ] || return 1
-    read -r PCUR PTOTAL < "$STATE_DIR/progress"
-    [ "${PTOTAL:-0}" -gt 0 ] 2>/dev/null
 }
 
 system_block() {
@@ -114,54 +100,16 @@ system_block() {
 EOF
 }
 
-progress_line() {
-    local pct filled bar i
-    if progress_values; then
-        pct=$(( PCUR * 100 / PTOTAL ))
-        [ "$pct" -gt 100 ] && pct=100
-        filled=$(( pct / 5 ))
-        bar=""
-        for ((i = 0; i < 20; i++)); do
-            if [ "$i" -lt "$filled" ]; then bar+="█"; else bar+="░"; fi
-        done
-        echo "[${bar}] ${pct}% (${PCUR}/${PTOTAL})"
-    else
-        bar=""
-        for ((i = 0; i < 20; i++)); do bar+="░"; done
-        local done_steps=""
-        if [ -f "$STATE_DIR/progress" ]; then
-            read -r done_steps _ < "$STATE_DIR/progress"
-        fi
-        if [ -n "$done_steps" ] && [ "$done_steps" -gt 0 ] 2>/dev/null; then
-            echo "[${bar}] 0% (${done_steps} compile steps done, total not known)"
-        else
-            echo "[${bar}] 0% (counting steps)"
-        fi
-    fi
-}
-
-eta_line() {
-    local now cs
-    if progress_values && [ "$PCUR" -gt 0 ] && [ -f "$STATE_DIR/compile_started" ]; then
-        now=$(date +%s)
-        cs=$(cat "$STATE_DIR/compile_started")
-        fmt_dur $(( (now - cs) * (PTOTAL - PCUR) / PCUR ))
-    else
-        echo "Calculating"
-    fi
-}
-
-# current_file — the source file of the most recent compile line in the log
-current_file() {
-    local f
-    f=$(grep -E '^  +(CC|AS) ' "${PROGRESS_LOG:-/dev/null}" 2>/dev/null | tail -n 1 | awk '{print $NF}')
-    [ -n "$f" ] && echo "$f" || echo "waiting for first object"
+# current_task — the step the job is on right now, set by `progress.sh task`
+current_task() {
+    local t
+    t=$(cat "$STATE_DIR/task" 2>/dev/null)
+    echo "${t:-Starting}"
 }
 
 render() {
-    local elapsed compiling=""
+    local elapsed
     elapsed=$(( $(date +%s) - PROGRESS_STARTED ))
-    [ -f "$STATE_DIR/compile_started" ] && compiling=1
     cat <<EOF
 <b>$(echo "$PROGRESS_TITLE" | html_escape) Kernel Build</b>
 ⚙️ <b>Task:</b> $(current_task | html_escape)
@@ -175,21 +123,6 @@ render() {
 
 🕛 <b>Elapsed</b>
 $(fmt_dur "$elapsed")
-EOF
-    if [ -n "$compiling" ]; then
-        cat <<EOF
-
-🔨 <b>Compiling</b>
-<code>$(current_file | html_escape)</code>
-
-⏳ <b>ETA</b>
-$(eta_line "$elapsed")
-
-📈 <b>Progress</b>
-$(progress_line | html_escape)
-EOF
-    fi
-    cat <<EOF
 
 🖥 <b>System</b>
 $(system_block)
@@ -197,10 +130,7 @@ EOF
 }
 
 push() {
-    local text
-    refresh_progress
-    text=$(render)
-    edit_message "$text" "$(build_keyboard "$PROGRESS_RUN_ID")"
+    edit_message "$(render)" "$(build_keyboard "$PROGRESS_RUN_ID")"
 }
 
 # edit_message <html> <reply_markup-json> — caption for photo messages, text otherwise
@@ -224,14 +154,14 @@ edit_message() {
 }
 
 cmd_start() {
-    local title=$1 device=$2 variant=$3 log=$4 susfs=${5:-} nomount=${6:-} manager=${7:-}
+    local title=$1 device=$2 variant=$3 log=${4:-} susfs=${5:-} nomount=${6:-} manager=${7:-}
     enabled || return 0
     local started run_id
     started=$(date +%s)
     run_id=${GITHUB_RUN_ID:-$started}-${GITHUB_RUN_ATTEMPT:-1}-${GITHUB_JOB:-job}
     export PROGRESS_TITLE="$title" PROGRESS_DEVICE="$device" PROGRESS_VARIANT="$variant"
     export PROGRESS_SUSFS="$susfs" PROGRESS_NOMOUNT="$nomount" PROGRESS_MANAGER="$manager"
-    export PROGRESS_LOG="$log" PROGRESS_STARTED="$started" PROGRESS_RUN_ID="$run_id"
+    export PROGRESS_STARTED="$started" PROGRESS_RUN_ID="$run_id"
     local text resp msg_id banner
     text=$(render)
     banner=$(banner_file)
@@ -243,12 +173,12 @@ cmd_start() {
             --form-string caption="$text" \
             --form-string reply_markup="$(build_keyboard "$run_id")") || { echo "::warning::Progress message not sent" >&2; return 0; }
     else
-    resp=$(tg sendMessage \
-        -d chat_id="$TELEGRAM_CHAT_ID" \
-        -d parse_mode="HTML" \
-        -d disable_web_page_preview="true" \
-        --data-urlencode "text=${text}" \
-        --data-urlencode "reply_markup=$(build_keyboard "$run_id")") || { echo "::warning::Progress message not sent" >&2; return 0; }
+        resp=$(tg sendMessage \
+            -d chat_id="$TELEGRAM_CHAT_ID" \
+            -d parse_mode="HTML" \
+            -d disable_web_page_preview="true" \
+            --data-urlencode "text=${text}" \
+            --data-urlencode "reply_markup=$(build_keyboard "$run_id")") || { echo "::warning::Progress message not sent" >&2; return 0; }
     fi
     msg_id=$(jq -r '.result.message_id' <<<"$resp")
     {
@@ -289,29 +219,6 @@ loop() {
             last_tick=$now
         fi
     done
-}
-
-cmd_set() {
-    mkdir -p "$STATE_DIR"
-    printf '%s %s\n' "$1" "$2" > "$STATE_DIR/progress"
-}
-
-# begin-compile <total> — called when the real compile starts, with the dry-run count
-cmd_begin_compile() {
-    mkdir -p "$STATE_DIR"
-    printf '%s\n' "$1" > "$STATE_DIR/total"
-    date +%s > "$STATE_DIR/compile_started"
-    printf '0 %s\n' "$1" > "$STATE_DIR/progress"
-    return 0
-}
-
-# refresh_progress — reads finished compile steps from the log (lines like "  CC  file.o")
-refresh_progress() {
-    [ -f "$STATE_DIR/compile_started" ] || return 0
-    local total cur
-    total=$(cat "$STATE_DIR/total" 2>/dev/null || echo 0)
-    cur=$(grep -c -E '^  (CC|AS) ' "${PROGRESS_LOG:-/dev/null}" 2>/dev/null || true)
-    printf '%s %s\n' "${cur:-0}" "${total:-0}" > "$STATE_DIR/progress"
 }
 
 cmd_task() {
@@ -355,14 +262,12 @@ EOF
 case "${1:-}" in
     start)    shift; cmd_start "$@" ;;
     listen)   cmd_listen ;;
-    set)      shift; cmd_set "$@" ;;
     task)     shift; cmd_task "$@" ;;
-    begin-compile) shift; cmd_begin_compile "$@" ;;
     unlisten) cmd_unlisten ;;
     finish)   shift; cmd_finish "$@" ;;
     _loop)    enabled || exit 0; loop ;;
     *)
-        echo "usage: progress.sh start|listen|set|task|unlisten|finish ..." >&2
+        echo "usage: progress.sh start|listen|task|unlisten|finish ..." >&2
         exit 2
         ;;
 esac

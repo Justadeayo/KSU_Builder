@@ -181,7 +181,6 @@ jobs:
       PROGRESS_SUSFS: ${{ inputs.susfs }}
       PROGRESS_NOMOUNT: ${{ inputs.nomount }}
       PROGRESS_MANAGER: ${{ inputs.build_manager }}
-      PROGRESS_LOG: ${{ github.workspace }}/build.log
       DEVICE: ${{ fromJSON(needs.config.outputs.resolved).device }}
       KERNEL_REPO: ${{ fromJSON(needs.config.outputs.resolved).kernel_repo }}
       KERNEL_BRANCH: ${{ fromJSON(needs.config.outputs.resolved).kernel_branch }}

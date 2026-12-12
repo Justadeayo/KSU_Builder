@@ -225,21 +225,6 @@ cmd_compile() {
         die "CONFIG_KSU_TAMPER_SYSCALL_TABLE is not enabled in the final .config. Root would fail."
     fi
 
-    # Count the compile commands a dry run would execute, so the progress message can show
-    # a real bar and ETA. Skipped quietly if progress.sh is not next to this script.
-    local total progress_sh
-    progress_sh="$(dirname "$0")/progress.sh"
-    # A dry run only sees the full compile list once host tools and generated
-    # headers exist, so build those first (this is work the build does anyway).
-    # V=1 makes kbuild print the full compiler command, which the count matches.
-    make O=out CLANG_TRIPLE=aarch64-linux-gnu- prepare scripts >/dev/null 2>&1 || true
-    local dry
-    dry=$(make -n V=1 O=out CLANG_TRIPLE=aarch64-linux-gnu- 2>"${RUNNER_TEMP:-/tmp}/dry-run.err" || true)
-    total=$(printf '%s\n' "$dry" | grep -E -- '-c -o [^ ]+ [^ ]*\.(c|S)\b' | grep -c -v -- '-c -o scripts/' || true)
-    log "progress: ${total:-0} compile steps expected"
-    [ "${total:-0}" -gt 0 ] || log "progress: dry run gave no compile steps; stderr: $(head -c 300 "${RUNNER_TEMP:-/tmp}/dry-run.err" 2>/dev/null)"
-    [ -f "$progress_sh" ] && bash "$progress_sh" begin-compile "${total:-0}" || true
-
     set +e
     make -j"$(nproc)" O=out CLANG_TRIPLE=aarch64-linux-gnu- 2>&1 | tee "$logf"
     local status=${PIPESTATUS[0]}
