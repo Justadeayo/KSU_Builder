@@ -1,7 +1,7 @@
-From 9ff67f36b977c89d76df3258f5b678386d8e943d Mon Sep 17 00:00:00 2001
+From 17a7b2ce49a0a1aa66cb28f34b580ff68beb0908 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 26 Mar 2026 13:49:07 +0800
-Subject: [PATCH 14/88] kernel: build: migrate to unity build
+Subject: [PATCH 14/90] kernel: build: migrate to unity build
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

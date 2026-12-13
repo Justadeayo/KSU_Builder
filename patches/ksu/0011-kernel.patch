@@ -1,7 +1,7 @@
-From 8ba91bd4a139e50267e45902b7f8d85b275f459e Mon Sep 17 00:00:00 2001
+From 2ca860530181364632169c8815838c69d643972e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 21 Nov 2026 16:53:50 +0800
-Subject: [PATCH 11/88] kernel: remove upstream kernel sources before
+Subject: [PATCH 11/90] kernel: remove upstream kernel sources before
  downstream import
 
 
@@ -752,10 +752,10 @@ index 4ed9adba..00000000
 \ No newline at end of file
 diff --git a/kernel/Kbuild b/kernel/Kbuild
 deleted file mode 100644
-index 19fa2989..00000000
+index 67075a04..00000000
 --- a/kernel/Kbuild
 +++ /dev/null
-@@ -1,204 +0,0 @@
+@@ -1,205 +0,0 @@
 -kernelsu-objs := core/init.o
 -
 -kernelsu-objs += feature/kernel_umount.o
@@ -794,6 +794,7 @@ index 19fa2989..00000000
 -kernelsu-objs += policy/allowlist.o
 -kernelsu-objs += policy/app_profile.o
 -kernelsu-objs += policy/feature.o
+-kernelsu-objs += policy/uid_policy.o
 -
 -kernelsu-objs += runtime/boot_event.o
 -kernelsu-objs += runtime/ksud_integration.o
@@ -1404,7 +1405,7 @@ index 05888d7b..00000000
 -# Keep a new line here!! Because someone may append config
 diff --git a/kernel/build-all-x64.sh b/kernel/build-all-x64.sh
 deleted file mode 100755
-index 8a912236..00000000
+index cbc7e67b..00000000
 --- a/kernel/build-all-x64.sh
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -1419,8 +1420,8 @@ index 8a912236..00000000
 -fi
 -
 -KMIS=(android12-5.10 android13-5.10 android13-5.15 android14-5.15 android14-6.1 android15-6.6 android16-6.12 android17-6.18)
--CLANGS=(clang-r416183b clang-r450784e clang-r450784e clang-r487747c clang-r487747c clang-r510928 clang-r536225 clang-r584948c)
--RUSTS=(none none none none none none rust-1.82.0 rust-1.91.1.p3)
+-CLANGS=(clang-r416183b clang-r450784e clang-r450784e clang-r487747c clang-r487747c clang-r510928 clang-r536225 clang-r596125)
+-RUSTS=(none none none none none none rust-1.82.0 rust-1.91.1.p4)
 -
 -# Some patch is required to use separate build dir when building for android16-6.12, see:
 -# https://github.com/5ec1cff/ddk#local-%E6%A8%A1%E5%BC%8F%E6%9E%84%E5%BB%BA%E9%80%82%E7%94%A8%E4%BA%8E%E5%A4%9A%E4%B8%AA-target-%E7%89%88%E6%9C%AC%E7%9A%84%E5%86%85%E6%A0%B8%E6%A8%A1%E5%9D%97
@@ -1478,7 +1479,7 @@ index 8a912236..00000000
 -ls -l out-x64/*/kernelsu.ko
 diff --git a/kernel/build-all.sh b/kernel/build-all.sh
 deleted file mode 100755
-index 37adfe82..00000000
+index 4a117c86..00000000
 --- a/kernel/build-all.sh
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -1486,7 +1487,7 @@ index 37adfe82..00000000
 -set -e
 -
 -if [ -z "$1" ]; then
--    KMIS="android12-5.10 android13-5.10 android13-5.15 android14-5.15 android14-6.1 android15-6.6 android16-6.12 android17-6.18"
+-    KMIS="android12-5.10 android13-5.10 android13-5.15 android14-5.15 android14-6.1 android15-6.6 android16-6.12 android17-6.18-kg5 android17-6.18-kg6"
 -else
 -    KMIS=$1
 -fi
@@ -9988,10 +9989,10 @@ index 585b72b0..00000000
 -#endif
 diff --git a/kernel/manager/manager_identity.h b/kernel/manager/manager_identity.h
 deleted file mode 100644
-index 1268f443..00000000
+index 5e79e0b3..00000000
 --- a/kernel/manager/manager_identity.h
 +++ /dev/null
-@@ -1,73 +0,0 @@
+@@ -1,70 +0,0 @@
 -#ifndef __KSU_H_MANAGER_IDENTITY
 -#define __KSU_H_MANAGER_IDENTITY
 -
@@ -10035,32 +10036,29 @@ index 1268f443..00000000
 -
 -static inline bool ksu_is_manager_appid_valid()
 -{
--    return ksu_manager_appid != KSU_INVALID_APPID;
+-    return READ_ONCE(ksu_manager_appid) != KSU_INVALID_APPID;
 -}
 -
 -static inline bool is_manager()
 -{
--    return unlikely(ksu_manager_appid == current_uid().val % KSU_PER_USER_RANGE);
+-    return unlikely(READ_ONCE(ksu_manager_appid) == current_uid().val % KSU_PER_USER_RANGE);
 -}
 -
 -static inline bool is_uid_manager(uid_t uid)
 -{
--    return unlikely(ksu_manager_appid == uid % KSU_PER_USER_RANGE);
+-    return unlikely(READ_ONCE(ksu_manager_appid) == uid % KSU_PER_USER_RANGE);
 -}
 -
 -static inline uid_t ksu_get_manager_appid()
 -{
--    return ksu_manager_appid;
+-    return READ_ONCE(ksu_manager_appid);
 -}
 -
--static inline void ksu_set_manager_appid(uid_t appid)
--{
--    ksu_manager_appid = appid;
--}
+-void ksu_set_manager_appid(uid_t appid);
 -
 -static inline void ksu_invalidate_manager_uid()
 -{
--    ksu_manager_appid = KSU_INVALID_APPID;
+-    ksu_set_manager_appid(KSU_INVALID_APPID);
 -}
 -#endif
 -
@@ -10091,10 +10089,10 @@ index 03f3b127..00000000
 -#endif // __KSU_H_MANAGER_OBSERVER
 diff --git a/kernel/manager/pkg_observer.c b/kernel/manager/pkg_observer.c
 deleted file mode 100644
-index dc785e37..00000000
+index 3b22cf72..00000000
 --- a/kernel/manager/pkg_observer.c
 +++ /dev/null
-@@ -1,157 +0,0 @@
+@@ -1,164 +0,0 @@
 -// SPDX-License-Identifier: GPL-2.0
 -#include <linux/module.h>
 -#include <linux/fs.h>
@@ -10165,8 +10163,14 @@ index dc785e37..00000000
 -    return 0;
 -}
 -
+-static void ksu_free_mark(struct fsnotify_mark *mark)
+-{
+-    kfree(mark);
+-}
+-
 -static const struct fsnotify_ops ksu_ops = {
 -    .handle_inode_event = ksu_handle_inode_event,
+-    .free_mark = ksu_free_mark,
 -};
 -
 -static int add_mark_on_inode(struct inode *inode, u32 mask, struct fsnotify_mark **out)
@@ -10249,16 +10253,16 @@ index dc785e37..00000000
 -void __exit ksu_observer_exit(void)
 -{
 -    unwatch_one_dir(&g_watch);
--    fsnotify_put_group(g);
+-    // Wait for mark callbacks before module code is freed.
+-    fsnotify_destroy_group(g);
 -    pr_info("observer exit done\n");
 -}
-\ No newline at end of file
 diff --git a/kernel/manager/throne_tracker.c b/kernel/manager/throne_tracker.c
 deleted file mode 100644
-index a827212c..00000000
+index 5f6d14cd..00000000
 --- a/kernel/manager/throne_tracker.c
 +++ /dev/null
-@@ -1,371 +0,0 @@
+@@ -1,388 +0,0 @@
 -#include "ksu.h"
 -#include "linux/cred.h"
 -#include "linux/namei.h"
@@ -10272,6 +10276,7 @@ index a827212c..00000000
 -#include <linux/version.h>
 -
 -#include "policy/allowlist.h"
+-#include "policy/uid_policy.h"
 -#include "manager/apk_sign.h"
 -#include "klog.h" // IWYU pragma: keep
 -#include "manager/manager_identity.h"
@@ -10280,6 +10285,22 @@ index a827212c..00000000
 -static DEFINE_MUTEX(throne_tracker_mutex);
 -
 -uid_t ksu_manager_appid = KSU_INVALID_APPID;
+-
+-void ksu_set_manager_appid(uid_t appid)
+-{
+-    bool changed;
+-
+-    mutex_lock(&ksu_uid_policy_mutex);
+-    changed = ksu_manager_appid != appid;
+-    if (changed) {
+-        WRITE_ONCE(ksu_manager_appid, appid);
+-        ksu_uid_policy_changed();
+-    }
+-    mutex_unlock(&ksu_uid_policy_mutex);
+-
+-    if (changed)
+-        ksu_uid_policy_notify();
+-}
 -
 -#define DATA_PATH_LEN 384 // 384 is enough for /data/app/<package>/base.apk
 -
@@ -10664,10 +10685,10 @@ index 3ca346c1..00000000
 -#endif
 diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 deleted file mode 100644
-index 33cb5096..00000000
+index 0aa3c5f6..00000000
 --- a/kernel/policy/allowlist.c
 +++ /dev/null
-@@ -1,618 +0,0 @@
+@@ -1,699 +0,0 @@
 -#include <linux/rcupdate.h>
 -#include <linux/limits.h>
 -#include <linux/rculist.h>
@@ -10692,6 +10713,8 @@ index 33cb5096..00000000
 -#include "runtime/ksud_boot.h"
 -#include "selinux/selinux.h"
 -#include "policy/allowlist.h"
+-#include "policy/uid_policy.h"
+-#include "uapi/supercall.h"
 -#include "manager/manager_identity.h"
 -#include "infra/su_mount_ns.h"
 -#include "feature/shell_su_adb_only.h"
@@ -10702,11 +10725,10 @@ index 33cb5096..00000000
 -#define KSU_APP_PROFILE_PRESERVE_UID 9999 // NOBODY_UID
 -#define KSU_DEFAULT_SELINUX_DOMAIN "u:r:" KERNEL_SU_DOMAIN ":s0"
 -
--static DEFINE_MUTEX(allowlist_mutex);
--
 -// default profiles, these may be used frequently, so we cache it
 -static struct root_profile default_root_profile;
--static struct non_root_profile default_non_root_profile;
+-// This means that we will umount modules by default!
+-static struct non_root_profile default_non_root_profile = { .umount_modules = true };
 -
 -static void __init init_default_profiles()
 -{
@@ -10720,9 +10742,6 @@ index 33cb5096..00000000
 -           sizeof(default_root_profile.capabilities.effective));
 -    default_root_profile.namespaces = KSU_NS_INHERITED;
 -    strcpy(default_root_profile.selinux_domain, KSU_DEFAULT_SELINUX_DOMAIN);
--
--    // This means that we will umount modules by default!
--    default_non_root_profile.umount_modules = true;
 -
 -    default_root_profile.flags = 0;
 -}
@@ -10773,6 +10792,63 @@ index 33cb5096..00000000
 -#define SHELL_UID 2000
 -#define SYSTEM_UID 1000
 -    return uid < SHELL_UID && uid != SYSTEM_UID;
+-}
+-
+-static bool uid_policy_allow_su(uid_t uid, const struct app_profile *profile)
+-{
+-    if (forbid_system_uid(uid))
+-        return false;
+-
+-    if (unlikely(is_uid_manager(uid))) {
+-        // manager is always allowed!
+-        return true;
+-    }
+-
+-    if (unlikely(allow_shell) && uid == SHELL_UID)
+-        return true;
+-
+-    return profile && profile->allow_su;
+-}
+-
+-static bool uid_policy_should_umount(uid_t uid, const struct app_profile *profile)
+-{
+-    if (likely(ksu_is_manager_appid_valid()) && unlikely(ksu_get_manager_appid() == uid % PER_USER_RANGE)) {
+-        // we should not umount on manager!
+-        return false;
+-    }
+-#ifdef CONFIG_KSU_DISABLE_POLICY
+-    return !uid_policy_allow_su(uid, profile);
+-#else
+-    if (!profile) {
+-        // no app profile found, it must be non root app
+-        return READ_ONCE(default_non_root_profile.umount_modules);
+-    }
+-    if (profile->allow_su) {
+-        // if found and it is granted to su, we shouldn't umount for it
+-        return false;
+-    }
+-    // found an app profile
+-    if (profile->nrp_config.use_default)
+-        return READ_ONCE(default_non_root_profile.umount_modules);
+-    return profile->nrp_config.profile.umount_modules;
+-#endif
+-}
+-
+-static bool default_uid_policy_umount(void)
+-{
+-#ifdef CONFIG_KSU_DISABLE_POLICY
+-    return true;
+-#else
+-    return READ_ONCE(default_non_root_profile.umount_modules);
+-#endif
+-}
+-
+-static bool uid_policy_equal(const struct app_profile *old, const struct app_profile *new)
+-{
+-    uid_t uid = new->curr_uid;
+-
+-    return uid_policy_allow_su(uid, old) == uid_policy_allow_su(uid, new) &&
+-           uid_policy_should_umount(uid, old) == uid_policy_should_umount(uid, new);
 -}
 -
 -static bool profile_valid(struct app_profile *profile)
@@ -10826,6 +10902,7 @@ index 33cb5096..00000000
 -{
 -    struct perm_data *p, *np;
 -    int result = 0;
+-    bool changed = false;
 -
 -    if (!profile_valid(profile)) {
 -        pr_err("Failed to set app profile: invalid profile!\n");
@@ -10848,7 +10925,7 @@ index 33cb5096..00000000
 -        return -EINVAL;
 -    }
 -
--    mutex_lock(&allowlist_mutex);
+-    mutex_lock(&ksu_uid_policy_mutex);
 -
 -    hash_for_each_possible (allow_list, p, list, profile->curr_uid) {
 -        if (profile->curr_uid == p->profile.curr_uid) {
@@ -10864,6 +10941,7 @@ index 33cb5096..00000000
 -            }
 -            kref_init(&np->ref);
 -            memcpy(&np->profile, profile, sizeof(*profile));
+-            changed = profile->curr_uid != KSU_APP_PROFILE_PRESERVE_UID && !uid_policy_equal(&p->profile, profile);
 -            hlist_replace_rcu(&p->list, &np->list);
 -            put_perm_data(p);
 -            goto out;
@@ -10896,17 +10974,25 @@ index 33cb5096..00000000
 -
 -    hash_add_rcu(allow_list, &np->list, np->profile.curr_uid);
 -    ++allow_list_count;
+-    changed = profile->curr_uid != KSU_APP_PROFILE_PRESERVE_UID;
 -
 -out:
 -    result = 0;
 -
 -    if (unlikely(profile->curr_uid == KSU_APP_PROFILE_PRESERVE_UID)) {
 -        // set default non root profile
--        default_non_root_profile.umount_modules = profile->nrp_config.profile.umount_modules;
+-        bool old_umount = default_uid_policy_umount();
+-
+-        WRITE_ONCE(default_non_root_profile.umount_modules, profile->nrp_config.profile.umount_modules);
+-        changed = old_umount != default_uid_policy_umount();
 -    }
 -
 -out_unlock:
--    mutex_unlock(&allowlist_mutex);
+-    if (changed)
+-        ksu_uid_policy_changed();
+-    mutex_unlock(&ksu_uid_policy_mutex);
+-    if (changed)
+-        ksu_uid_policy_notify();
 -    return result;
 -}
 -
@@ -10919,12 +11005,7 @@ index 33cb5096..00000000
 -        return false;
 -    }
 -
--    if (unlikely(is_uid_manager(uid))) {
--        // manager is always allowed!
--        return true;
--    }
--
--    if (unlikely(allow_shell) && uid == SHELL_UID) {
+-    if (uid_policy_allow_su(uid, NULL)) {
 -        return true;
 -    }
 -
@@ -10959,8 +11040,6 @@ index 33cb5096..00000000
 -
 -bool ksu_uid_should_umount(uid_t uid)
 -{
--    struct app_profile *profile;
--    bool res;
 -    if (likely(ksu_is_manager_appid_valid()) && unlikely(ksu_get_manager_appid() == uid % PER_USER_RANGE)) {
 -        // we should not umount on manager!
 -        return false;
@@ -10968,28 +11047,48 @@ index 33cb5096..00000000
 -#ifdef CONFIG_KSU_DISABLE_POLICY
 -    return !__ksu_is_allow_uid(uid);
 -#else
+-    struct app_profile *profile;
+-    bool res;
+-
 -    rcu_read_lock();
 -    profile = ksu_get_app_profile(uid);
--    if (!profile) {
--        // no app profile found, it must be non root app
--        res = default_non_root_profile.umount_modules;
--    } else if (profile->allow_su) {
--        // if found and it is granted to su, we shouldn't umount for it
--        res = false;
--    } else {
--        // found an app profile
--        if (profile->nrp_config.use_default) {
--            res = default_non_root_profile.umount_modules;
--        } else {
--            res = profile->nrp_config.profile.umount_modules;
--        }
--    }
+-    res = uid_policy_should_umount(uid, profile);
 -    rcu_read_unlock();
 -
 -    if (profile)
 -        ksu_put_app_profile(profile);
 -    return res;
 -#endif
+-}
+-
+-int ksu_get_uid_policy_snapshot(struct ksu_get_uid_policy_snapshot_cmd *cmd, struct ksu_uid_policy *entries)
+-{
+-    struct perm_data *p;
+-    u32 count = 0;
+-    int bucket;
+-
+-    mutex_lock(&ksu_uid_policy_mutex);
+-    hash_for_each (allow_list, bucket, p, list) {
+-        uid_t uid = p->profile.curr_uid;
+-
+-        if (uid == KSU_APP_PROFILE_PRESERVE_UID)
+-            continue;
+-        if (count < cmd->capacity) {
+-            entries[count] = (struct ksu_uid_policy){
+-                .uid = uid,
+-                .allow_su = uid_policy_allow_su(uid, &p->profile),
+-                .umount_modules = uid_policy_should_umount(uid, &p->profile),
+-            };
+-        }
+-        count++;
+-    }
+-    cmd->generation = ksu_uid_policy_generation();
+-    cmd->count = count;
+-    cmd->manager_appid = ksu_get_manager_appid();
+-    cmd->default_umount_modules = default_uid_policy_umount();
+-    mutex_unlock(&ksu_uid_policy_mutex);
+-
+-    return count > cmd->capacity ? -ENOSPC : 0;
 -}
 -
 -void ksu_put_app_profile(struct app_profile *profile)
@@ -11100,11 +11199,11 @@ index 33cb5096..00000000
 -        goto close_file;
 -    }
 -
--    mutex_lock(&allowlist_mutex);
+-    mutex_lock(&ksu_uid_policy_mutex);
 -    hash_for_each (allow_list, i, p, list) {
 -        kernel_write(fp, &p->profile, sizeof(p->profile), &off);
 -    }
--    mutex_unlock(&allowlist_mutex);
+-    mutex_unlock(&ksu_uid_policy_mutex);
 -
 -close_file:
 -    filp_close(fp, 0);
@@ -11246,7 +11345,7 @@ index 33cb5096..00000000
 -    }
 -
 -    bool modified = false;
--    mutex_lock(&allowlist_mutex);
+-    mutex_lock(&ksu_uid_policy_mutex);
 -    hash_for_each_safe (allow_list, i, tmp, np, list) {
 -        uid_t uid = np->profile.curr_uid;
 -        char *package = np->profile.key;
@@ -11259,9 +11358,12 @@ index 33cb5096..00000000
 -            --allow_list_count;
 -        }
 -    }
--    mutex_unlock(&allowlist_mutex);
+-    if (modified)
+-        ksu_uid_policy_changed();
+-    mutex_unlock(&ksu_uid_policy_mutex);
 -
 -    if (modified) {
+-        ksu_uid_policy_notify();
 -        smp_mb();
 -        ksu_persistent_allow_list();
 -    }
@@ -11279,25 +11381,28 @@ index 33cb5096..00000000
 -    int i;
 -
 -    // free allowlist
--    mutex_lock(&allowlist_mutex);
+-    mutex_lock(&ksu_uid_policy_mutex);
 -    hash_for_each_safe (allow_list, i, tmp, np, list) {
 -        hlist_del(&np->list);
 -        put_perm_data(np);
 -    }
--    mutex_unlock(&allowlist_mutex);
+-    mutex_unlock(&ksu_uid_policy_mutex);
 -}
 diff --git a/kernel/policy/allowlist.h b/kernel/policy/allowlist.h
 deleted file mode 100644
-index 1706c045..00000000
+index 41a0e0c7..00000000
 --- a/kernel/policy/allowlist.h
 +++ /dev/null
-@@ -1,62 +0,0 @@
+@@ -1,66 +0,0 @@
 -#ifndef __KSU_H_ALLOWLIST
 -#define __KSU_H_ALLOWLIST
 -
 -#include <linux/types.h>
 -#include <linux/uidgid.h>
 -#include "uapi/app_profile.h"
+-
+-struct ksu_get_uid_policy_snapshot_cmd;
+-struct ksu_uid_policy;
 -
 -#define PER_USER_RANGE 100000
 -#define WEBVIEW_ZYGOTE_UID 1053
@@ -11338,6 +11443,7 @@ index 1706c045..00000000
 -int ksu_set_app_profile(struct app_profile *);
 -
 -bool ksu_uid_should_umount(uid_t uid);
+-int ksu_get_uid_policy_snapshot(struct ksu_get_uid_policy_snapshot_cmd *cmd, struct ksu_uid_policy *entries);
 -struct root_profile *ksu_get_root_profile(uid_t uid);
 -// only used to put the root_profile returned by ksu_get_root_profile
 -void ksu_put_root_profile(struct root_profile *);
@@ -24258,10 +24364,10 @@ index 6a117fed..00000000
 -#endif
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
 deleted file mode 100644
-index 17181182..00000000
+index b7daf617..00000000
 --- a/kernel/supercall/dispatch.c
 +++ /dev/null
-@@ -1,1039 +0,0 @@
+@@ -1,1052 +0,0 @@
 -#include <linux/capability.h>
 -#include <linux/cred.h>
 -#include <linux/kallsyms.h>
@@ -24286,6 +24392,7 @@ index 17181182..00000000
 -#include "infra/file_wrapper.h"
 -#include "hook/tp_marker.h"
 -#include "policy/app_profile.h"
+-#include "policy/uid_policy.h"
 -#include "sulog/event.h"
 -#include "sulog/fd.h"
 -#include "supercall/supercall.h"
@@ -25244,6 +25351,18 @@ index 17181182..00000000
 -        .name = "LOOKUP_SYMBOLS",
 -        .handler = do_lookup_symbols,
 -        .perm_check = only_root
+-    },
+-    {
+-        .cmd = KSU_IOCTL_GET_UID_POLICY_SNAPSHOT,
+-        .name = "GET_UID_POLICY_SNAPSHOT",
+-        .handler = ksu_uid_policy_get_snapshot,
+-        .perm_check = manager_or_root
+-    },
+-    {
+-        .cmd = KSU_IOCTL_GET_UID_POLICY_EVENT_FD,
+-        .name = "GET_UID_POLICY_EVENT_FD",
+-        .handler = ksu_uid_policy_get_event_fd,
+-        .perm_check = manager_or_root
 -    },
 -    {
 -        .cmd = 0,

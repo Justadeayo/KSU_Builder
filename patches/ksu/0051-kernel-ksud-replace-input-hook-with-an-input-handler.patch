@@ -1,7 +1,7 @@
-From b4ca75807c01d1fe8af4becefa4db5a00cdde90e Mon Sep 17 00:00:00 2001
+From 54bea0cbfe2ba5013d4a4803d0e2927a48328387 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 8 Jan 2026 01:08:12 +0800
-Subject: [PATCH 51/88] kernel: ksud: replace safemode input hook with input
+Subject: [PATCH 51/90] kernel: ksud: replace safemode input hook with input
  handler
 
 

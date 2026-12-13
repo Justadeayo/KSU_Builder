@@ -1,7 +1,7 @@
-From 2e56aec0ab0238256e49147f6287e8238787cfa3 Mon Sep 17 00:00:00 2001
+From de7bf32f47da00743d599f7014d6b586f708ed2a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 23 Sep 2026 22:55:18 +0800
-Subject: [PATCH 04/88] workflows: drop riscv builds
+Subject: [PATCH 04/90] workflows: drop riscv builds
 
 
 diff --git a/.github/workflows/build-manager.yml b/.github/workflows/build-manager.yml

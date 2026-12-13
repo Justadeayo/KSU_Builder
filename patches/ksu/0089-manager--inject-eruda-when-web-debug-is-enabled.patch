@@ -1,7 +1,7 @@
-From 585f279acf7709dbe0ac430f99bb569cf614e878 Mon Sep 17 00:00:00 2001
+From 6699699770a6bd8a13d1f657d6619af79855eb92 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 28 Nov 2026 21:28:27 +0100
-Subject: [PATCH 88/88] manager: inject eruda when web debug is enabled
+Subject: [PATCH 89/90] manager: inject eruda when web debug is enabled
 
 Signed-off-by: Justus <justadeayo@gmail.com>
 
@@ -41,7 +41,7 @@ index fb8b576d..120ff6ab 100644
              File file = getCanonicalFileIfChild(mDirectory, path);
              if (file != null) {
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
-index c2a30f00..e2d443da 100644
+index 2136f362..d5d351a1 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
 @@ -95,7 +95,8 @@ internal suspend fun prepareWebView(

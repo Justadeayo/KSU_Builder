@@ -1,7 +1,7 @@
-From 2ccdfc8254cecdd2ee94d02dce7b32cea84f66c5 Mon Sep 17 00:00:00 2001
+From 08dfc6ff446c94d5fb8072165efa0e6d0ad485b6 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 17 Apr 2026 13:40:39 +0800
-Subject: [PATCH 50/88] kernel: ksud: read: move second-stage apply to read
+Subject: [PATCH 50/90] kernel: ksud: read: move second-stage apply to read
  hook
 
 

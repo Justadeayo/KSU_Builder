@@ -1,7 +1,7 @@
-From 4214b9b55ab3d7b274965c3a423c1c7ed15d88f0 Mon Sep 17 00:00:00 2001
+From 5a4510e588b1cfc265ed4ff9778b4a767aa24bc2 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 23 Aug 2026 15:49:29 +0800
-Subject: [PATCH 86/88] kernel: wire up hostsredirect
+Subject: [PATCH 86/90] kernel: wire up hostsredirect
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

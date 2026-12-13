@@ -1,7 +1,7 @@
-From 98aae51a70b3cbf7382ec8790e4024a9e4fe6bd4 Mon Sep 17 00:00:00 2001
+From bf2c301e23692e60d7c760fa77b0daa53dac632c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 14 May 2025 23:50:57 +0300
-Subject: [PATCH 42/88] kernel: throne_tracker: offload to kthread (tiann#2632)
+Subject: [PATCH 42/90] kernel: throne_tracker: offload to kthread (tiann#2632)
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

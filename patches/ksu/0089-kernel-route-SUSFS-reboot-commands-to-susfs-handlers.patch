@@ -1,7 +1,7 @@
-From 9e046c4da68c5298899699b4396e153ef27babbe Mon Sep 17 00:00:00 2001
+From faa5df8e3cf0a86db6a07d3d66e682c99a489774 Mon Sep 17 00:00:00 2001
 From: KSU_Builder rebase <rebase@ksu-builder.local>
 Date: Wed, 9 Dec 2026 03:43:04 +0100
-Subject: [PATCH 89/89] kernel: route SUSFS reboot commands to susfs handlers
+Subject: [PATCH 88/90] kernel: route SUSFS reboot commands to susfs handlers
 
 The SUSFS handlers in fs/susfs.c were never called: SUSFS_MAGIC
 (0xFAFAFAFA) was defined but nothing dispatched on it, so the ReSuSFS

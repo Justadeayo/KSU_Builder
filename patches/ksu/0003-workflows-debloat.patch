@@ -1,7 +1,7 @@
-From 4b8701d79e309988846cebbfda6197efd5e45bb5 Mon Sep 17 00:00:00 2001
+From cd7faf9cfe30577156460b59957d8479b2aa0dd1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 16 Dec 2025 18:52:32 +0800
-Subject: [PATCH 03/88] workflows: remove ddk-lkm job and trim build-manager
+Subject: [PATCH 03/90] workflows: remove ddk-lkm job and trim build-manager
  steps
 
 
@@ -110,10 +110,19 @@ index 7d9f66c9..8a903664 100644
 -            python3 $GITHUB_WORKSPACE/scripts/ksubot.py $APK
 -          fi
 diff --git a/.github/workflows/ddk-lkm.yml b/.github/workflows/ddk-lkm.yml
-index 2e2e6773..fc94aef8 100644
+index de02eb4f..fc94aef8 100644
 --- a/.github/workflows/ddk-lkm.yml
 +++ b/.github/workflows/ddk-lkm.yml
-@@ -89,86 +89,3 @@ jobs:
+@@ -10,7 +10,7 @@ on:
+       ddk_release:
+         description: 'DDK release version'
+         required: false
+-        default: '20261202'
++        default: '20260828'
+         type: string
+       package_name:
+         description: 'package name of manager'
+@@ -89,89 +89,3 @@ jobs:
          name: aarch64-${{ inputs.kmi }}-lkm
          path: /github/workspace/out/aarch64/${{ inputs.kmi }}_kernelsu.ko
  
@@ -132,7 +141,10 @@ index 2e2e6773..fc94aef8 100644
 -        unset ARCH
 -        unset CROSS_COMPILE
 -        export ARCH=x86_64
+-        # Generation-split KMIs (e.g. android17-6.18-kg6) select the ddk image;
+-        # inside it the source tree is named after the plain KMI.
 -        kmi=${{ inputs.kmi }}
+-        kmi=${kmi%-kg*}
 -        pushd /opt/ddk/src/$kmi
 -        export KDIR=/opt/ddk/kdir-x64/$kmi
 -

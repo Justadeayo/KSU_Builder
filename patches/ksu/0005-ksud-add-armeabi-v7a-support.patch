@@ -1,7 +1,7 @@
-From a6ac724514aa0f4ae14bf175f5df1daf605ec4b2 Mon Sep 17 00:00:00 2001
+From c682e1c7fd5f7f099dacf1c907c4dc1277d4808d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Apr 2025 14:53:14 +0800
-Subject: [PATCH 05/88] ksud: add armeabi-v7a support and bundle
+Subject: [PATCH 05/90] ksud: add armeabi-v7a support and bundle
  busybox/waitsys
 
 
@@ -56,7 +56,7 @@ index 33e35147..3ee2b735 100644
              -K "$SIGN_KEYSTORE_FILE" \
              -A "$SIGN_KEY_ALIAS" \
 diff --git a/manager/app/build.gradle.kts b/manager/app/build.gradle.kts
-index 6b2f6088..b433ee2b 100644
+index f548cd22..2a88727f 100644
 --- a/manager/app/build.gradle.kts
 +++ b/manager/app/build.gradle.kts
 @@ -161,7 +161,7 @@ android {

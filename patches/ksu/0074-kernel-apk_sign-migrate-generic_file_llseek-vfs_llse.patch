@@ -1,7 +1,7 @@
-From c5ca491a59c9fc1056b6a798d0be0f8ff4ca050d Mon Sep 17 00:00:00 2001
+From 163826a48ca03624855de152ec27379a74f64d1d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 14 Jun 2025 16:46:49 +0800
-Subject: [PATCH 74/88] kernel: apk_sign: migrate generic_file_llseek to
+Subject: [PATCH 74/90] kernel: apk_sign: migrate generic_file_llseek to
  vfs_llseek
 
 

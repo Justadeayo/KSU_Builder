@@ -1,7 +1,7 @@
-From cf898ea4c4617379ac83bdb1c68df88de7cd50b6 Mon Sep 17 00:00:00 2001
+From 08883ad633daefdde37dac628e5af4eed6ad802e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 25 Nov 2026 11:11:22 +0100
-Subject: [PATCH 87/88] susfs: link fixes
+Subject: [PATCH 87/90] susfs: link fixes
 
 
 diff --git a/kernel/Makefile b/kernel/Makefile

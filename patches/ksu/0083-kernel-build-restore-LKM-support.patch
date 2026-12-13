@@ -1,7 +1,7 @@
-From d93b5140b66bafce3ad7a0586a32a766fa5e4826 Mon Sep 17 00:00:00 2001
+From 4868806778bf0692103ff4a6b484c7a7796901df Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 11 Jul 2026 16:47:13 +0800
-Subject: [PATCH 82/88] kernel: build: restore LKM support
+Subject: [PATCH 82/90] kernel: build: restore LKM support
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

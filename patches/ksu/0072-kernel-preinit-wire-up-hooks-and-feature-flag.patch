@@ -1,7 +1,7 @@
-From 95f472428962fa5643771fb4030684247069d5ca Mon Sep 17 00:00:00 2001
+From 55010d9799af581f4fe9cfde92025da17bd36a6d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 20:18:14 +0800
-Subject: [PATCH 72/88] kernel: preinit: wire up hooks and feature flag
+Subject: [PATCH 72/90] kernel: preinit: wire up hooks and feature flag
 
 
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c

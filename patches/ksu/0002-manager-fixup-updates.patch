@@ -1,7 +1,7 @@
-From 3359184132357149ff0fa79927fd2b104b3ec06e Mon Sep 17 00:00:00 2001
+From adde4791333bebd22dc163e96d132955999608be Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Nov 2025 22:53:21 +0800
-Subject: [PATCH 02/88] manager: fix update downloader
+Subject: [PATCH 02/90] manager: fix update downloader
 
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/Downloader.kt
