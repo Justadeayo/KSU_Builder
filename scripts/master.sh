@@ -25,9 +25,7 @@ AK3_BRANCH="${AK3_BRANCH:-master}"
 ANDROID_SRC="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs"
 
 # ---------------------------------------------------------------- clang
-# Clang versions live on different googlesource refs. Try them in order and
-# keep the first one that downloads. clang-r416183b comes from LineageOS.
-# Preferred googlesource ref per Clang version, tried first. Versions not listed here go straight through DEFAULT_REFS.
+# Clang versions live on different googlesource refs. Try them in order and keep the first one that downloads. clang-r416183b comes from LineageOS. Preferred googlesource ref per Clang version, tried first. Versions not listed here go straight through DEFAULT_REFS.
 declare -A CLANG_REF=(
     [clang-r596125]="heads/main-kernel"
     [clang-r614150]="heads/main-kernel"
@@ -187,8 +185,7 @@ cmd_ksu_setup() {
 # ---------------------------------------------------------------- compile
 # Builds the kernel with ccache and the pinned Clang.
 #   compile <clang-version> <defconfig-target> <kernel-dir> <log-file>
-# Set REQUIRE_KSU_TAMPER=true to fail when the final .config lost
-# CONFIG_KSU_TAMPER_SYSCALL_TABLE.
+# Set REQUIRE_KSU_TAMPER=true to fail when the final .config lost CONFIG_KSU_TAMPER_SYSCALL_TABLE.
 cmd_compile() {
     local ver="${1:?usage: compile <clang-version> <defconfig> <kernel-dir> <log-file>}"
     local target="${2:?defconfig target}" kdir="${3:?kernel dir}" logf="${4:?log file}"

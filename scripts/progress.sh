@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # scripts/progress.sh — one live Telegram message for a whole run, reusable by any workflow.
 #
-# The message is posted by the first job (before any container starts). Later jobs
-# receive its IDs as outputs and keep editing it. It has a 🔄 Refresh button and a timer,
-# and ends with the final status. Every value shown comes from the environment.
+# The message is posted by the first job (before any container starts). Later jobs receive its IDs as outputs and keep editing it. It has a 🔄 Refresh button and a timer, and ends with the final status. Every value shown comes from the environment.
 #
 # Commands:
 #   start   <kernel-name> <device> <variant> <log-file> [susfs] [nomount] [manager]
@@ -26,8 +24,7 @@
 #   PROGRESS_VARIANT, PROGRESS_SUSFS, PROGRESS_NOMOUNT, PROGRESS_MANAGER
 #                                          set by the job that ran `start`, passed on as outputs
 #
-# Note: all listeners share one bot's getUpdates queue, so only one progress message per
-# bot should be live at a time. Parallel runs can lose Refresh taps; the timer still works.
+# Note: all listeners share one bot's getUpdates queue, so only one progress message per bot should be live at a time. Parallel runs can lose Refresh taps; the timer still works.
 
 set -uo pipefail
 
@@ -121,8 +118,7 @@ render() {
 🧩 Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
 📦 Manager: $(yn "${PROGRESS_MANAGER:-}")
 
-🕛 <b>Elapsed</b>
-$(fmt_dur "$elapsed")
+🕛 <b>Elapsed:</b> $(fmt_dur "$elapsed")
 
 🖥 <b>System</b>
 $(system_block)
@@ -252,8 +248,7 @@ ${final}
 🧩 Nomount: $(yn "${PROGRESS_NOMOUNT:-}")
 📦 Manager: $(yn "${PROGRESS_MANAGER:-}")
 
-🕛 <b>Total time</b>
-$(fmt_dur "$elapsed")
+🕛 <b>Total time:</b> $(fmt_dur "$elapsed")
 EOF
 )
     edit_message "$text" "$(build_keyboard "")"

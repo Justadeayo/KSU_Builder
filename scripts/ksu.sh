@@ -70,8 +70,7 @@ else
         die "patch exited with code $PATCH_RC — not a hunk rejection but a fatal patch error (malformed patch, unreadable target file). Check $SUSFS_PATCH_FILE."
     fi
     
-    # Device-specific port: violet's fs/proc/cmdline.c differs from upstream,
-    # so the cmdline spoof hunk is applied by hand from devices/patches/.
+    # Device-specific port: violet's fs/proc/cmdline.c differs from upstream, so the cmdline spoof hunk is applied by hand from devices/patches/.
     PORT_PATCH="devices/patches/${DEVICE}-cmdline-susfs-port.patch"
     if [ -f fs/proc/cmdline.c.rej ] && [ -f "$PORT_PATCH" ]; then
         log "Applying device port for fs/proc/cmdline.c ($PORT_PATCH)"
