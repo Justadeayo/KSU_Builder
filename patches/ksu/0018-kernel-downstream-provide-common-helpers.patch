@@ -1,4 +1,4 @@
-From 2f7b51e15f36d238ba6b64677d8f3067bd69306c Mon Sep 17 00:00:00 2001
+From 6838b76d4ddbcd529d74bd8982fe8f01295a3ed4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 30 Jun 2026 19:11:15 +0800
 Subject: [PATCH 18/90] kernel: downstream: provide arm64 trampoline and

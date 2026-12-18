@@ -1,4 +1,4 @@
-From 08dfc6ff446c94d5fb8072165efa0e6d0ad485b6 Mon Sep 17 00:00:00 2001
+From 32189c7098bf6549f0da16e9c49b2643f679fcab Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 17 Apr 2026 13:40:39 +0800
 Subject: [PATCH 50/90] kernel: ksud: read: move second-stage apply to read

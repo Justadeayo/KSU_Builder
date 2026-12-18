@@ -1,4 +1,4 @@
-From 9eacaf0947ba9e115a852a9cf90cf93968d96873 Mon Sep 17 00:00:00 2001
+From 18e8e17d71edb07e57aa541e87e4f750967daee1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 16 Nov 2025 09:07:13 +0800
 Subject: [PATCH 43/90] kernel: allowlist: move allowlist handling to kthread

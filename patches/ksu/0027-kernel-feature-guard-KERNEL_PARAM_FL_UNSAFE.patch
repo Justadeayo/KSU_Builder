@@ -1,4 +1,4 @@
-From 35356e09f9d8049ccd3f7af449a324bdffb445bb Mon Sep 17 00:00:00 2001
+From 26327d74e963858917839761710c4212561c25be Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 11 Oct 2026 10:13:23 +0800
 Subject: [PATCH 27/90] kernel: feature: guard KERNEL_PARAM_FL_UNSAFE
