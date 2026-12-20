@@ -260,6 +260,9 @@ jobs:
 
       - name: Build (${{ env.DEVICE }} / ${{ matrix.variant }})
         working-directory: kernel_src
+        env:
+          KSU_EXPECTED_SIZE: "0x013f"
+          KSU_EXPECTED_HASH: "939213f37c6b773062234bd9cf114b3d87686b5cfa30daac60e9d4b2b33a5f30"
         run: |
           set -euo pipefail
           source config.env
