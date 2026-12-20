@@ -1,4 +1,4 @@
-From 3001e2afc9efa64d845fbb82dbd5dce6fa509815 Mon Sep 17 00:00:00 2001
+From 8d838a1799b5682f2c8c061ce8041ee338e93195 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 10 Nov 2025 20:09:01 +0800
 Subject: [PATCH 40/90] kernel: supercalls: partial backport of do_manage_mark

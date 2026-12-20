@@ -1,4 +1,4 @@
-From 3ad2d3c9b0fa586d0c52077f89afffbda07b7375 Mon Sep 17 00:00:00 2001
+From 1c2c314f426b4aebe9d677276351f766467c358a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 31 Oct 2025 05:20:15 +0800
 Subject: [PATCH 33/90] kernel: supercall: provide sys_reboot handler

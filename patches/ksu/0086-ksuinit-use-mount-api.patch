@@ -1,4 +1,4 @@
-From c3a1e2a08e6f4015ad37cd7bcc4feff120b83742 Mon Sep 17 00:00:00 2001
+From 392fcf760e822e4cf902dd7f5dcf1699851cc27c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 11 Jul 2026 19:54:39 +0800
 Subject: [PATCH 85/90] ksuinit: use mount API on 4.19

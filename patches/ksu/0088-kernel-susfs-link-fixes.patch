@@ -1,4 +1,4 @@
-From 0687a48c8f6eed5ad8005ee2cdea0d33f231ab41 Mon Sep 17 00:00:00 2001
+From 76f688caec4e3aa7a2303bc0d470213927d55d26 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 25 Nov 2026 11:11:22 +0100
 Subject: [PATCH 87/90] susfs: link fixes

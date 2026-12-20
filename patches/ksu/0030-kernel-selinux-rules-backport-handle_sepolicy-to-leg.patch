@@ -1,4 +1,4 @@
-From ff0f4f473870f192c12330f51e708d5f3d3546a5 Mon Sep 17 00:00:00 2001
+From 64c3c8780abf0bf9f7ec0d380be4dcba35cd312a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 12 Mar 2026 18:28:16 +0800
 Subject: [PATCH 30/90] kernel: selinux/rules: backport handle_sepolicy to

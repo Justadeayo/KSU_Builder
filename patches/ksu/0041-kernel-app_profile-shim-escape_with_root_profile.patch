@@ -1,4 +1,4 @@
-From 7f7b89f9b7ac5663a72872d22913a8e61fc967c0 Mon Sep 17 00:00:00 2001
+From 088476503a90c4d6f86de072d5577e2961206b9a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 16 Nov 2025 09:05:16 +0800
 Subject: [PATCH 41/90] kernel: app_profile: shim escape_with_root_profile via

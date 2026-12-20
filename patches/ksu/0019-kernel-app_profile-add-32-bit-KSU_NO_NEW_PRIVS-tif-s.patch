@@ -1,4 +1,4 @@
-From 6a7c29a468f54fa2b9f60c1d65879a7604575651 Mon Sep 17 00:00:00 2001
+From 3c16b27febb8adbbe9e5ccc1c5c12ed7b898b0b1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 11 Jun 2026 07:28:23 +0800
 Subject: [PATCH 19/90] kernel: app_profile: add 32-bit KSU_NO_NEW_PRIVS tif

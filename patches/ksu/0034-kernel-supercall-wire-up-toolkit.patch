@@ -1,4 +1,4 @@
-From 6c88de96246bd158e7121b069d3def85142c8bcd Mon Sep 17 00:00:00 2001
+From 34483ef96a50db799f1813f9700dd285a32d3315 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 27 Nov 2025 12:59:47 +0800
 Subject: [PATCH 34/90] kernel: supercall: wire up toolkit and ksuver/ksuflags

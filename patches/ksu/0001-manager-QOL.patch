@@ -1,4 +1,4 @@
-From ad6a75221c3486d990da7040aaa9dcd57a349625 Mon Sep 17 00:00:00 2001
+From 8ce69fe4f0734f23b898aea65932adec38f5853a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 12 Mar 2026 20:22:47 +0800
 Subject: [PATCH 01/90] manager: default to Material UI and add 32-bit/legacy

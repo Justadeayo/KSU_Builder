@@ -1,4 +1,4 @@
-From 4d1a63b3123f3426b3556d00c5b3b8f47b9cec29 Mon Sep 17 00:00:00 2001
+From db31e041a7e63f650718e3cdd7a8b54356fae007 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 17 Nov 2026 20:13:12 +0800
 Subject: [PATCH 22/90] kernel: lsm_hook: add ARM64 BL branch patching for 6.8+

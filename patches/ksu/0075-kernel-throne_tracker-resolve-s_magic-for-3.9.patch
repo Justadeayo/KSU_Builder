@@ -1,4 +1,4 @@
-From 50bb6931f3f7d010d11e305e269648ef4ab4cc9d Mon Sep 17 00:00:00 2001
+From 0d52cfd37bdb8129c56de2bacd5fe77a4dba50a1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 13 Jun 2025 18:59:08 +0800
 Subject: [PATCH 75/90] kernel: throne_tracker: resolve s_magic for < 3.9

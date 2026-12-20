@@ -1,4 +1,4 @@
-From de34bfa311f46741a3a774bfca081b6c0c3d1610 Mon Sep 17 00:00:00 2001
+From e4a2fe842a4ddf8b42f1871bb148cb0c2cb9acd9 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 23 Sep 2026 22:55:18 +0800
 Subject: [PATCH 04/90] workflows: drop riscv builds

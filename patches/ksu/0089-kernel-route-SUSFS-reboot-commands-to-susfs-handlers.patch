@@ -1,4 +1,4 @@
-From 462f6fb25ea01081587f813bc1e26f42642999f0 Mon Sep 17 00:00:00 2001
+From 8a0f968f4c3fca489f62553b12552e134140062a Mon Sep 17 00:00:00 2001
 From: KSU_Builder rebase <rebase@ksu-builder.local>
 Date: Wed, 9 Dec 2026 03:43:04 +0100
 Subject: [PATCH 88/90] kernel: route SUSFS reboot commands to susfs handlers

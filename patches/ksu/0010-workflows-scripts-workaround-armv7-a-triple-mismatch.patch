@@ -1,4 +1,4 @@
-From bbe2898c76cc43cf94c450aeab641666917b6a9e Mon Sep 17 00:00:00 2001
+From 5bacafd9ae0cc290e1ecf8c5a66de6168cd2ac2c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 25 Mar 2026 13:23:11 +0800
 Subject: [PATCH 10/90] workflows: scripts: work around armv7/armv7a triple

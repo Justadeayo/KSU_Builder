@@ -1,4 +1,4 @@
-From ad20a0850906e5ac17b6c8c3e9428c609cd28617 Mon Sep 17 00:00:00 2001
+From e38c8c495bc6fc7ec3a513e39d05a93f8a4c6d8a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 20:18:14 +0800
 Subject: [PATCH 72/90] kernel: preinit: wire up hooks and feature flag

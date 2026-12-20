@@ -1,4 +1,4 @@
-From 68a140defb071f475ced6ab4efa015ce6895619d Mon Sep 17 00:00:00 2001
+From bf58f8cb184fbe67701261df78f036b510fd8aac Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 16 Jan 2026 23:33:13 +0800
 Subject: [PATCH 59/90] kernel: sucompat: wire up sys_call_table unhooking
