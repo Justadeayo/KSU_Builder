@@ -460,6 +460,10 @@ jobs:
     env:
       RESOLVED: ${{ needs.config.outputs.resolved }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          path: builder
+
       - name: Download all build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
@@ -473,15 +477,28 @@ jobs:
 
       - name: Compose release notes
         run: |
+          set -euo pipefail
+          source builder/config.env
+          fetch_at() {
+            rm -rf "$2" && git init -q "$2"
+            git -C "$2" remote add origin "$1"
+            git -C "$2" fetch -q --depth 1 origin "$3"
+            git -C "$2" checkout -q FETCH_HEAD
+          }
+          fetch_at "$SUSFS_REPO_URL" /tmp/susfs "$SUSFS_REPO_PIN"
+          SUSFS_VER="$(grep -m1 -o 'define SUSFS_VERSION "[^"]*"' /tmp/susfs/Patches/Patch/susfs_patch_to_4.14.patch | grep -o 'v[0-9.]*')"
+          fetch_at "$NOMOUNT_REPO_URL" /tmp/nomount "$NOMOUNT_REPO_PIN"
+          NOMOUNT_VER="$(grep -m1 '^version=' /tmp/nomount/module/module.prop | cut -d= -f2)"
+          fetch_at "$BAKASU_REPO_URL" /tmp/bakasu "$BAKASU_REPO_PIN"
+          BAKASU_VER="$(git -C /tmp/bakasu describe --tags --always)"
+          [ -n "$SUSFS_VER" ] && [ -n "$NOMOUNT_VER" ] && [ -n "$BAKASU_VER" ] || { echo "::error::could not read a pinned version"; exit 1; }
+          MANAGERS_UNIQUE=$(cat final/*-bakasu-managers.txt 2>/dev/null | sort -u)
           {
             echo "> [!NOTE]"
-
-            BAKASU_UNIQUE=$(cat final/*-bakasu-version.txt 2>/dev/null | sort -u)
-            SUSFS_UNIQUE=$(cat final/*-susfs-version.txt 2>/dev/null | sort -u)
-            MANAGERS_UNIQUE=$(cat final/*-bakasu-managers.txt 2>/dev/null | sort -u)
-
-            [ -n "$BAKASU_UNIQUE" ] && echo "> BakaSU Version: $(echo "$BAKASU_UNIQUE" | head -1)"
-            [ -n "$SUSFS_UNIQUE" ] && echo "> SuSFS Version: $(echo "$SUSFS_UNIQUE" | head -1)"
+            echo "> BakaSU: ${BAKASU_VER} (pin ${BAKASU_REPO_PIN:0:8})"
+            echo "> SuSFS: ${SUSFS_VER}"
+            echo "> NoMount: ${NOMOUNT_VER}"
+            echo "> KernelSU: ${KSU_REPO_PIN:0:8}"
             [ -n "$MANAGERS_UNIQUE" ] && echo "> Supported Managers: $(echo "$MANAGERS_UNIQUE" | head -1)"
             echo ""
             echo "> [!CAUTION]"
