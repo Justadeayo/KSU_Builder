@@ -1,4 +1,4 @@
-From adc19725f059d15dacf9b79f2bb845c464878256 Mon Sep 17 00:00:00 2001
+From 3ac35a5567436703add7b6372cdee354d75d68b6 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 13 Dec 2026 22:26:52 +0100
 Subject: [PATCH 90/90] kernel: port upstream UID policy and bump uapi to 7

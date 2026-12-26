@@ -1,4 +1,4 @@
-From cc8365b70317d2b9d62e8d7eca91ab81c63c8d44 Mon Sep 17 00:00:00 2001
+From 6e8543e56c49949d8f55ba495814a2885f8ba83f Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 11 Jul 2026 09:26:54 +0800
 Subject: [PATCH 84/90] workflows: restore ksuinit and LKM workflow

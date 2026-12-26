@@ -1,4 +1,4 @@
-From 68156fa87987da4f191aaebc225ecc3993861d8e Mon Sep 17 00:00:00 2001
+From 0101da9f20f7f2dfc6da81e3a8fba64641ed7c4f Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 11 Sep 2026 12:01:55 +0800
 Subject: [PATCH 17/90] kernel: compat: consolidate compat shims and hacks

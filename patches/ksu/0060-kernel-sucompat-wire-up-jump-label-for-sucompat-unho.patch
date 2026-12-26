@@ -1,4 +1,4 @@
-From e2477762bee9be9b477dda0ff96d8321b694b952 Mon Sep 17 00:00:00 2001
+From 3463bdf58877bde5eb6c1598df1019c2aef5646b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 24 Apr 2026 14:13:29 +0800
 Subject: [PATCH 60/90] kernel: sucompat: wire up jump label for sucompat

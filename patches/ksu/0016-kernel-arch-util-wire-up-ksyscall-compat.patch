@@ -1,4 +1,4 @@
-From 692189cc74ee3be613d540cf8d920dadd1acdc01 Mon Sep 17 00:00:00 2001
+From df400cbcf6d8a74cc6bcf37c77f14137e287b90d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 21 Sep 2026 12:20:34 +0800
 Subject: [PATCH 16/90] kernel: arch, util: wire up ksyscall compat

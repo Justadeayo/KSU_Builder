@@ -1,4 +1,4 @@
-From e203d1e0e80cff7ac4f24b02ce1807b09b279162 Mon Sep 17 00:00:00 2001
+From 70407927923435828a763b051b082ef1f3bbc932 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 21 Nov 2026 16:53:50 +0800
 Subject: [PATCH 11/90] kernel: remove upstream kernel sources before
@@ -1360,16 +1360,19 @@ index d159169d..00000000
 -Public License instead of this License.
 diff --git a/kernel/Makefile b/kernel/Makefile
 deleted file mode 100644
-index 05888d7b..00000000
+index afbe87d3..00000000
 --- a/kernel/Makefile
 +++ /dev/null
-@@ -1,39 +0,0 @@
+@@ -1,42 +0,0 @@
 -KDIR := $(KDIR)
 -MDIR := $(realpath $(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 -ODIR := $(MDIR)
--KMI := $(notdir $(patsubst %/,%,$(KDIR)))
+-KERNEL_RELEASE := $(shell cat $(KDIR)/include/config/kernel.release 2>/dev/null)
+-KERNEL_HAS_MO := $(shell echo "$(KERNEL_RELEASE)" | \
+-	awk -F. '{print ($$1 > 6 || ($$1 == 6 && $$2 >= 13))}')
 -
--ifeq ($(KMI),android17-6.18)
+-# Linux 6.13 added MO= for a separate module output directory.
+-ifeq ($(KERNEL_HAS_MO),1)
 -KBUILD_ARGS := M=$(MDIR) MO=$(ODIR)
 -else
 -KBUILD_ARGS := M=$(ODIR) src=$(MDIR)
@@ -1378,7 +1381,7 @@ index 05888d7b..00000000
 -$(info -- KDIR: $(KDIR))
 -$(info -- MDIR: $(MDIR))
 -$(info -- OUTPUT DIR: $(ODIR))
--$(info -- KMI: $(KMI))
+-$(info -- KERNEL RELEASE: $(KERNEL_RELEASE))
 -$(info -- KBUILD_ARGS: $(KBUILD_ARGS))
 -
 -.PHONY: all compdb clean format check-format
@@ -2343,10 +2346,10 @@ index 177a8b9c..00000000
 -#endif
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c
 deleted file mode 100644
-index 9d4dd6ff..00000000
+index f6cf6417..00000000
 --- a/kernel/feature/selinux_hide.c
 +++ /dev/null
-@@ -1,1589 +0,0 @@
+@@ -1,1592 +0,0 @@
 -#include "selinux_hide.h"
 -#include "infra/symbol_resolver.h"
 -#include "linux/jump_label.h"
@@ -2858,6 +2861,10 @@ index 9d4dd6ff..00000000
 -static sel_open_handle_status_fn orig_sel_open_handle_status, *sel_open_handle_status_slot;
 -static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
 -{
+-    int ret = orig_sel_open_handle_status(inode, filp);
+-    if (ret)
+-        return ret;
+-
 -    if (likely(current_uid().val >= 10000 && ksu_selinux_hide_enabled)) {
 -        void *data = fake_status;
 -        if (data) {
@@ -2866,11 +2873,10 @@ index 9d4dd6ff..00000000
 -        }
 -    }
 -
--    int ret = orig_sel_open_handle_status(inode, filp);
--    if (static_branch_unlikely(&fake_status_initialize_key) && !ret && !fake_status) {
+-    if (static_branch_unlikely(&fake_status_initialize_key) && !fake_status) {
 -        initialize_fake_status();
 -    }
--    return ret;
+-    return 0;
 -}
 -
 -static void hook_selinux_status_open();

@@ -1,4 +1,4 @@
-From 9472830f2c6193913b31ad66dc4367c1354a82c9 Mon Sep 17 00:00:00 2001
+From 0dd846ae37a00eae0b726c99722f93712237fdba Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 1 Jan 2026 09:42:02 +0800
 Subject: [PATCH 45/90] kernel: lsm_hook: handle ksu_install_rc_hook

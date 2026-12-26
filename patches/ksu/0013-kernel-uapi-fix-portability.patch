@@ -1,4 +1,4 @@
-From b2caffeea05012380d85e683a63fc77e02ec3a3c Mon Sep 17 00:00:00 2001
+From e3bad3cb00701e4eb44532809033d1d1684571f4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 27 Mar 2026 20:01:50 +0800
 Subject: [PATCH 13/90] kernel: uapi: fix portability with #define and real

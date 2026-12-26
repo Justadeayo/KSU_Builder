@@ -1,4 +1,4 @@
-From e1b1a4a4e3e6a54ed5e94d870e2baf2805529d0c Mon Sep 17 00:00:00 2001
+From a8ed8f69d5e3e336e2c3e38805139a5af4015bea Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 24 Jul 2026 23:04:26 +0800
 Subject: [PATCH 15/90] kernel: external: import chibihash, hashtable and
