@@ -1,0 +1,975 @@
+From eebdfb35616c91272776a5b958d766422c0388a8 Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 08:44:12 +0800
+Subject: [PATCH 6/9] manager: more customization
+
+* manager: bring back classic home ui
+* manager: add switch icon toggle
+* manager: add scroll/fade animation switcher
+
+(cherry picked from commit acc4be382ca88edac019bcc9aef49df8447fc537)
+
+Credits: KOWX712
+---
+ .../data/repository/SettingsRepository.kt     |   3 +
+ .../data/repository/SettingsRepositoryImpl.kt |  12 +
+ .../me/weishu/kernelsu/ui/MainActivity.kt     | 122 +++++++---
+ .../ui/component/bottombar/BottomBar.kt       |  12 +-
+ .../ui/component/material/ExpressiveSwitch.kt |   3 +-
+ .../screen/colorpalette/ColorPaletteScreen.kt |   3 +
+ .../ColorPaletteScreenMaterial.kt             |  44 +++-
+ .../colorpalette/ColorPaletteScreenMiuix.kt   |   7 +
+ .../colorpalette/ColorPaletteUiState.kt       |   3 +
+ .../kernelsu/ui/screen/home/HomeMaterial.kt   | 230 ++++++++++++++++++
+ .../kernelsu/ui/screen/home/HomeUiState.kt    |   1 +
+ .../ui/screen/settings/SettingsUiState.kt     |   3 +
+ .../java/me/weishu/kernelsu/ui/theme/Theme.kt |  16 +-
+ .../kernelsu/ui/util/CompositionProvider.kt   |   6 +
+ .../kernelsu/ui/viewmodel/HomeViewModel.kt    |   3 +
+ .../ui/viewmodel/MainActivityViewModel.kt     |   3 +
+ .../ui/viewmodel/SettingsViewModel.kt         |  21 ++
+ .../src/main/res/values-zh-rCN/strings.xml    |   3 +
+ manager/app/src/main/res/values/strings.xml   |   3 +
+ 19 files changed, 460 insertions(+), 38 deletions(-)
+ create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/ui/util/CompositionProvider.kt
+
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
+index 7c46bff4..1225b57f 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
+@@ -11,6 +11,9 @@ interface SettingsRepository {
+     var colorStyle: String
+     var colorSpec: String
+     var enableOfficialLauncher: Boolean
++    var classicUi: Boolean
++    var showSwitchIcon: Boolean
++    var scrollAnimation: Boolean
+     var enablePredictiveBack: Boolean
+     var enableSwipeDismiss: Boolean
+     var pagerInterceptionMode: Int
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+index 4ec423b4..60ed66b5 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+@@ -78,6 +78,18 @@ class SettingsRepositoryImpl : SettingsRepository {
+         get() = prefs.getBoolean("enable_official_launcher", false)
+         set(value) = prefs.edit { putBoolean("enable_official_launcher", value) }
+ 
++    override var classicUi: Boolean
++        get() = prefs.getBoolean("classic_ui", false)
++        set(value) = prefs.edit { putBoolean("classic_ui", value) }
++
++    override var showSwitchIcon: Boolean
++        get() = prefs.getBoolean("show_switch_icon", false)
++        set(value) = prefs.edit { putBoolean("show_switch_icon", value) }
++
++    override var scrollAnimation: Boolean
++        get() = prefs.getBoolean("scroll_animation", false)
++        set(value) = prefs.edit { putBoolean("scroll_animation", value) }
++
+     override var enablePredictiveBack: Boolean
+         get() = prefs.getBoolean("enable_predictive_back", true)
+         set(value) = prefs.edit { putBoolean("enable_predictive_back", value) }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
+index 1fc79314..cfbae4f0 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
+@@ -9,6 +9,8 @@ import androidx.activity.ComponentActivity
+ import androidx.activity.SystemBarStyle
+ import androidx.activity.compose.setContent
+ import androidx.activity.enableEdgeToEdge
++import androidx.compose.animation.AnimatedContent
++import androidx.compose.animation.core.tween
+ import androidx.compose.animation.fadeIn
+ import androidx.compose.animation.fadeOut
+ import androidx.compose.animation.scaleOut
+@@ -107,6 +109,7 @@ import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
+ import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
+ import me.weishu.kernelsu.ui.screen.templateeditor.TemplateEditorScreen
+ import me.weishu.kernelsu.ui.theme.KernelSUTheme
++import me.weishu.kernelsu.ui.theme.LocalClassicUi
+ import me.weishu.kernelsu.ui.theme.LocalColorMode
+ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
+ import me.weishu.kernelsu.ui.theme.LocalEnableFloatingBottomBar
+@@ -114,6 +117,8 @@ import me.weishu.kernelsu.ui.theme.LocalEnableNavigationBadge
+ import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+ import me.weishu.kernelsu.ui.util.LocalPageBackdrop
+ import me.weishu.kernelsu.ui.util.getSuperuserCount
++import me.weishu.kernelsu.ui.util.LocalScrollAnimation
++import me.weishu.kernelsu.ui.util.LocalShowSwitchIcon
+ import me.weishu.kernelsu.ui.util.install
+ import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
+ import me.weishu.kernelsu.ui.util.rememberContentReady
+@@ -208,6 +213,9 @@ open class MainActivity : ComponentActivity() {
+                 LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
+                 LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
+                 LocalUiMode provides uiMode,
++                LocalShowSwitchIcon provides appSettings.showSwitchIcon,
++                LocalScrollAnimation provides appSettings.scrollAnimation,
++                LocalClassicUi provides appSettings.classicUi
+             ) {
+                 KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
+                     val swipeDismiss = if (uiState.enableSwipeDismiss) {
+@@ -376,15 +384,23 @@ fun MainScreen(
+             else -> null
+         }
+     }
++    val scrollAnimation = LocalScrollAnimation.current
+     val pagerState = rememberPagerState(
+         initialPage = if (isFullFeatured) initialPage else 0,
+         pageCount = { if (isFullFeatured) MainPagerConfig.PAGE_COUNT else 1 },
+     )
+     val mainPagerState = rememberMainPagerState(
+         pagerState = pagerState,
++        initialPage = initialPage,
+         animatePageChanges = { glassRailState?.let { !it.expanded } ?: !useNavigationRail },
+     )
+-    val pagerMode = PagerInterceptionMode.entries.getOrElse(pagerInterceptionMode) {
++    mainPagerState.usePager = scrollAnimation
++    // Pager interception is only available while the scrollable pager is enabled.
++    val pagerMode = if (scrollAnimation) {
++        PagerInterceptionMode.entries.getOrElse(pagerInterceptionMode) {
++            PagerInterceptionMode.Native
++        }
++    } else {
+         PagerInterceptionMode.Native
+     }
+     val interceptPagerGestures = pagerMode == PagerInterceptionMode.CrossAxis
+@@ -453,6 +469,10 @@ fun MainScreen(
+         mainPagerState.syncPage()
+     }
+ 
++    LaunchedEffect(mainPagerState.selectedPage) {
++        onPageChanged(mainPagerState.selectedPage)
++    }
++
+     MainScreenBackHandler(mainPagerState, navController)
+ 
+     CompositionLocalProvider(
+@@ -464,40 +484,59 @@ fun MainScreen(
+             snapAnimationSpec = PagerNavigationSpringSpec,
+         )
+         val pagerContent = @Composable { bottomInnerPadding: Dp ->
++
++            val mainModifier = Modifier
++                .then(if (enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier)
++
+             Box(modifier = if (blurBackdrop != null) Modifier.layerBackdrop(blurBackdrop) else Modifier) {
+-                HorizontalPager(
+-                    modifier = Modifier
+-                        .then(if (uiMode == UiMode.Miuix) Modifier.focusRestorer() else Modifier)
+-                        .pagerGestureOverride(
+-                            pagerState = mainPagerState.pagerState,
+-                            flingBehavior = pagerFlingBehavior,
+-                            mode = pagerMode,
+-                            enabled = isFullFeatured,
+-                        )
+-                        .then(if (enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
+-                    state = mainPagerState.pagerState,
+-                    beyondViewportPageCount = if (contentReady) 3 else 0,
+-                    overscrollEffect = null,
+-                    userScrollEnabled = isFullFeatured && !interceptPagerGestures,
+-                    pageNestedScrollConnection = if (interceptPagerGestures) {
+-                        PagerGestureNestedScrollConnection
+-                    } else {
+-                        pageNestedScrollConnection(
+-                            state = mainPagerState.pagerState,
+-                            orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
+-                        )
+-                    },
+-                    flingBehavior = pagerFlingBehavior,
+-                ) { page ->
+-                    val isCurrentPage = page == settledPage
+-                    MainPagerPage(page, uiMode, railAnimating) {
+-                        when (page) {
+-                            0 -> if (contentReady || isCurrentPage) HomePager(navController, bottomInnerPadding, isCurrentPage)
+-                            1 -> if (contentReady || isCurrentPage) SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
+-                            2 -> if (contentReady || isCurrentPage) ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
+-                            3 -> if (contentReady || isCurrentPage) SettingPager(navController, bottomInnerPadding, isCurrentPage)
++                if (scrollAnimation) {
++                    HorizontalPager(
++                        modifier = Modifier
++                            .then(if (uiMode == UiMode.Miuix) Modifier.focusRestorer() else Modifier)
++                            .pagerGestureOverride(
++                                pagerState = mainPagerState.pagerState,
++                                flingBehavior = pagerFlingBehavior,
++                                mode = pagerMode,
++                                enabled = isFullFeatured,
++                            )
++                            .then(if (enableFloatingBottomBar && isRuntimeShaderSupported()) Modifier.layerBackdrop(backdrop) else Modifier),
++                        state = mainPagerState.pagerState,
++                        beyondViewportPageCount = if (contentReady) 3 else 0,
++                        overscrollEffect = null,
++                        userScrollEnabled = isFullFeatured && !interceptPagerGestures,
++                        pageNestedScrollConnection = if (interceptPagerGestures) {
++                            PagerGestureNestedScrollConnection
++                        } else {
++                            pageNestedScrollConnection(
++                                state = mainPagerState.pagerState,
++                                orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
++                            )
++                        },
++                        flingBehavior = pagerFlingBehavior,
++                    ) { page ->
++                        val isCurrentPage = page == settledPage
++                        MainPagerPage(page, uiMode, railAnimating) {
++                            MainPage(
++                                page = page,
++                                navigator = navController,
++                                bottomInnerPadding = bottomInnerPadding,
++                                moduleViewModel = moduleViewModel,
++                                isCurrentPage = isCurrentPage,
++                                contentReady = contentReady,
++                            )
+                         }
+                     }
++                } else {
++                    AnimatedContent(
++                        modifier = mainModifier,
++                        targetState = mainPagerState.selectedPage,
++                        transitionSpec = {
++                            fadeIn(tween(340)) togetherWith fadeOut(tween(340))
++                        },
++                        label = "MainScreenTransition"
++                    ) { page ->
++                        MainPage(page, navController, bottomInnerPadding, moduleViewModel)
++                    }
+                 }
+             }
+         }
+@@ -605,6 +644,25 @@ private fun Modifier.keepPageWidthWhileFrozen(freeze: () -> Boolean): Modifier {
+     }
+ }
+ 
++@Composable
++fun MainPage(
++    page: Int,
++    navigator: Navigator,
++    bottomInnerPadding: Dp,
++    moduleViewModel: ModuleViewModel,
++    isCurrentPage: Boolean = true,
++    contentReady: Boolean = true,
++) {
++    if (!contentReady && !isCurrentPage) return
++
++    when (page) {
++        0 -> HomePager(navigator, bottomInnerPadding, isCurrentPage)
++        1 -> SuperUserPager(navigator, bottomInnerPadding, isCurrentPage)
++        2 -> ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
++        3 -> SettingPager(navigator, bottomInnerPadding, isCurrentPage)
++    }
++}
++
+ @Composable
+ private fun MainScreenBackHandler(
+     mainState: MainPagerState,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/component/bottombar/BottomBar.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/component/bottombar/BottomBar.kt
+index a998dc43..c479fc07 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/component/bottombar/BottomBar.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/component/bottombar/BottomBar.kt
+@@ -24,14 +24,17 @@ import top.yukonga.miuix.kmp.utils.springAnimateToPage
+ class MainPagerState(
+     val pagerState: PagerState,
+     private val coroutineScope: CoroutineScope,
++    initialPage: Int = pagerState.currentPage,
+     private val animatePageChanges: () -> Boolean,
+ ) {
+-    var selectedPage by mutableIntStateOf(pagerState.currentPage)
++    var selectedPage by mutableIntStateOf(initialPage)
+         private set
+ 
+     var isNavigating by mutableStateOf(false)
+         private set
+ 
++    var usePager by mutableStateOf(true)
++
+     private var navJob: Job? = null
+ 
+     fun animateToPage(targetIndex: Int) {
+@@ -40,6 +43,9 @@ class MainPagerState(
+         navJob?.cancel()
+ 
+         selectedPage = targetIndex
++
++        if (!usePager) return
++
+         isNavigating = true
+ 
+         navJob = coroutineScope.launch {
+@@ -62,6 +68,7 @@ class MainPagerState(
+     }
+ 
+     fun syncPage() {
++        if (!usePager) return
+         if (!isNavigating && selectedPage != pagerState.currentPage) {
+             selectedPage = pagerState.currentPage
+         }
+@@ -72,11 +79,12 @@ class MainPagerState(
+ fun rememberMainPagerState(
+     pagerState: PagerState,
+     coroutineScope: CoroutineScope = rememberCoroutineScope(),
++    initialPage: Int = pagerState.currentPage,
+     animatePageChanges: () -> Boolean = { true },
+ ): MainPagerState {
+     val latest = androidx.compose.runtime.rememberUpdatedState(animatePageChanges)
+     return remember(pagerState, coroutineScope) {
+-        MainPagerState(pagerState, coroutineScope) { latest.value() }
++        MainPagerState(pagerState, coroutineScope, initialPage) { latest.value() }
+     }
+ }
+ 
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/component/material/ExpressiveSwitch.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/component/material/ExpressiveSwitch.kt
+index bd003378..31c901c3 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/component/material/ExpressiveSwitch.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/component/material/ExpressiveSwitch.kt
+@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.remember
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.Color
++import me.weishu.kernelsu.ui.util.LocalShowSwitchIcon
+ 
+ @Composable
+ fun ExpressiveSwitch(
+@@ -24,7 +25,7 @@ fun ExpressiveSwitch(
+     enabled: Boolean = true,
+     colors: SwitchColors = expressiveSwitchColors(),
+     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+-    showThumbIcon: Boolean = true,
++    showThumbIcon: Boolean = LocalShowSwitchIcon.current,
+ ) {
+     Switch(
+         checked = checked,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt
+index ac30b6d8..1646e9cc 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt
+@@ -49,6 +49,9 @@ fun ColorPaletteScreen() {
+         onSetColorStyle = viewModel::setColorStyle,
+         onSetColorSpec = viewModel::setColorSpec,
+         onSetEnableOfficialLauncher = viewModel::setEnableOfficialLauncher,
++        onSetClassicUi = viewModel::setClassicUi,
++        onSetShowSwitchIcon = viewModel::setShowSwitchIcon,
++        onSetScrollAnimation = viewModel::setScrollAnimation,
+         onSetEnableBlur = viewModel::setEnableBlur,
+         onSetEnableFloatingBottomBar = viewModel::setEnableFloatingBottomBar,
+         onSetEnableNavigationBadge = viewModel::setEnableNavigationBadge,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
+index dde9340f..fe7e3c34 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
+@@ -50,9 +50,11 @@ import androidx.compose.material.icons.rounded.AspectRatio
+ import androidx.compose.material.icons.rounded.Check
+ import androidx.compose.material.icons.rounded.Description
+ import androidx.compose.material.icons.rounded.DesignServices
++import androidx.compose.material.icons.rounded.Home
+ import androidx.compose.material.icons.rounded.Pin
+ import androidx.compose.material.icons.rounded.Style
+ import androidx.compose.material.icons.rounded.Swipe
++import androidx.compose.material.icons.rounded.ToggleOn
+ import androidx.compose.material.icons.rounded.ViewCarousel
+ import androidx.compose.material3.ButtonGroupDefaults
+ import androidx.compose.material3.Icon
+@@ -184,6 +186,7 @@ fun ColorPaletteScreenMaterial(
+             item {
+                 ThemePreviewCard(
+                     officialIcon = uiState.enableOfficialLauncher,
++                    classicUi = uiState.classicUi,
+                 )
+             }
+ 
+@@ -351,6 +354,44 @@ fun ColorPaletteScreenMaterial(
+                                     actions.onSetColorSpec(specs[index].name)
+                                 }
+                             )
++                        },
++                    )
++                )
++            }
++
++            item {
++                SegmentedColumn(
++                    modifier = Modifier.padding(horizontal = 16.dp),
++                    content = listOf(
++                        {
++                            SegmentedSwitchItem(
++                                icon = Icons.Rounded.Home,
++                                title = stringResource(R.string.settings_classic_home_ui),
++                                checked = uiState.classicUi,
++                                onCheckedChange = {
++                                    actions.onSetClassicUi(it)
++                                }
++                            )
++                        },
++                        {
++                            SegmentedSwitchItem(
++                                icon = Icons.Rounded.ToggleOn,
++                                title = stringResource(R.string.settings_switch_icon),
++                                checked = uiState.showSwitchIcon,
++                                onCheckedChange = {
++                                    actions.onSetShowSwitchIcon(it)
++                                }
++                            )
++                        },
++                        {
++                            SegmentedSwitchItem(
++                                icon = Icons.Rounded.ViewCarousel,
++                                title = stringResource(R.string.settings_scroll_animation),
++                                checked = uiState.scrollAnimation,
++                                onCheckedChange = {
++                                    actions.onSetScrollAnimation(it)
++                                }
++                            )
+                         }
+                     )
+                 )
+@@ -539,6 +580,7 @@ fun ColorPaletteScreenMaterial(
+ @Composable
+ private fun ThemePreviewCard(
+     officialIcon: Boolean = false,
++    classicUi: Boolean = false,
+ ) {
+     val configuration = LocalConfiguration.current
+     val screenWidth = configuration.screenWidthDp.toFloat()
+@@ -590,7 +632,7 @@ private fun ThemePreviewCard(
+                             containerColor = colorScheme.secondaryContainer,
+                             modifier = Modifier
+                                 .fillMaxWidth()
+-                                .height(40.dp),
++                                .height(if (classicUi) 64.dp else 40.dp),
+                             shape = RoundedCornerShape(8.dp),
+                             content = { }
+                         )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
+index 80f348ee..5bae0f94 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
+@@ -268,6 +268,13 @@ fun ColorPaletteScreenMiuix(
+                                 pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                             }
+                         )
++                        SwitchPreference(
++                            title = stringResource(id = R.string.settings_scroll_animation),
++                            checked = uiState.scrollAnimation,
++                            onCheckedChange = { enabled ->
++                                actions.onSetScrollAnimation(enabled)
++                            }
++                        )
+                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                             SwitchPreference(
+                                 title = stringResource(id = R.string.settings_enable_blur),
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt
+index 1ad83165..0da44cba 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt
+@@ -25,6 +25,9 @@ data class ColorPaletteScreenActions(
+     val onSetColorStyle: (String) -> Unit,
+     val onSetColorSpec: (String) -> Unit,
+     val onSetEnableOfficialLauncher: (Boolean) -> Unit,
++    val onSetClassicUi: (Boolean) -> Unit,
++    val onSetShowSwitchIcon: (Boolean) -> Unit,
++    val onSetScrollAnimation: (Boolean) -> Unit,
+     val onSetEnableBlur: (Boolean) -> Unit,
+     val onSetEnableFloatingBottomBar: (Boolean) -> Unit,
+     val onSetEnableNavigationBadge: (Boolean) -> Unit,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt
+index 399726e8..434b1ae8 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt
+@@ -50,6 +50,8 @@ import androidx.compose.material3.contentColorFor
+ import androidx.compose.material3.rememberTopAppBarState
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.produceState
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.Color
+@@ -73,6 +75,9 @@ import me.weishu.kernelsu.ui.component.material.TonalCard
+ import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
+ import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
+ import me.weishu.kernelsu.ui.component.statustag.StatusTag
++import me.weishu.kernelsu.ui.theme.LocalClassicUi
++import me.weishu.kernelsu.ui.util.getModuleCount
++import me.weishu.kernelsu.ui.util.getSuperuserCount
+ 
+ @Composable
+ fun HomePagerMaterial(
+@@ -195,6 +200,10 @@ private fun StatusCard(
+     state: HomeUiState,
+     actions: HomeActions,
+ ) {
++    if (LocalClassicUi.current) {
++        ClassicStatusCard(state, actions)
++        return
++    }
+     Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+         val ksuActive = state.ksuVersion != null
+         val notInstalled = !ksuActive && state.kernelVersion.isGKI()
+@@ -324,6 +333,133 @@ private fun StatusCard(
+     }
+ }
+ 
++@Composable
++private fun ClassicStatusCard(
++    state: HomeUiState,
++    actions: HomeActions,
++) {
++    Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
++        val ksuActive = state.ksuVersion != null
++        val notInstalled = !ksuActive && state.kernelVersion.isGKI()
++        val classicCounts by produceState<Pair<Int, Int>?>(initialValue = null, key1 = ksuActive) {
++            value = if (ksuActive) {
++                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
++                    getSuperuserCount() to getModuleCount()
++                }
++            } else null
++        }
++        val containerColor = if (ksuActive) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer
++        val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor)
++        val statusIcon = when {
++            ksuActive -> Icons.Rounded.CheckCircle
++            notInstalled -> Icons.Rounded.Warning
++            else -> Icons.Rounded.Block
++        }
++        val statusTitle = when {
++            ksuActive -> stringResource(R.string.home_working)
++            notInstalled -> stringResource(R.string.home_not_installed)
++            else -> stringResource(R.string.home_unsupported)
++        }
++        val statusSummary = when {
++            ksuActive -> stringResource(R.string.home_working_version, "${state.ksuVersion}-${state.kernelUAPIVersion}")
++            notInstalled -> stringResource(R.string.home_click_to_install)
++            else -> stringResource(R.string.home_unsupported_reason)
++        }
++        val workingMode = if (ksuActive) when (state.lkmMode) {
++            null -> if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) "32-BIT" else "LEGACY"
++            true -> "LKM"
++            else -> "GKI"
++        } else ""
++        val statusTrailing: (@Composable () -> Unit)? = if (ksuActive && workingMode.isNotEmpty()) {
++            {
++                Column(
++                    horizontalAlignment = Alignment.End,
++                    verticalArrangement = Arrangement.spacedBy(4.dp)
++                ) {
++                    StatusTag(
++                        label = workingMode,
++                        contentColor = MaterialTheme.colorScheme.onPrimary,
++                        backgroundColor = MaterialTheme.colorScheme.primary
++                    )
++                    if (state.showCustomLkmBadge) {
++                        StatusTag(
++                            label = stringResource(R.string.home_lkm_custom),
++                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
++                            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
++                        )
++                    }
++                }
++            }
++        } else if (notInstalled && state.isSELinuxPermissive) {
++            {
++                Button(
++                    onClick = actions.onJailbreakClick,
++                    colors = ButtonDefaults.buttonColors(
++                        containerColor = MaterialTheme.colorScheme.error,
++                        contentColor = MaterialTheme.colorScheme.onError
++                    )
++                ) {
++                    Text(stringResource(R.string.home_jailbreak))
++                }
++            }
++        } else null
++
++        Surface(
++            modifier = Modifier.fillMaxWidth(),
++            color = containerColor,
++            contentColor = contentColor,
++            shape = MaterialTheme.shapes.large
++        ) {
++            SegmentedListItem(
++                onClick = {
++                    if (!state.isLateLoadMode) actions.onInstallClick()
++                },
++                colors = ListItemDefaults.colors(
++                    containerColor = Color.Transparent,
++                    contentColor = contentColor,
++                    leadingContentColor = contentColor,
++                    trailingContentColor = contentColor,
++                    supportingContentColor = contentColor.copy(alpha = 0.7f)
++                ),
++                leadingContent = { Icon(statusIcon, contentDescription = statusTitle) },
++                headlineContent = {
++                    Row(modifier = Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
++                        Text(statusTitle, style = MaterialTheme.typography.titleMediumEmphasized)
++                        if (ksuActive && state.isSafeMode) {
++                            Spacer(Modifier.width(8.dp))
++                            StatusTag(
++                                label = stringResource(R.string.safe_mode),
++                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
++                                backgroundColor = MaterialTheme.colorScheme.errorContainer
++                            )
++                        }
++                        if (ksuActive && state.isLateLoadMode) {
++                            Spacer(Modifier.width(8.dp))
++                            StatusTag(
++                                label = stringResource(R.string.jailbreak_mode),
++                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
++                                backgroundColor = MaterialTheme.colorScheme.errorContainer
++                            )
++                        }
++                    }
++                },
++                supportingContent = {
++                    Column(modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)) {
++                        Text(statusSummary, style = MaterialTheme.typography.bodyMedium)
++                        classicCounts?.let { (superuserCount, moduleCount) ->
++                            Spacer(Modifier.height(4.dp))
++                            Text(stringResource(R.string.home_superuser_count, superuserCount), style = MaterialTheme.typography.bodyMedium)
++                            Spacer(Modifier.height(4.dp))
++                            Text(stringResource(R.string.home_module_count, moduleCount), style = MaterialTheme.typography.bodyMedium)
++                        }
++                    }
++                },
++                trailingContent = statusTrailing,
++            )
++        }
++    }
++}
++
+ @Composable
+ private fun WarningCard(
+     message: String,
+@@ -359,6 +495,10 @@ private fun SupportLinks(
+     onOpenUrl: (String) -> Unit,
+     modifier: Modifier = Modifier,
+ ) {
++    if (LocalClassicUi.current) {
++        ClassicSupportLinks(onOpenUrl, modifier)
++        return
++    }
+     val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
+ 
+     SegmentedColumn(modifier = modifier.fillMaxWidth()) {
+@@ -387,11 +527,54 @@ private fun SupportLinks(
+     }
+ }
+ 
++@Composable
++private fun ClassicSupportLinks(
++    onOpenUrl: (String) -> Unit,
++    modifier: Modifier = Modifier,
++) {
++    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(13.dp)) {
++        TonalCard(onClick = { onOpenUrl("https://patreon.com/weishu") }) {
++            SupportLinkContent(
++                title = stringResource(R.string.home_support_title),
++                description = stringResource(R.string.home_support_content),
++            )
++        }
++        val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
++        TonalCard(onClick = { onOpenUrl(learnMoreUrl) }) {
++            SupportLinkContent(
++                title = stringResource(R.string.home_learn_kernelsu),
++                description = stringResource(R.string.home_click_to_learn_kernelsu),
++            )
++        }
++    }
++}
++
++@Composable
++private fun SupportLinkContent(title: String, description: String) {
++    Column(
++        modifier = Modifier
++            .fillMaxWidth()
++            .padding(horizontal = 16.dp, vertical = 12.dp),
++    ) {
++        Text(title, style = MaterialTheme.typography.titleSmall)
++        Spacer(Modifier.height(4.dp))
++        Text(
++            description,
++            style = MaterialTheme.typography.bodyMedium,
++            color = MaterialTheme.colorScheme.onSurfaceVariant,
++        )
++    }
++}
++
+ @Composable
+ private fun InfoCard(
+     systemInfo: SystemInfo,
+     modifier: Modifier = Modifier,
+ ) {
++    if (LocalClassicUi.current) {
++        ClassicInfoCard(systemInfo, modifier)
++        return
++    }
+     @Composable
+     fun InfoCardItem(
+         icon: ImageVector,
+@@ -480,6 +663,53 @@ private fun InfoCard(
+     }
+ }
+ 
++@Composable
++private fun ClassicInfoCard(
++    systemInfo: SystemInfo,
++    modifier: Modifier = Modifier,
++) {
++    val selinuxDisplay = when (systemInfo.selinuxStatus) {
++        "Enforcing" -> stringResource(R.string.selinux_status_enforcing)
++        "Permissive" -> stringResource(R.string.selinux_status_permissive)
++        "Disabled" -> stringResource(R.string.selinux_status_disabled)
++        else -> stringResource(R.string.selinux_status_unknown)
++    }
++    val seccompDisplay = when (systemInfo.seccompStatus) {
++        -1 -> stringResource(R.string.seccomp_status_not_supported)
++        0 -> stringResource(R.string.seccomp_status_disabled)
++        1 -> stringResource(R.string.seccomp_status_strict)
++        2 -> stringResource(R.string.seccomp_status_filter)
++        else -> stringResource(R.string.seccomp_status_unknown)
++    }
++    TonalCard(modifier = modifier) {
++        Column(
++            modifier = Modifier
++                .fillMaxWidth()
++                .padding(horizontal = 16.dp, vertical = 14.dp),
++            verticalArrangement = Arrangement.spacedBy(16.dp),
++        ) {
++            ClassicInfoCardItem(stringResource(R.string.home_kernel), systemInfo.kernelVersion)
++            ClassicInfoCardItem(stringResource(R.string.home_device_model), systemInfo.deviceModel)
++            ClassicInfoCardItem(stringResource(R.string.home_manager_version), systemInfo.managerVersion)
++            ClassicInfoCardItem(stringResource(R.string.home_fingerprint), systemInfo.fingerprint)
++            ClassicInfoCardItem(stringResource(R.string.home_selinux_status), selinuxDisplay)
++            ClassicInfoCardItem(stringResource(R.string.home_seccomp_status), seccompDisplay)
++        }
++    }
++}
++
++@Composable
++private fun ClassicInfoCardItem(label: String, content: String) {
++    Column {
++        Text(label, style = MaterialTheme.typography.bodyLarge)
++        Text(
++            content,
++            style = MaterialTheme.typography.bodyMedium,
++            color = MaterialTheme.colorScheme.onSurfaceVariant,
++        )
++    }
++}
++
+ @Preview(name = "Activated")
+ @Composable
+ private fun StatusCardActivatedPreview() {
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
+index 1bd1955e..fb15a237 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
+@@ -7,6 +7,7 @@ import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
+ @Immutable
+ data class HomeUiState(
+     val appName: String,
++    val classicUi: Boolean = false,
+     val kernelVersion: KernelVersion,
+     val ksuVersion: Int?,
+     val managerUAPIVersion: Int,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+index 928a7294..91abbbd3 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+@@ -17,6 +17,9 @@ data class SettingsUiState(
+     val colorStyle: String = PaletteStyle.TonalSpot.name,
+     val colorSpec: String = ColorSpec.SpecVersion.Default.name,
+     val enableOfficialLauncher: Boolean = false,
++    val classicUi: Boolean = false,
++    val showSwitchIcon: Boolean = false,
++    val scrollAnimation: Boolean = false,
+     val enablePredictiveBack: Boolean = true,
+     val enableSwipeDismiss: Boolean = true,
+     val pagerInterceptionMode: Int = 1,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt
+index b08a807d..42d55156 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt
+@@ -10,6 +10,8 @@ import me.weishu.kernelsu.data.repository.SettingsRepository
+ import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
+ import me.weishu.kernelsu.ui.LocalUiMode
+ import me.weishu.kernelsu.ui.UiMode
++import me.weishu.kernelsu.ui.util.LocalScrollAnimation
++import me.weishu.kernelsu.ui.util.LocalShowSwitchIcon
+ 
+ enum class ColorMode(val value: Int) {
+     SYSTEM(0),
+@@ -64,6 +66,9 @@ data class AppSettings(
+     val colorSpec: ColorSpec.SpecVersion,
+     val miuixPureBlack: Boolean = false,
+     val enableOfficialLauncher: Boolean = false,
++    val classicUi: Boolean = false,
++    val showSwitchIcon: Boolean = false,
++    val scrollAnimation: Boolean = false,
+ )
+ 
+ val PaletteStyle.supportsSpec2025: Boolean
+@@ -111,10 +116,12 @@ object ThemeController {
+         } catch (_: Exception) {
+             ColorSpec.SpecVersion.SPEC_2025
+         }
+-
+         val enableOfficialLauncher = repo.enableOfficialLauncher
++        val classicUi = repo.classicUi
++        val showSwitchIcon = repo.showSwitchIcon
++        val scrollAnimation = repo.scrollAnimation
+ 
+-        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, repo.miuixPureBlack, enableOfficialLauncher)
++        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, repo.miuixPureBlack, enableOfficialLauncher, classicUi, showSwitchIcon, scrollAnimation)
+     }
+ }
+ 
+@@ -127,6 +134,9 @@ fun KernelSUTheme(
+     CompositionLocalProvider(
+         LocalColorMode provides appSettings.colorMode.value,
+         LocalEnableOfficialLauncher provides appSettings.enableOfficialLauncher,
++        LocalClassicUi provides appSettings.classicUi,
++        LocalShowSwitchIcon provides appSettings.showSwitchIcon,
++        LocalScrollAnimation provides appSettings.scrollAnimation,
+     ) {
+         when (uiMode) {
+             UiMode.Miuix -> MiuixKernelSUTheme(
+@@ -156,6 +166,8 @@ val LocalColorMode = staticCompositionLocalOf { 0 }
+ 
+ val LocalEnableOfficialLauncher = staticCompositionLocalOf { false }
+ 
++val LocalClassicUi = staticCompositionLocalOf { false }
++
+ val LocalEnableBlur = staticCompositionLocalOf { false }
+ 
+ val LocalEnableFloatingBottomBar = staticCompositionLocalOf { false }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/CompositionProvider.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/CompositionProvider.kt
+new file mode 100644
+index 00000000..7543400e
+--- /dev/null
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/CompositionProvider.kt
+@@ -0,0 +1,6 @@
++package me.weishu.kernelsu.ui.util
++
++import androidx.compose.runtime.compositionLocalOf
++
++val LocalShowSwitchIcon = compositionLocalOf { false }
++val LocalScrollAnimation = compositionLocalOf { false }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt
+index 2cfb5818..b751662a 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt
+@@ -43,6 +43,7 @@ class HomeViewModel(
+     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+         when (key) {
+             "enable_official_launcher" -> _uiState.update { it.copy(appName = buildState().appName) }
++            "classic_ui" -> _uiState.update { it.copy(classicUi = buildState().classicUi) }
+         }
+     }
+ 
+@@ -88,6 +89,7 @@ class HomeViewModel(
+     private fun buildState(): HomeUiState {
+         val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
+         val isOfficial = prefs.getBoolean("enable_official_launcher", false)
++        val classicUi = prefs.getBoolean("classic_ui", false)
+         val appName = if (isOfficial) ksuApp.getString(R.string.app_name_official) else ksuApp.getString(R.string.app_name)
+         val kernelVersion = getKernelVersion()
+         val isManager = Natives.isManager
+@@ -100,6 +102,7 @@ class HomeViewModel(
+ 
+         return HomeUiState(
+             appName = appName,
++            classicUi = classicUi,
+             kernelVersion = kernelVersion,
+             ksuVersion = ksuVersion,
+             lkmMode = lkmMode,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt
+index c9c12c73..c7d819de 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt
+@@ -64,6 +64,9 @@ class MainActivityViewModel(
+             "color_style",
+             "color_spec",
+             "enable_official_launcher",
++            "classic_ui",
++            "show_switch_icon",
++            "scroll_animation",
+             "page_scale",
+             "module_description_max_lines",
+             "enable_blur",
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
+index 5a7f586d..160e3eec 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
+@@ -48,6 +48,9 @@ class SettingsViewModel(
+             val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
+             val enableWebDebugging = repo.enableWebDebugging
+             val enableOfficialLauncher = repo.enableOfficialLauncher
++            val classicUi = repo.classicUi
++            val showSwitchIcon = repo.showSwitchIcon
++            val scrollAnimation = repo.scrollAnimation
+             val colorStyle = repo.colorStyle
+             val colorSpec = repo.colorSpec
+             val isLkmMode = repo.isLkmMode()
+@@ -109,6 +112,9 @@ class SettingsViewModel(
+                     miuixPureBlack = repo.miuixPureBlack,
+                     keyColor = keyColor,
+                     enableOfficialLauncher = enableOfficialLauncher,
++                    classicUi = classicUi,
++                    showSwitchIcon = showSwitchIcon,
++                    scrollAnimation = scrollAnimation,
+                     enablePredictiveBack = enablePredictiveBack,
+                     enableSwipeDismiss = enableSwipeDismiss,
+                     pagerInterceptionMode = pagerInterceptionMode,
+@@ -241,6 +247,21 @@ class SettingsViewModel(
+         _uiState.update { it.copy(enableOfficialLauncher = enabled) }
+     }
+ 
++    fun setClassicUi(enabled: Boolean) {
++        repo.classicUi = enabled
++        _uiState.update { it.copy(classicUi = enabled) }
++    }
++
++    fun setShowSwitchIcon(enabled: Boolean) {
++        repo.showSwitchIcon = enabled
++        _uiState.update { it.copy(showSwitchIcon = enabled) }
++    }
++
++    fun setScrollAnimation(enabled: Boolean) {
++        repo.scrollAnimation = enabled
++        _uiState.update { it.copy(scrollAnimation = enabled) }
++    }
++
+     fun setEnablePredictiveBack(enabled: Boolean) {
+         repo.enablePredictiveBack = enabled
+         _uiState.update { it.copy(enablePredictiveBack = enabled) }
+diff --git a/manager/app/src/main/res/values-zh-rCN/strings.xml b/manager/app/src/main/res/values-zh-rCN/strings.xml
+index 55048e09..d5763543 100644
+--- a/manager/app/src/main/res/values-zh-rCN/strings.xml
++++ b/manager/app/src/main/res/values-zh-rCN/strings.xml
+@@ -249,6 +249,9 @@
+     <string name="settings_official_icon">使用官方图标</string>
+     <string name="settings_color_spec">色彩标准</string>
+     <string name="settings_color_style">色彩风格</string>
++    <string name="settings_classic_home_ui">经典主页样式</string>
++    <string name="settings_switch_icon">开关图表</string>
++    <string name="settings_scroll_animation">使用滚动动画</string>
+     <string name="color_blue">蓝色</string>
+     <string name="color_red">红色</string>
+     <string name="color_green">绿色</string>
+diff --git a/manager/app/src/main/res/values/strings.xml b/manager/app/src/main/res/values/strings.xml
+index 6bfae959..fdf72114 100644
+--- a/manager/app/src/main/res/values/strings.xml
++++ b/manager/app/src/main/res/values/strings.xml
+@@ -274,6 +274,9 @@
+     <string name="settings_official_icon">Use official app icon</string>
+     <string name="settings_color_spec">Color Spec</string>
+     <string name="settings_color_style">Color Style</string>
++    <string name="settings_classic_home_ui">Classic Home UI</string>
++    <string name="settings_switch_icon">Switch icon</string>
++    <string name="settings_scroll_animation">Use scroll animation</string>
+     <string name="color_blue">Blue</string>
+     <string name="color_red">Red</string>
+     <string name="color_green">Green</string>
+-- 
+2.43.0
+

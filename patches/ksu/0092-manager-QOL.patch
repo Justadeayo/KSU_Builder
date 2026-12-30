@@ -1,0 +1,232 @@
+From 23be55c49be77b140859556ab9a48f837b28d24a Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 08:44:12 +0800
+Subject: [PATCH 2/9] manager: QOL
+
+- default to material ui
+- bring back old animation spec
+- remove GKI warning card
+- sort module by name, allow action and webui even when module is flagged as update
+- U-LEGACY and LEGACY working mode
+- don't always show nav bar label
+- allow update check even module already flagged update
+
+(cherry picked from commit c046cfeb17c98285880ae248f361b7d0f4e89ced)
+
+Credits: KOWX712
+---
+ .../me/weishu/kernelsu/KernelSUApplication.kt |  3 ++-
+ .../data/repository/ModuleRepositoryImpl.kt   |  2 +-
+ .../data/repository/SettingsRepositoryImpl.kt |  2 +-
+ .../me/weishu/kernelsu/ui/MainActivity.kt     |  8 +++++-
+ .../ExecuteModuleActionUtils.kt               |  2 +-
+ .../kernelsu/ui/screen/home/HomeMiuix.kt      | 27 +++++++++----------
+ .../kernelsu/ui/screen/home/HomeUiState.kt    |  9 ++-----
+ .../ui/screen/settings/SettingsUiState.kt     |  4 +--
+ .../kernelsu/ui/viewmodel/ModuleViewModel.kt  |  2 +-
+ .../weishu/kernelsu/ui/webui/WebViewHelper.kt |  2 +-
+ 10 files changed, 31 insertions(+), 30 deletions(-)
+
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/KernelSUApplication.kt b/manager/app/src/main/java/me/weishu/kernelsu/KernelSUApplication.kt
+index 93be84c2..cbe48d7a 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/KernelSUApplication.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/KernelSUApplication.kt
+@@ -53,7 +53,8 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
+         }
+ 
+         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+-            val enable = SettingsRepositoryImpl().enablePredictiveBack
++            val prefs = this.getSharedPreferences("settings", MODE_PRIVATE)
++            val enable = prefs.getBoolean("enable_predictive_back", true)
+             HiddenApiBypass.addHiddenApiExemptions("Landroid/content/pm/ApplicationInfo;->setEnableOnBackInvokedCallback")
+             setEnableOnBackInvokedCallback(applicationInfo, enable)
+         }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/ModuleRepositoryImpl.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/ModuleRepositoryImpl.kt
+index a4620c1f..16d3428f 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/ModuleRepositoryImpl.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/ModuleRepositoryImpl.kt
+@@ -49,7 +49,7 @@ class ModuleRepositoryImpl : ModuleRepository {
+     }
+ 
+     override suspend fun checkUpdate(module: Module): Result<ModuleUpdateInfo> = runCatching {
+-        if (module.updateJson.isEmpty() || module.remove || module.update || !module.enabled) {
++        if (module.updateJson.isEmpty() || module.remove || !module.enabled) {
+             return@runCatching ModuleUpdateInfo.Empty
+         }
+ 
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+index 126b4b6b..d876fb84 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+@@ -75,7 +75,7 @@ class SettingsRepositoryImpl : SettingsRepository {
+         set(value) = prefs.edit { putString("color_spec", value) }
+ 
+     override var enablePredictiveBack: Boolean
+-        get() = prefs.getBoolean("enable_predictive_back", false)
++        get() = prefs.getBoolean("enable_predictive_back", true)
+         set(value) = prefs.edit { putBoolean("enable_predictive_back", value) }
+ 
+     override var enableSwipeDismiss: Boolean
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
+index 02718c46..9a5fa181 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
+@@ -9,6 +9,12 @@ import androidx.activity.ComponentActivity
+ import androidx.activity.SystemBarStyle
+ import androidx.activity.compose.setContent
+ import androidx.activity.enableEdgeToEdge
++import androidx.compose.animation.fadeIn
++import androidx.compose.animation.fadeOut
++import androidx.compose.animation.scaleOut
++import androidx.compose.animation.slideInHorizontally
++import androidx.compose.animation.slideOutHorizontally
++import androidx.compose.animation.togetherWith
+ import androidx.compose.foundation.isSystemInDarkTheme
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.Row
+@@ -153,6 +159,7 @@ class MainActivity : ComponentActivity() {
+ 
+         setContent {
+             val viewModel = viewModel<MainActivityViewModel>()
++            val superUserViewModel = viewModel<SuperUserViewModel>()
+             val moduleViewModel = viewModel<ModuleViewModel>()
+             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+             val selectedMainPage by viewModel.selectedMainPage.collectAsStateWithLifecycle()
+@@ -598,7 +605,6 @@ private fun Modifier.keepPageWidthWhileFrozen(freeze: () -> Boolean): Modifier {
+     }
+ }
+ 
+-
+ @Composable
+ private fun MainScreenBackHandler(
+     mainState: MainPagerState,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/executemoduleaction/ExecuteModuleActionUtils.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/executemoduleaction/ExecuteModuleActionUtils.kt
+index aef91ba7..d4bd6fa7 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/executemoduleaction/ExecuteModuleActionUtils.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/executemoduleaction/ExecuteModuleActionUtils.kt
+@@ -51,7 +51,7 @@ fun ExecuteModuleActionEffect(
+             onExit()
+             return@LaunchedEffect
+         }
+-        if (!moduleInfo.enabled || moduleInfo.update || moduleInfo.remove) {
++        if (!moduleInfo.enabled || moduleInfo.remove) {
+             Toast.makeText(context, moduleUnavailable.format(moduleInfo.name), Toast.LENGTH_SHORT).show()
+             onExit()
+             return@LaunchedEffect
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
+index 11d502a5..4567c671 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
+@@ -1,5 +1,6 @@
+ package me.weishu.kernelsu.ui.screen.home
+ 
++import android.os.Build
+ import androidx.compose.animation.AnimatedVisibility
+ import androidx.compose.animation.expandVertically
+ import androidx.compose.animation.fadeIn
+@@ -259,7 +260,7 @@ private fun StatusCard(
+                     }
+                 }
+                 val workingMode = when (state.lkmMode) {
+-                    null -> null
++                    null -> if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) "32-BIT" else "LEGACY"
+                     true -> "LKM"
+                     else -> "GKI"
+                 }
+@@ -307,19 +308,17 @@ private fun StatusCard(
+                                     contentDescription = null
+                                 )
+                             }
+-                            if (workingMode != null) {
+-                                Box(
+-                                    modifier = Modifier
+-                                        .fillMaxSize()
+-                                        .padding(16.dp, 10.dp),
+-                                    contentAlignment = Alignment.BottomStart,
+-                                ) {
+-                                    Text(
+-                                        text = workingMode,
+-                                        fontSize = 16.sp,
+-                                        fontWeight = FontWeight.Medium,
+-                                    )
+-                                }
++                            Box(
++                                modifier = Modifier
++                                    .fillMaxSize()
++                                    .padding(16.dp, 10.dp),
++                                contentAlignment = Alignment.BottomStart,
++                            ) {
++                                Text(
++                                    text = workingMode,
++                                    fontSize = 16.sp,
++                                    fontWeight = FontWeight.Medium,
++                                )
+                             }
+                             Box(
+                                 modifier = Modifier
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
+index 07e51e91..95d38014 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
+@@ -29,15 +29,10 @@ data class HomeUiState(
+         get() = systemInfo.selinuxStatus == "Permissive"
+ 
+     val showGkiWarning: Boolean
+-        get() = ksuVersion != null && lkmMode == false
++        get() = false
+ 
+     val showLkmUpdate: Boolean
+-        get() = isManager &&
+-                lkmMode == true &&
+-                isLkmBundled &&
+-                ksuVersion?.toLong() != currentManagerVersionCode &&
+-                !requiresNewKernel &&
+-                !requiresNewManager
++        get() = false
+ 
+     // Jailbreak mode runs on locked bootloaders, so flashing a boot image would brick the device.
+     val canInstallKernelUpdate: Boolean
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+index fb1e9e76..475cd74a 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+@@ -15,8 +15,8 @@ data class SettingsUiState(
+     val miuixPureBlack: Boolean = false,
+     val keyColor: Int = 0,
+     val colorStyle: String = PaletteStyle.TonalSpot.name,
+-    val colorSpec: String = ColorSpec.SpecVersion.SPEC_2025.name,
+-    val enablePredictiveBack: Boolean = false,
++    val colorSpec: String = ColorSpec.SpecVersion.Default.name,
++    val enablePredictiveBack: Boolean = true,
+     val enableSwipeDismiss: Boolean = true,
+     val pagerInterceptionMode: Int = 1,
+     val enableBlur: Boolean = true,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/ModuleViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/ModuleViewModel.kt
+index b8373a82..e8d1b772 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/ModuleViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/ModuleViewModel.kt
+@@ -298,7 +298,7 @@ class ModuleViewModel(
+                 }
+             },
+             { if (state.sortActionFirst) !(it.hasWebUi || it.hasActionScript) else 0 },
+-        ).thenBy(Collator.getInstance(Locale.getDefault()), Module::id)
++        ).thenBy(Collator.getInstance(Locale.getDefault()), Module::name)
+     }
+ 
+     private suspend fun loadModuleList(resort: Boolean): Boolean {
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
+index c2a91a79..51567dd1 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
+@@ -89,7 +89,7 @@ internal suspend fun prepareWebView(
+             return@withContext
+         }
+ 
+-        if (!moduleInfo.hasWebUi || !moduleInfo.enabled || moduleInfo.update || moduleInfo.remove) {
++        if (!moduleInfo.hasWebUi || !moduleInfo.enabled || moduleInfo.remove) {
+             withContext(Dispatchers.Main) {
+                 webUIState.uiEvent = WebUIEvent.Error(activity.getString(R.string.module_unavailable, moduleInfo.name))
+             }
+-- 
+2.43.0
+

@@ -1,0 +1,677 @@
+From 3feddb88329e3a9018df888c3ce45e91c92d9d78 Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 08:44:12 +0800
+Subject: [PATCH 1/9] Partially revert "manager: Improve RTL support"
+
+Partially revert 2f150e77e9035b87f289d270e29b52063c068cfc for some translation that we still need to use
+
+(cherry picked from commit 22e129de838cf2d57306c414811371cb5d553084)
+
+Credits: KOWX712
+---
+ manager/app/src/main/res/values-ar/strings.xml     | 2 ++
+ manager/app/src/main/res/values-az/strings.xml     | 2 ++
+ manager/app/src/main/res/values-bg/strings.xml     | 2 ++
+ manager/app/src/main/res/values-bn-rBD/strings.xml | 2 ++
+ manager/app/src/main/res/values-bn/strings.xml     | 2 ++
+ manager/app/src/main/res/values-bs/strings.xml     | 2 ++
+ manager/app/src/main/res/values-da/strings.xml     | 2 ++
+ manager/app/src/main/res/values-de/strings.xml     | 2 ++
+ manager/app/src/main/res/values-es/strings.xml     | 2 ++
+ manager/app/src/main/res/values-et/strings.xml     | 2 ++
+ manager/app/src/main/res/values-fa/strings.xml     | 2 ++
+ manager/app/src/main/res/values-fil/strings.xml    | 2 ++
+ manager/app/src/main/res/values-fr/strings.xml     | 2 ++
+ manager/app/src/main/res/values-hi/strings.xml     | 2 ++
+ manager/app/src/main/res/values-hr/strings.xml     | 2 ++
+ manager/app/src/main/res/values-hu/strings.xml     | 2 ++
+ manager/app/src/main/res/values-in/strings.xml     | 2 ++
+ manager/app/src/main/res/values-it/strings.xml     | 2 ++
+ manager/app/src/main/res/values-iw/strings.xml     | 2 ++
+ manager/app/src/main/res/values-ja/strings.xml     | 2 ++
+ manager/app/src/main/res/values-kn/strings.xml     | 2 ++
+ manager/app/src/main/res/values-ko/strings.xml     | 2 ++
+ manager/app/src/main/res/values-lt/strings.xml     | 2 ++
+ manager/app/src/main/res/values-lv/strings.xml     | 2 ++
+ manager/app/src/main/res/values-mr/strings.xml     | 2 ++
+ manager/app/src/main/res/values-ms/strings.xml     | 2 ++
+ manager/app/src/main/res/values-nl/strings.xml     | 2 ++
+ manager/app/src/main/res/values-pl/strings.xml     | 2 ++
+ manager/app/src/main/res/values-pt-rBR/strings.xml | 2 ++
+ manager/app/src/main/res/values-pt/strings.xml     | 2 ++
+ manager/app/src/main/res/values-ro/strings.xml     | 2 ++
+ manager/app/src/main/res/values-ru/strings.xml     | 2 ++
+ manager/app/src/main/res/values-sl/strings.xml     | 2 ++
+ manager/app/src/main/res/values-sr/strings.xml     | 2 ++
+ manager/app/src/main/res/values-te/strings.xml     | 2 ++
+ manager/app/src/main/res/values-th/strings.xml     | 2 ++
+ manager/app/src/main/res/values-tr/strings.xml     | 2 ++
+ manager/app/src/main/res/values-uk/strings.xml     | 2 ++
+ manager/app/src/main/res/values-vi/strings.xml     | 2 ++
+ manager/app/src/main/res/values-zh-rCN/strings.xml | 2 ++
+ manager/app/src/main/res/values-zh-rHK/strings.xml | 2 ++
+ manager/app/src/main/res/values-zh-rTW/strings.xml | 2 ++
+ manager/app/src/main/res/values/strings.xml        | 2 ++
+ 43 files changed, 86 insertions(+)
+
+diff --git a/manager/app/src/main/res/values-ar/strings.xml b/manager/app/src/main/res/values-ar/strings.xml
+index 90f35a37..04721584 100644
+--- a/manager/app/src/main/res/values-ar/strings.xml
++++ b/manager/app/src/main/res/values-ar/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">إضغط للتثبيت</string>
+     <string name="home_working">يعمل</string>
+     <string name="home_working_version">الإصدار: %s</string>
++    <string name="home_superuser_count">مستخدمين الجذر: %d</string>
++    <string name="home_module_count">الإضافات: %d</string>
+     <string name="home_unsupported">غير مدعوم</string>
+     <string name="home_unsupported_reason">KernelSU يدعم GKI kernels فقط</string>
+     <string name="home_kernel">إصدار النواة</string>
+diff --git a/manager/app/src/main/res/values-az/strings.xml b/manager/app/src/main/res/values-az/strings.xml
+index 25020041..9b1d15b1 100644
+--- a/manager/app/src/main/res/values-az/strings.xml
++++ b/manager/app/src/main/res/values-az/strings.xml
+@@ -6,6 +6,8 @@
+     <string name="home_click_to_install">Yükləmək üçün toxunun</string>
+     <string name="home_working">İşləyir</string>
+     <string name="home_working_version">Versiya: %s</string>
++    <string name="home_superuser_count">Super istifadəçilər: %d</string>
++    <string name="home_module_count">Modullar: %d</string>
+     <string name="home_unsupported_reason">Hal-hazırda KernelSU yalnız GKI nüvələrini dəstəkləyir</string>
+     <string name="home_unsupported">Dəstəklənmir</string>
+     <string name="module_install">Yüklə</string>
+diff --git a/manager/app/src/main/res/values-bg/strings.xml b/manager/app/src/main/res/values-bg/strings.xml
+index b6d98df6..5fe550a0 100644
+--- a/manager/app/src/main/res/values-bg/strings.xml
++++ b/manager/app/src/main/res/values-bg/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Натиснете да инсталирате</string>
+     <string name="home_working">Работи</string>
+     <string name="home_working_version">Версия: %s</string>
++    <string name="home_superuser_count">Суперпотребители: %d</string>
++    <string name="home_module_count">Модули: %d</string>
+     <string name="home_unsupported">Неподдържано</string>
+     <string name="home_unsupported_reason">KernelSU само поддържа GKI кернели за сега.</string>
+     <string name="home_kernel">Версия на кернела</string>
+diff --git a/manager/app/src/main/res/values-bn-rBD/strings.xml b/manager/app/src/main/res/values-bn-rBD/strings.xml
+index fdff1a35..2cd018b7 100644
+--- a/manager/app/src/main/res/values-bn-rBD/strings.xml
++++ b/manager/app/src/main/res/values-bn-rBD/strings.xml
+@@ -6,6 +6,7 @@
+     <string name="module_failed_to_enable">মোডিউল ইনেবল করা যায়নি: %s</string>
+     <string name="home_click_to_install">ইন্সটল করটে চাপুন</string>
+     <string name="home_working">কাজ করছে</string>
++    <string name="home_module_count">মোডিউল: %d</string>
+     <string name="home_unsupported">অমূলক</string>
+     <string name="home_kernel">কর্নেল</string>
+     <string name="home_manager_version">ম্যানেজার ভারসন</string>
+@@ -31,6 +32,7 @@
+     <string name="module_failed_to_disable">মোডিউল ডিসেবল করা যায়নি: %s</string>
+     <string name="module_empty">কোনো মোডিউল ইন্সটল করা নেই</string>
+     <string name="home_working_version">সংস্করণ: %s</string>
++    <string name="home_superuser_count">সুপার ইউজার: %d</string>
+     <string name="profile_namespace">নেইম স্পেস মাউন্ট</string>
+     <string name="profile_namespace_inherited">ইনহেরিটেড</string>
+     <string name="profile_namespace_individual">ইন্ডিভিজুয়াল</string>
+diff --git a/manager/app/src/main/res/values-bn/strings.xml b/manager/app/src/main/res/values-bn/strings.xml
+index 6bef0bf0..92f683da 100644
+--- a/manager/app/src/main/res/values-bn/strings.xml
++++ b/manager/app/src/main/res/values-bn/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">ইনস্টল করার জন্য ক্লিক করুন</string>
+     <string name="home_working"> ওয়ার্কিং</string>
+     <string name="home_working_version">ওয়ার্কিং সংস্করণ: %s</string>
++    <string name="home_superuser_count">সুপার ইউজার: %d</string>
++    <string name="home_module_count">মডিউল: %d</string>
+     <string name="home_unsupported">অসমর্থিত</string>
+     <string name="home_unsupported_reason">KernelSU শুধুমাত্র GKI কার্নেল সমর্থন করে</string>
+     <string name="home_kernel">কার্নেল সংস্করণ</string>
+diff --git a/manager/app/src/main/res/values-bs/strings.xml b/manager/app/src/main/res/values-bs/strings.xml
+index 02fa7361..0560ce7d 100644
+--- a/manager/app/src/main/res/values-bs/strings.xml
++++ b/manager/app/src/main/res/values-bs/strings.xml
+@@ -28,6 +28,8 @@
+     <string name="home">Početna</string>
+     <string name="home_not_installed">Nije instalirano</string>
+     <string name="home_click_to_install">Kliknite da instalirate</string>
++    <string name="home_superuser_count">Superkorisnici: %d</string>
++    <string name="home_module_count">Module: %d</string>
+     <string name="home_unsupported">Nepodržano</string>
+     <string name="home_unsupported_reason">KernelSU samo podržava GKI kernele sad</string>
+     <string name="home_manager_version">Verzija Upravitelja</string>
+diff --git a/manager/app/src/main/res/values-da/strings.xml b/manager/app/src/main/res/values-da/strings.xml
+index 543b2a00..71895efb 100644
+--- a/manager/app/src/main/res/values-da/strings.xml
++++ b/manager/app/src/main/res/values-da/strings.xml
+@@ -1,6 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <string name="home_working">Arbejder</string>
++    <string name="home_module_count">Moduler: %d</string>
+     <string name="home_unsupported">Ikke understøttet</string>
+     <string name="home_kernel">Kernel-version</string>
+     <string name="home_unsupported_reason">KernelSU understøtter nu kun GKI-kerner.</string>
+@@ -53,6 +54,7 @@
+     <string name="home_working_version">Version: %s</string>
+     <string name="home">Hjem</string>
+     <string name="home_not_installed">Ikke installeret</string>
++    <string name="home_superuser_count">Superbrugere: %d</string>
+     <string name="home_fingerprint">Fingeraftryk</string>
+     <string name="selinux_status_unknown">Ukendt</string>
+     <string name="module_failed_to_enable">Aktivering af modul fejlede: %s</string>
+diff --git a/manager/app/src/main/res/values-de/strings.xml b/manager/app/src/main/res/values-de/strings.xml
+index 29a281d2..3c35855c 100644
+--- a/manager/app/src/main/res/values-de/strings.xml
++++ b/manager/app/src/main/res/values-de/strings.xml
+@@ -7,6 +7,7 @@
+     <string name="home_working_version">Version: %s</string>
+     <string name="superuser">Superuser</string>
+     <string name="home_click_to_install">Tippe zum Installieren</string>
++    <string name="home_superuser_count">Superuser: %d</string>
+     <string name="selinux_status_unknown">Unbekannt</string>
+     <string name="selinux_status_enforcing">Erzwingen</string>
+     <string name="reboot_bootloader">In den Bootloader-Modus neustarten</string>
+@@ -39,6 +40,7 @@
+     <string name="new_version_available">Neue Version %s verfügbar, tippen zum Aktualisieren!</string>
+     <string name="force_stop_app">Stopp erzwingen</string>
+     <string name="restart_app">Neustarten</string>
++    <string name="home_module_count">Module: %d</string>
+     <string name="home_manager_version">Manager-Version</string>
+     <string name="home_selinux_status">SELinux Status</string>
+     <string name="selinux_status_disabled">Deaktiviert</string>
+diff --git a/manager/app/src/main/res/values-es/strings.xml b/manager/app/src/main/res/values-es/strings.xml
+index 6bc7e191..a443b0f4 100644
+--- a/manager/app/src/main/res/values-es/strings.xml
++++ b/manager/app/src/main/res/values-es/strings.xml
+@@ -7,6 +7,8 @@
+     <string name="home_working_version">Versión: %s</string>
+     <string name="home_lkm_update_available">Hay disponible una versión más reciente del LKM incluido. Toca para actualizar.</string>
+     <string name="home_lkm_custom">Personalizado</string>
++    <string name="home_superuser_count">Superusuarios: %d</string>
++    <string name="home_module_count">Módulos: %d</string>
+     <string name="home_unsupported">Sin soporte</string>
+     <string name="home_unsupported_reason">KernelSU solo admite kernels GKI por ahora</string>
+     <string name="home_device_model">Modelo del dispositivo</string>
+diff --git a/manager/app/src/main/res/values-et/strings.xml b/manager/app/src/main/res/values-et/strings.xml
+index a714459e..bfca2ab0 100644
+--- a/manager/app/src/main/res/values-et/strings.xml
++++ b/manager/app/src/main/res/values-et/strings.xml
+@@ -2,6 +2,7 @@
+ <resources>
+     <string name="home_working">Töötamine</string>
+     <string name="home_working_version">Versioon: %s</string>
++    <string name="home_module_count">Mooduleid: %d</string>
+     <string name="home_kernel">Tuum</string>
+     <string name="home_manager_version">Manageri versioon</string>
+     <string name="home_fingerprint">Sõrmejälg</string>
+@@ -33,6 +34,7 @@
+     <string name="home_click_to_install">Klõpsa paigaldamiseks</string>
+     <string name="home_not_installed">Pole paigaldatud</string>
+     <string name="home_unsupported">Mittetoetatud</string>
++    <string name="home_superuser_count">Superkasutajaid: %d</string>
+     <string name="home_unsupported_reason">KernelSU toetab hetkel vaid GSI tuumasid</string>
+     <string name="home_selinux_status">SELinuxi olek</string>
+     <string name="selinux_status_disabled">Keelatud</string>
+diff --git a/manager/app/src/main/res/values-fa/strings.xml b/manager/app/src/main/res/values-fa/strings.xml
+index 81d79da0..edd65697 100644
+--- a/manager/app/src/main/res/values-fa/strings.xml
++++ b/manager/app/src/main/res/values-fa/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">برای نصب ضربه بزنید</string>
+     <string name="home_working">به درستی کار می‌کند</string>
+     <string name="home_working_version">نسخه: %s</string>
++    <string name="home_superuser_count">برنامه های با دسترسی روت: %d</string>
++    <string name="home_module_count">ماژول‌ها: %d</string>
+     <string name="home_unsupported">پشتیبانی نشده</string>
+     <string name="home_unsupported_reason">کرنل اس یو فقط هسته های gki را پشتیبانی میکند</string>
+     <string name="home_kernel">هسته</string>
+diff --git a/manager/app/src/main/res/values-fil/strings.xml b/manager/app/src/main/res/values-fil/strings.xml
+index ae7a0040..ff214e76 100644
+--- a/manager/app/src/main/res/values-fil/strings.xml
++++ b/manager/app/src/main/res/values-fil/strings.xml
+@@ -10,6 +10,7 @@
+     <string name="home_working">Gumagana</string>
+     <string name="home_working_version">Bersyon: %s</string>
+     <string name="selinux_status_unknown">Hindi matukoy</string>
++    <string name="home_module_count">Mga Modyul: %d</string>
+     <string name="home_unsupported">Hindi Suportado</string>
+     <string name="home_unsupported_reason">Sinusuportahan lamang ng KernelSU ang mga GKI na kernel.</string>
+     <string name="module_failed_to_enable">Nabigong paganahin ang module: %s</string>
+@@ -67,6 +68,7 @@
+     <string name="profile_namespace_inherited">Minana</string>
+     <string name="settings_umount_modules_default_summary">Ang pangkalahatang default na halaga para sa \"Umount modules\" sa Mga Profile ng App. Kung pinagana, aalisin nito ang lahat ng mga pagbabago sa modyul sa system para sa mga aplikasyon na walang hanay ng Profile.</string>
+     <string name="save_log">I-save ang mga Log</string>
++    <string name="home_superuser_count">Mga Superuser: %d</string>
+     <string name="home_kernel">Bersyon ng kernel</string>
+     <string name="home_fingerprint">Fingerprint</string>
+     <string name="superuser">Superuser</string>
+diff --git a/manager/app/src/main/res/values-fr/strings.xml b/manager/app/src/main/res/values-fr/strings.xml
+index 8b663bd5..91335a9f 100644
+--- a/manager/app/src/main/res/values-fr/strings.xml
++++ b/manager/app/src/main/res/values-fr/strings.xml
+@@ -3,6 +3,8 @@
+     <string name="home_not_installed">Non installé</string>
+     <string name="home_working">Fonctionnel</string>
+     <string name="home_working_version">Version : %s</string>
++    <string name="home_superuser_count">Super-utilisateurs : %d</string>
++    <string name="home_module_count">Modules : %d</string>
+     <string name="home_unsupported_reason">KernelSU prend désormais en charge seulement les noyaux GKI, mais vous pouvez patcher l\'image pour les appareils GKI.</string>
+     <string name="home_kernel">Version du noyau</string>
+     <string name="home_fingerprint">Empreinte</string>
+diff --git a/manager/app/src/main/res/values-hi/strings.xml b/manager/app/src/main/res/values-hi/strings.xml
+index 574ea95c..7bafeb75 100644
+--- a/manager/app/src/main/res/values-hi/strings.xml
++++ b/manager/app/src/main/res/values-hi/strings.xml
+@@ -22,9 +22,11 @@
+     <string name="reboot_edl">EDL मोड में रिबूट करें</string>
+     <string name="restart_app">फिर से चालू करें</string>
+     <string name="profile_capabilities">क्षमताएं</string>
++    <string name="home_superuser_count">सुपरयूजर : %d</string>
+     <string name="module_start_downloading">%s की डाउनलोडिंग स्टार्ट करें</string>
+     <string name="profile_namespace_global">Global</string>
+     <string name="settings_umount_modules_default_summary">ऐप प्रोफाइल में \"अनमाउंट मॉड्यूल\" के लिए ग्लोबल डिफ़ॉल्ट वैल्यू। यदि चालू किया गया है, तो यह एप्लीकेशंस के लिऐ सिस्टम के सभी मॉड्यूल मोडिफिकेशन को हटा देगा जिनकी प्रोफ़ाइल सेट नहीं है।</string>
++    <string name="home_module_count">मॉड्यूल्स : %d</string>
+     <string name="selinux_status_enforcing">एनफोर्सिंग</string>
+     <string name="profile_selinux_context">SELinux context</string>
+     <string name="home_fingerprint">फिंगरप्रिंट</string>
+diff --git a/manager/app/src/main/res/values-hr/strings.xml b/manager/app/src/main/res/values-hr/strings.xml
+index 769aecbf..8b3cf625 100644
+--- a/manager/app/src/main/res/values-hr/strings.xml
++++ b/manager/app/src/main/res/values-hr/strings.xml
+@@ -10,6 +10,8 @@
+     <string name="home_working_version">Verzija: %s</string>
+     <string name="home_click_to_install">Kliknite da instalirate</string>
+     <string name="home_working">Radi</string>
++    <string name="home_superuser_count">Superkorisnici: %d</string>
++    <string name="home_module_count">Moduli: %d</string>
+     <string name="home_unsupported">Nepodržano</string>
+     <string name="home_unsupported_reason">KernelSU sada samo podržava GKI kernele.</string>
+     <string name="home_kernel">Verzija kernela</string>
+diff --git a/manager/app/src/main/res/values-hu/strings.xml b/manager/app/src/main/res/values-hu/strings.xml
+index 1338fc85..4d18da50 100644
+--- a/manager/app/src/main/res/values-hu/strings.xml
++++ b/manager/app/src/main/res/values-hu/strings.xml
+@@ -2,6 +2,7 @@
+ <resources>
+     <string name="home_working">Működik</string>
+     <string name="home_working_version">Verzió: %s</string>
++    <string name="home_module_count">Modulok: %d</string>
+     <string name="home_unsupported_reason">A KernelSU jelenleg csak GKI kerneleket támogat</string>
+     <string name="home_kernel">Kernel</string>
+     <string name="home_manager_version">Alkalmazás verziója</string>
+@@ -45,6 +46,7 @@ Csatlakozzon a %2$s csatornánkhoz</string>
+     <string name="home">Kezdőlap</string>
+     <string name="home_not_installed">Nincs telepítve</string>
+     <string name="home_click_to_install">Kattintson a telepítéshez</string>
++    <string name="home_superuser_count">Engedélyezett alkalmazások: %d</string>
+     <string name="home_unsupported">Nem támogatott</string>
+     <string name="home_selinux_status">SELinux állapot</string>
+     <string name="selinux_status_enforcing">Kényszerített</string>
+diff --git a/manager/app/src/main/res/values-in/strings.xml b/manager/app/src/main/res/values-in/strings.xml
+index e6237d7f..0eaf820d 100644
+--- a/manager/app/src/main/res/values-in/strings.xml
++++ b/manager/app/src/main/res/values-in/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Ketuk untuk memasang</string>
+     <string name="home_working">Berfungsi</string>
+     <string name="home_working_version">Versi: %s</string>
++    <string name="home_superuser_count">Superuser: %d</string>
++    <string name="home_module_count">Modul: %d</string>
+     <string name="home_unsupported">Tidak didukung</string>
+     <string name="home_unsupported_reason">KernelSU sekarang hanya mendukung kernel GKI, tetapi Anda dapat menambal image untuk perangkat GKI.</string>
+     <string name="home_device_model">Model perangkat</string>
+diff --git a/manager/app/src/main/res/values-it/strings.xml b/manager/app/src/main/res/values-it/strings.xml
+index b59edccc..0836a045 100644
+--- a/manager/app/src/main/res/values-it/strings.xml
++++ b/manager/app/src/main/res/values-it/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Clicca per installare</string>
+     <string name="home_working">In esecuzione</string>
+     <string name="home_working_version">Versione: %s</string>
++    <string name="home_superuser_count">Applicazioni con accesso root: %d</string>
++    <string name="home_module_count">Moduli installati: %d</string>
+     <string name="home_unsupported">Non supportato</string>
+     <string name="home_unsupported_reason">KernelSU ora supporta solo i kernel GKI</string>
+     <string name="home_kernel">Kernel</string>
+diff --git a/manager/app/src/main/res/values-iw/strings.xml b/manager/app/src/main/res/values-iw/strings.xml
+index f2d7cee2..4e423319 100644
+--- a/manager/app/src/main/res/values-iw/strings.xml
++++ b/manager/app/src/main/res/values-iw/strings.xml
+@@ -22,9 +22,11 @@
+     <string name="reboot_edl">הפעלה מחדש למצב EDL</string>
+     <string name="restart_app">איתחול</string>
+     <string name="profile_capabilities">יכולת</string>
++    <string name="home_superuser_count">משתמשי על: %d</string>
+     <string name="module_start_downloading">מפעיל מודל: %s</string>
+     <string name="profile_namespace_global">גלובלי</string>
+     <string name="settings_umount_modules_default_summary">ערך ברירת המחדל הגלובלי עבור \"טעינת מודולים\" בפרופילי אפליקציה. אם מופעל, זה יסיר את כל שינויי המודול למערכת עבור יישומים שאין להם ערכת פרופיל.</string>
++    <string name="home_module_count">מודלים:%d</string>
+     <string name="selinux_status_enforcing">אכיפה</string>
+     <string name="profile_selinux_context">הקשר SELinux</string>
+     <string name="home_fingerprint">טביעת אצבע</string>
+diff --git a/manager/app/src/main/res/values-ja/strings.xml b/manager/app/src/main/res/values-ja/strings.xml
+index 01c8a4b0..ef73f2b1 100644
+--- a/manager/app/src/main/res/values-ja/strings.xml
++++ b/manager/app/src/main/res/values-ja/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">タップしてインストール</string>
+     <string name="home_working">動作中</string>
+     <string name="home_working_version">バージョン: %s</string>
++    <string name="home_superuser_count">スーパーユーザー: %d</string>
++    <string name="home_module_count">モジュール: %d</string>
+     <string name="home_unsupported">非対応</string>
+     <string name="home_unsupported_reason">KernelSU は現在 GKI カーネルのみをサポートしています。ただし、GKI デバイス向けにイメージにパッチを適用することは可能です。</string>
+     <string name="home_kernel">カーネル</string>
+diff --git a/manager/app/src/main/res/values-kn/strings.xml b/manager/app/src/main/res/values-kn/strings.xml
+index f025d872..251d529a 100644
+--- a/manager/app/src/main/res/values-kn/strings.xml
++++ b/manager/app/src/main/res/values-kn/strings.xml
+@@ -19,9 +19,11 @@
+     <string name="force_stop_app">ಫೋರ್ಸ್ ಸ್ಟಾಪ್</string>
+     <string name="reboot_edl">EDL ಗೆ ರೀಬೂಟ್</string>
+     <string name="profile_capabilities">ಸಾಮರ್ಥ್ಯಗಳು</string>
++    <string name="home_superuser_count">ಸೂಪರ್‌ಯೂಸರ್‌ಗಳು: %d</string>
+     <string name="module_start_downloading">ಡೌನ್‌ಲೋಡ್ ಮಾಡುವುದನ್ನು ಪ್ರಾರಂಭಿಸಿ: %s</string>
+     <string name="profile_namespace_global">ಜಾಗತಿಕ</string>
+     <string name="settings_umount_modules_default_summary">ಅಪ್ಲಿಕೇಶನ್ ಪ್ರೊಫೈಲ್‌ಗಳಲ್ಲಿ \"Umount ಮಾಡ್ಯೂಲ್\" ಗಾಗಿ ಜಾಗತಿಕ ಡೀಫಾಲ್ಟ್ ಮೌಲ್ಯ. ಸಕ್ರಿಯಗೊಳಿಸಿದರೆ, ಪ್ರೊಫೈಲ್ ಸೆಟ್ ಅನ್ನು ಹೊಂದಿರದ ಅಪ್ಲಿಕೇಶನ್‌ಗಳಿಗಾಗಿ ಸಿಸ್ಟಮ್‌ಗೆ ಎಲ್ಲಾ ಮಾಡ್ಯೂಲ್ ಮಾರ್ಪಾಡುಗಳನ್ನು ಇದು ತೆಗೆದುಹಾಕುತ್ತದೆ.</string>
++    <string name="home_module_count">ಮಾಡ್ಯೂಲ್‌ಗಳು: %d</string>
+     <string name="profile_selinux_context">SELinux ಸಂದರ್ಭ</string>
+     <string name="profile_default">ಡೀಫಾಲ್ಟ್</string>
+     <string name="launch_app">ಲಾಂಚ್</string>
+diff --git a/manager/app/src/main/res/values-ko/strings.xml b/manager/app/src/main/res/values-ko/strings.xml
+index 4206e726..d675ab0b 100644
+--- a/manager/app/src/main/res/values-ko/strings.xml
++++ b/manager/app/src/main/res/values-ko/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">이 곳을 눌러 설치하기</string>
+     <string name="home_working">작동 중</string>
+     <string name="home_working_version">버전: %s</string>
++    <string name="home_superuser_count">슈퍼유저: %d개</string>
++    <string name="home_module_count">모듈: %d개</string>
+     <string name="home_unsupported">지원되지 않음</string>
+     <string name="home_unsupported_reason">KernelSU는 현재 GKI 커널만 지원합니다.</string>
+     <string name="home_kernel">커널 버전</string>
+diff --git a/manager/app/src/main/res/values-lt/strings.xml b/manager/app/src/main/res/values-lt/strings.xml
+index 37002f0d..115f06f5 100644
+--- a/manager/app/src/main/res/values-lt/strings.xml
++++ b/manager/app/src/main/res/values-lt/strings.xml
+@@ -59,7 +59,9 @@
+     <string name="home_click_to_install">Spustelėkite norėdami įdiegti</string>
+     <string name="home_working">Veikia</string>
+     <string name="home_working_version">Versija: %s</string>
++    <string name="home_superuser_count">Supernaudotojai: %d</string>
+     <string name="home_unsupported">Nepalaikoma</string>
++    <string name="home_module_count">Moduliai: %d</string>
+     <string name="home_manager_version">Tvarkyklės versija</string>
+     <string name="home_kernel">Branduolys</string>
+     <string name="home_selinux_status">SELinux statusas</string>
+diff --git a/manager/app/src/main/res/values-lv/strings.xml b/manager/app/src/main/res/values-lv/strings.xml
+index 63ee2bb8..ff12faeb 100644
+--- a/manager/app/src/main/res/values-lv/strings.xml
++++ b/manager/app/src/main/res/values-lv/strings.xml
+@@ -13,6 +13,8 @@
+     <string name="home_click_to_install">Noklikšķiniet, lai uzstādītu</string>
+     <string name="home_working">Darbojas</string>
+     <string name="home_working_version">Versija: %s</string>
++    <string name="home_superuser_count">Superlietotāji: %d</string>
++    <string name="home_module_count">Moduļi: %d</string>
+     <string name="home_unsupported">Neatbalstīts</string>
+     <string name="home_unsupported_reason">KernelSU pagaidām atbalsta tikai GKI kodolus</string>
+     <string name="home_kernel">Kodols</string>
+diff --git a/manager/app/src/main/res/values-mr/strings.xml b/manager/app/src/main/res/values-mr/strings.xml
+index 2dc21837..2a507843 100644
+--- a/manager/app/src/main/res/values-mr/strings.xml
++++ b/manager/app/src/main/res/values-mr/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">इंस्टॉल साठी क्लिक करा</string>
+     <string name="home_working">कार्यरत</string>
+     <string name="home_working_version">आवृत्ती: %s</string>
++    <string name="home_module_count">मॉड्यूल्स: %d</string>
++    <string name="home_superuser_count">सुपरयूझर: %d</string>
+     <string name="home_unsupported">असमर्थित</string>
+     <string name="home_unsupported_reason">KernelSU आता फक्त GKI कर्नलचे समर्थन करते</string>
+     <string name="home_kernel">कर्नल</string>
+diff --git a/manager/app/src/main/res/values-ms/strings.xml b/manager/app/src/main/res/values-ms/strings.xml
+index f7ab2391..90137746 100644
+--- a/manager/app/src/main/res/values-ms/strings.xml
++++ b/manager/app/src/main/res/values-ms/strings.xml
+@@ -6,6 +6,8 @@
+     <string name="reboot_download">Reboot ke Download</string>
+     <string name="module_failed_to_enable">Modul tidak berjaya diaktifkan: %s</string>
+     <string name="reboot_edl">Reboot ke EDL</string>
++    <string name="home_superuser_count">Superusers: %d</string>
++    <string name="home_module_count">Modul: %d</string>
+     <string name="selinux_status_enforcing">Enforcing</string>
+     <string name="home_fingerprint">Cap Jari</string>
+     <string name="reboot_recovery">Reboot ke Recovery</string>
+diff --git a/manager/app/src/main/res/values-nl/strings.xml b/manager/app/src/main/res/values-nl/strings.xml
+index 79a9e69e..183924c8 100644
+--- a/manager/app/src/main/res/values-nl/strings.xml
++++ b/manager/app/src/main/res/values-nl/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Tik om te installeren</string>
+     <string name="home_working">Werkend</string>
+     <string name="home_working_version">Versie: %s</string>
++    <string name="home_superuser_count">Supergebruikers: %d</string>
++    <string name="home_module_count">Modules: %d</string>
+     <string name="home_unsupported">Niet ondersteund</string>
+     <string name="home_unsupported_reason">KernelSU ondersteunt momenteel alleen GKI-kernels, maar je kunt de image patchen voor GKI-apparaten.</string>
+     <string name="home_kernel">Kernel version</string>
+diff --git a/manager/app/src/main/res/values-pl/strings.xml b/manager/app/src/main/res/values-pl/strings.xml
+index 01b3dd14..688787ef 100644
+--- a/manager/app/src/main/res/values-pl/strings.xml
++++ b/manager/app/src/main/res/values-pl/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Kliknij, aby zainstalować</string>
+     <string name="home_working">Działa</string>
+     <string name="home_working_version">Wersja: %s</string>
++    <string name="home_superuser_count">Superużytkownicy: %d</string>
++    <string name="home_module_count">Moduły: %d</string>
+     <string name="home_unsupported">Nieobsługiwany</string>
+     <string name="home_unsupported_reason">KernelSU obsługuje obecnie tylko jądra GKI.</string>
+     <string name="home_kernel">Wersja jądra</string>
+diff --git a/manager/app/src/main/res/values-pt-rBR/strings.xml b/manager/app/src/main/res/values-pt-rBR/strings.xml
+index 50a9565d..853d174f 100644
+--- a/manager/app/src/main/res/values-pt-rBR/strings.xml
++++ b/manager/app/src/main/res/values-pt-rBR/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Clique para instalar</string>
+     <string name="home_working">Em execução</string>
+     <string name="home_working_version">Versão: %s</string>
++    <string name="home_superuser_count">SuperUsuários: %d</string>
++    <string name="home_module_count">Módulos: %d</string>
+     <string name="home_unsupported">Sem suporte</string>
+     <string name="home_unsupported_reason">KernelSU suporta apenas kernels GKI agora</string>
+     <string name="home_kernel">Versão do kernel</string>
+diff --git a/manager/app/src/main/res/values-pt/strings.xml b/manager/app/src/main/res/values-pt/strings.xml
+index 1bdc1bfd..616aa51a 100644
+--- a/manager/app/src/main/res/values-pt/strings.xml
++++ b/manager/app/src/main/res/values-pt/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Clique para instalar</string>
+     <string name="home_working">Funcionando</string>
+     <string name="home_working_version">Versão: %s</string>
++    <string name="home_superuser_count">Super Usuário: %d</string>
++    <string name="home_module_count">Módulos: %d</string>
+     <string name="home_kernel">Kernel</string>
+     <string name="install">Instalar</string>
+     <string name="home_unsupported">Sem suporte</string>
+diff --git a/manager/app/src/main/res/values-ro/strings.xml b/manager/app/src/main/res/values-ro/strings.xml
+index 0ac816ea..3dbea8a3 100644
+--- a/manager/app/src/main/res/values-ro/strings.xml
++++ b/manager/app/src/main/res/values-ro/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Click pentru a instala</string>
+     <string name="home_working">Funcționează</string>
+     <string name="home_working_version">Versiune: %s</string>
++    <string name="home_superuser_count">Super-utilizatori: %d</string>
++    <string name="home_module_count">Module: %d</string>
+     <string name="home_unsupported">Necompatibil</string>
+     <string name="home_unsupported_reason">KernelSU suportă doar nuclee GKI acum</string>
+     <string name="home_kernel">Nucleu</string>
+diff --git a/manager/app/src/main/res/values-ru/strings.xml b/manager/app/src/main/res/values-ru/strings.xml
+index 34398071..9e8ce4c8 100644
+--- a/manager/app/src/main/res/values-ru/strings.xml
++++ b/manager/app/src/main/res/values-ru/strings.xml
+@@ -5,7 +5,9 @@
+     <string name="home_click_to_install">Нажмите, чтобы установить</string>
+     <string name="home_working">Работает</string>
+     <string name="home_working_version">Версия: %s</string>
++    <string name="home_superuser_count">Суперюзеры: %d</string>
+     <!--Don't translate this string!-->
++    <string name="home_module_count">Модули: %d</string>
+     <string name="home_unsupported">Не поддерживается</string>
+     <string name="home_unsupported_reason">Теперь KernelSU поддерживает только ядра GKI, однако вы всё ещё можете пропатчить образ для GKI-устройств.</string>
+     <string name="home_kernel">Версия ядра</string>
+diff --git a/manager/app/src/main/res/values-sl/strings.xml b/manager/app/src/main/res/values-sl/strings.xml
+index a20dba6b..092a257d 100644
+--- a/manager/app/src/main/res/values-sl/strings.xml
++++ b/manager/app/src/main/res/values-sl/strings.xml
+@@ -3,6 +3,7 @@
+     <string name="home_click_to_install">Klikni za namestitev</string>
+     <string name="home_working">V obdelavi</string>
+     <string name="home_working_version">Verzija: %s</string>
++    <string name="home_superuser_count">Superuporabniki: %d</string>
+     <string name="home_unsupported_reason">KernelSU podpira samo GKI kernele</string>
+     <string name="home_kernel">Kernel</string>
+     <string name="home_manager_version">Verzija upravitelja</string>
+@@ -45,6 +46,7 @@
+     <string name="module_changelog">Dnevnik sprememb</string>
+     <string name="settings_profile_template">Predloga za aplikacijski profil</string>
+     <string name="home">Domov</string>
++    <string name="home_module_count">Moduli: %d</string>
+     <string name="home_unsupported">Ne podpira</string>
+     <string name="superuser">SuperUporabnik</string>
+     <string name="module_failed_to_enable">Napaka pri omogočanju modula: %s</string>
+diff --git a/manager/app/src/main/res/values-sr/strings.xml b/manager/app/src/main/res/values-sr/strings.xml
+index c39b2bef..2969bb9c 100644
+--- a/manager/app/src/main/res/values-sr/strings.xml
++++ b/manager/app/src/main/res/values-sr/strings.xml
+@@ -1,5 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="home_superuser_count">Superkorisnici</string>
++    <string name="home_module_count">Moduli: %d</string>
+     <string name="home_click_to_install">Додирните да бисте инсталирали</string>
+     <string name="home">Почетна</string>
+     <string name="home_not_installed">Није инсталирано</string>
+diff --git a/manager/app/src/main/res/values-te/strings.xml b/manager/app/src/main/res/values-te/strings.xml
+index a70a995b..ba1141f8 100644
+--- a/manager/app/src/main/res/values-te/strings.xml
++++ b/manager/app/src/main/res/values-te/strings.xml
+@@ -15,6 +15,8 @@
+     <string name="home_click_to_install">ఇన్‌స్టాల్ చేయడానికి క్లిక్ చేయండి</string>
+     <string name="home_working">పని చేస్తోంది</string>
+     <string name="home_working_version">వెర్షన్: %s</string>
++    <string name="home_superuser_count">సూపర్‌యూజర్‌లు: %d</string>
++    <string name="home_module_count">మాడ్యూల్స్: %d</string>
+     <string name="save_log">లాగ్‌లు సేవ్ చేయండి</string>
+     <string name="settings_sucompat">su బైనరీని మళ్ళించండి</string>
+     <string name="settings_sucompat_summary">యాప్ ప్రొఫైల్‌లో సూపర్‌యూజర్ అనుమతి ఉన్న యాప్‌ల కోసం /system/bin/su ని ksud కి మళ్ళించండి; కొత్త ప్రాసెస్‌లకు మాత్రమే పని చేస్తుంది.</string>
+diff --git a/manager/app/src/main/res/values-th/strings.xml b/manager/app/src/main/res/values-th/strings.xml
+index 43ee0af0..37fecceb 100644
+--- a/manager/app/src/main/res/values-th/strings.xml
++++ b/manager/app/src/main/res/values-th/strings.xml
+@@ -6,6 +6,8 @@
+     <string name="home_working">กำลังทำงาน</string>
+     <string name="home_working_version">เวอร์ชัน: %s</string>
+     <string name="home_manager_version">เวอร์ชันตัวจัดการ</string>
++    <string name="home_superuser_count">สิทธิ์ผู้ใช้ขั้นสูง: %d</string>
++    <string name="home_module_count">โมดูล: %d</string>
+     <string name="home_unsupported">ไม่รองรับ</string>
+     <string name="selinux_status_enforcing">Enforcing</string>
+     <string name="reboot_recovery">รีบูตเข้าสู่โหมดกู้คืน</string>
+diff --git a/manager/app/src/main/res/values-tr/strings.xml b/manager/app/src/main/res/values-tr/strings.xml
+index e262286d..ba952021 100644
+--- a/manager/app/src/main/res/values-tr/strings.xml
++++ b/manager/app/src/main/res/values-tr/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Yüklemek için dokunun</string>
+     <string name="home_working">Çalışıyor</string>
+     <string name="home_working_version">Sürüm: %s</string>
++    <string name="home_superuser_count">Süper kullanıcılar: %d</string>
++    <string name="home_module_count">Modüller: %d</string>
+     <string name="home_unsupported">Desteklenmiyor</string>
+     <string name="home_unsupported_reason">KernelSU şimdilik sadece GKI çekirdeklerini destekliyor</string>
+     <string name="home_kernel">Çekirdek Versiyonu</string>
+diff --git a/manager/app/src/main/res/values-uk/strings.xml b/manager/app/src/main/res/values-uk/strings.xml
+index f98ce792..ba05c007 100644
+--- a/manager/app/src/main/res/values-uk/strings.xml
++++ b/manager/app/src/main/res/values-uk/strings.xml
+@@ -5,6 +5,8 @@
+     <string name="home_click_to_install">Натисніть щоб встановити</string>
+     <string name="home_working">Працює</string>
+     <string name="home_working_version">Версія: %s</string>
++    <string name="home_superuser_count">Суперкористувачі: %d</string>
++    <string name="home_module_count">Модулі: %d</string>
+     <string name="home_unsupported">Не підтримується</string>
+     <string name="home_unsupported_reason">KernelSU зараз підтримує лише ядра GKI.</string>
+     <string name="home_kernel">Версія ядра</string>
+diff --git a/manager/app/src/main/res/values-vi/strings.xml b/manager/app/src/main/res/values-vi/strings.xml
+index 050c94d1..c0ed467f 100644
+--- a/manager/app/src/main/res/values-vi/strings.xml
++++ b/manager/app/src/main/res/values-vi/strings.xml
+@@ -68,6 +68,8 @@
+     <string name="safe_mode">Chế độ An toàn</string>
+     <string name="reboot_to_apply">Khởi động lại để có hiệu lực</string>
+     <string name="home_learn_kernelsu_url">https://kernelsu.org/guide/what-is-kernelsu.html</string>
++    <string name="home_superuser_count">Superusers: %d</string>
++    <string name="home_module_count">Modules: %d</string>
+     <string name="profile_selinux_domain">Tên miền</string>
+     <string name="profile_selinux_rules">Quy tắc</string>
+     <string name="recently_installed">Mới vừa cài đặt</string>
+diff --git a/manager/app/src/main/res/values-zh-rCN/strings.xml b/manager/app/src/main/res/values-zh-rCN/strings.xml
+index 344d2f22..405de288 100644
+--- a/manager/app/src/main/res/values-zh-rCN/strings.xml
++++ b/manager/app/src/main/res/values-zh-rCN/strings.xml
+@@ -7,6 +7,8 @@
+     <string name="home_working_version">版本：%s</string>
+     <string name="home_lkm_update_available">内嵌 LKM 有可用更新，点击更新</string>
+     <string name="home_lkm_custom">自定义</string>
++    <string name="home_superuser_count">超级用户数：%d</string>
++    <string name="home_module_count">模块数：%d</string>
+     <string name="home_unsupported">不支持</string>
+     <string name="home_unsupported_reason">KernelSU 现在只支持 GKI 内核，但是你可以为 GKI 设备补丁镜像</string>
+     <string name="home_device_model">设备型号</string>
+diff --git a/manager/app/src/main/res/values-zh-rHK/strings.xml b/manager/app/src/main/res/values-zh-rHK/strings.xml
+index 47484aa1..98830a9f 100644
+--- a/manager/app/src/main/res/values-zh-rHK/strings.xml
++++ b/manager/app/src/main/res/values-zh-rHK/strings.xml
+@@ -7,6 +7,8 @@
+     <string name="home_working_version">KernelSU 版本：%s</string>
+     <string name="home_lkm_update_available">有可用的內嵌 LKM 更新，按一下更新</string>
+     <string name="home_lkm_custom">自訂</string>
++    <string name="home_superuser_count">超級使用者：%d 個</string>
++    <string name="home_module_count">已安裝模組：%d 個</string>
+     <string name="home_unsupported">不支援</string>
+     <string name="home_unsupported_reason">KernelSU 現僅支援 GKI 核心，但仍可修補 GKI 裝置映像</string>
+     <string name="home_device_model">裝置型號</string>
+diff --git a/manager/app/src/main/res/values-zh-rTW/strings.xml b/manager/app/src/main/res/values-zh-rTW/strings.xml
+index 7c21ecc8..6ddc7f57 100644
+--- a/manager/app/src/main/res/values-zh-rTW/strings.xml
++++ b/manager/app/src/main/res/values-zh-rTW/strings.xml
+@@ -7,6 +7,8 @@
+     <string name="home_working_version">版本：%s</string>
+     <string name="home_lkm_update_available">有可用的內建 LKM 更新，點選更新</string>
+     <string name="home_lkm_custom">自訂</string>
++    <string name="home_superuser_count">授權：%d 個應用程式</string>
++    <string name="home_module_count">掛載：%d 個模組</string>
+     <string name="home_unsupported">未受支援</string>
+     <string name="home_unsupported_reason">KernelSU 目前僅支援 GKI 核心</string>
+     <string name="home_device_model">裝置型號</string>
+diff --git a/manager/app/src/main/res/values/strings.xml b/manager/app/src/main/res/values/strings.xml
+index 76ecca42..d2d591df 100644
+--- a/manager/app/src/main/res/values/strings.xml
++++ b/manager/app/src/main/res/values/strings.xml
+@@ -7,6 +7,8 @@
+     <string name="home_working_version">Version: %s</string>
+     <string name="home_lkm_update_available">A newer bundled LKM is available. Tap to update.</string>
+     <string name="home_lkm_custom">Custom</string>
++    <string name="home_superuser_count">Superusers: %d</string>
++    <string name="home_module_count">Modules: %d</string>
+     <string name="home_unsupported">Unsupported</string>
+     <string name="home_unsupported_reason">KernelSU only supports GKI kernels now, but you can patch the image for GKI devices.</string>
+     <string name="home_device_model">Device model</string>
+-- 
+2.43.0
+

@@ -1,0 +1,307 @@
+From 0f94c095bebf31ae193a74e563ad02d7f90cb60a Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 08:44:12 +0800
+Subject: [PATCH 3/9] manager: add avc spoof toggle
+
+(cherry picked from commit f2a5c911025e309963ae9dff220fcc77d3c0d51f)
+
+Credits: KOWX712
+---
+ manager/app/src/main/cpp/jni.cc               | 11 +++++++++++
+ manager/app/src/main/cpp/ksu.cc               | 19 +++++++++++++++++++
+ manager/app/src/main/cpp/ksu.h                |  5 +++++
+ .../main/java/me/weishu/kernelsu/Natives.kt   |  9 +++++++++
+ .../data/repository/SettingsRepository.kt     |  4 ++++
+ .../data/repository/SettingsRepositoryImpl.kt |  6 ++++++
+ .../ui/screen/settings/SettingsMaterial.kt    | 19 +++++++++++++++++++
+ .../ui/screen/settings/SettingsMiuix.kt       | 13 +++++++++++++
+ .../ui/screen/settings/SettingsScreen.kt      |  1 +
+ .../ui/screen/settings/SettingsUiState.kt     |  5 +++++
+ .../ui/viewmodel/SettingsViewModel.kt         | 13 +++++++++++++
+ .../src/main/res/values-zh-rCN/strings.xml    |  2 ++
+ manager/app/src/main/res/values/strings.xml   |  2 ++
+ 13 files changed, 109 insertions(+)
+
+diff --git a/manager/app/src/main/cpp/jni.cc b/manager/app/src/main/cpp/jni.cc
+index b70fbd4a..1d68e95e 100644
+--- a/manager/app/src/main/cpp/jni.cc
++++ b/manager/app/src/main/cpp/jni.cc
+@@ -365,6 +365,17 @@ Java_me_weishu_kernelsu_Natives_setSelinuxHideEnabled(JNIEnv *env, jobject thiz,
+     return set_selinux_hide_enabled(enabled);
+ }
+ 
++extern "C"
++JNIEXPORT jboolean JNICALL
++Java_me_weishu_kernelsu_Natives_isAvcSpoofEnabled(JNIEnv *env, jobject thiz) {
++    return is_avc_spoof_enabled();
++}
++extern "C"
++JNIEXPORT jboolean JNICALL
++Java_me_weishu_kernelsu_Natives_setAvcSpoofEnabled(JNIEnv *env, jobject thiz, jboolean enabled) {
++    return set_avc_spoof_enabled(enabled);
++}
++
+ extern "C"
+ JNIEXPORT jstring JNICALL
+ Java_me_weishu_kernelsu_Natives_getUserName(JNIEnv *env, jobject thiz, jint uid) {
+diff --git a/manager/app/src/main/cpp/ksu.cc b/manager/app/src/main/cpp/ksu.cc
+index 0e5d6040..e8f2afe2 100644
+--- a/manager/app/src/main/cpp/ksu.cc
++++ b/manager/app/src/main/cpp/ksu.cc
+@@ -197,6 +197,25 @@ bool is_su_enabled() {
+     return cmd.value != 0;
+ }
+ 
++bool set_avc_spoof_enabled(bool enabled) {
++    struct ksu_set_feature_cmd cmd = {};
++    cmd.feature_id = KSU_FEATURE_AVC_SPOOF;
++    cmd.value = enabled ? 1 : 0;
++    return ksuctl(KSU_IOCTL_SET_FEATURE, &cmd) == 0;
++}
++
++bool is_avc_spoof_enabled() {
++    struct ksu_get_feature_cmd cmd = {};
++    cmd.feature_id = KSU_FEATURE_AVC_SPOOF;
++    if (ksuctl(KSU_IOCTL_GET_FEATURE, &cmd) != 0) {
++        return false;
++    }
++    if (!cmd.supported) {
++        return false;
++    }
++    return cmd.value != 0;
++}
++
+ static inline bool get_feature(uint32_t feature_id, uint64_t *out_value, bool *out_supported) {
+     struct ksu_get_feature_cmd cmd = {};
+     cmd.feature_id = feature_id;
+diff --git a/manager/app/src/main/cpp/ksu.h b/manager/app/src/main/cpp/ksu.h
+index 346a26e4..b5d652dc 100644
+--- a/manager/app/src/main/cpp/ksu.h
++++ b/manager/app/src/main/cpp/ksu.h
+@@ -53,6 +53,11 @@ int set_selinux_hide_enabled(bool enabled);
+ 
+ bool is_selinux_hide_enabled();
+ 
++// Avc spoof
++bool set_avc_spoof_enabled(bool enabled);
++
++bool is_avc_spoof_enabled();
++
+ bool get_allow_list(struct ksu_new_get_allow_list_cmd *);
+ 
+ int get_uid_policy_snapshot(struct ksu_get_uid_policy_snapshot_cmd *cmd);
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/Natives.kt b/manager/app/src/main/java/me/weishu/kernelsu/Natives.kt
+index cca8de3f..bf17ae6d 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/Natives.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/Natives.kt
+@@ -93,6 +93,15 @@ object Natives {
+     external fun isSelinuxHideEnabled(): Boolean
+     external fun setSelinuxHideEnabled(enabled: Boolean): Int
+ 
++    /**
++     * Avc spoof can be enabled/disabled.
++     *  0: disabled
++     *  1: enabled
++     *  negative : error
++     */
++    external fun isAvcSpoofEnabled(): Boolean
++    external fun setAvcSpoofEnabled(enabled: Boolean): Boolean
++
+     /**
+      * Get the user name for the uid.
+      */
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
+index bdf72d61..b70122d1 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
+@@ -61,6 +61,10 @@ interface SettingsRepository {
+     suspend fun getShellSuAdbOnlyValue(): Long?
+     fun setShellSuAdbOnlyEnabled(enabled: Boolean): Boolean
+ 
++    suspend fun getAvcSpoofStatus(): String
++    fun isAvcSpoofEnabled(): Boolean
++    fun setAvcSpoofEnabled(enabled: Boolean): Boolean
++
+     fun isDefaultUmountModules(): Boolean
+     fun setDefaultUmountModules(enabled: Boolean): Boolean
+ 
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+index d876fb84..9da00e09 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+@@ -235,6 +235,12 @@ class SettingsRepositoryImpl : SettingsRepository {
+     override fun setShellSuAdbOnlyEnabled(enabled: Boolean): Boolean =
+         execKsud("feature set shell_su_adb_only ${if (enabled) 1 else 0}", true)
+ 
++    override suspend fun getAvcSpoofStatus(): String = getFeatureStatus("avc_spoof")
++
++    override fun isAvcSpoofEnabled(): Boolean = Natives.isAvcSpoofEnabled()
++
++    override fun setAvcSpoofEnabled(enabled: Boolean): Boolean = Natives.setAvcSpoofEnabled(enabled)
++
+     override fun isDefaultUmountModules(): Boolean = Natives.isDefaultUmountModules()
+ 
+     override fun setDefaultUmountModules(enabled: Boolean): Boolean = Natives.setDefaultUmountModules(enabled)
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMaterial.kt
+index 1d3de8ff..61fc6daa 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMaterial.kt
+@@ -24,6 +24,10 @@ import androidx.compose.material.icons.filled.DisplaySettings
+ import androidx.compose.material.icons.filled.FlashOn
+ import androidx.compose.material.icons.filled.Info
+ import androidx.compose.material.icons.filled.LayersClear
++import androidx.compose.material.icons.filled.EditNote
++import androidx.compose.material.icons.filled.ElectricalServices
++import androidx.compose.material.icons.filled.Fence
++import androidx.compose.material.icons.filled.FolderDelete
+ import androidx.compose.material.icons.filled.Palette
+ import androidx.compose.material.icons.filled.RestartAlt
+ import androidx.compose.material.icons.filled.Security
+@@ -288,6 +292,21 @@ fun SettingPagerMaterial(
+                                 onCheckedChange = actions.onSetUseSoftReboot
+                             )
+                         },
++                        {
++                            val avcSpoofSummary = when (uiState.avcSpoofStatus) {
++                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
++                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
++                                else -> stringResource(id = R.string.settings_avc_spoof_summary)
++                            }
++                            SegmentedSwitchItem(
++                                icon = Icons.Filled.EditNote,
++                                title = stringResource(id = R.string.settings_avc_spoof),
++                                summary = avcSpoofSummary,
++                                enabled = uiState.avcSpoofStatus == "supported",
++                                checked = uiState.isAvcSpoofEnabled,
++                                onCheckedChange = actions.onSetAvcSpoofEnabled
++                            )
++                        },
+                     )
+                 )
+ 
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMiuix.kt
+index 82b4a711..c43a1358 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMiuix.kt
+@@ -248,6 +248,19 @@ fun SettingPagerMiuix(
+                                 checked = uiState.isLateLoadMode || uiState.useSoftReboot,
+                                 onCheckedChange = actions.onSetUseSoftReboot
+                             )
++
++                            val avcSpoofSummary = when (uiState.avcSpoofStatus) {
++                                "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
++                                "managed" -> stringResource(id = R.string.feature_status_managed_summary)
++                                else -> stringResource(id = R.string.settings_avc_spoof_summary)
++                            }
++                            SwitchPreference(
++                                title = stringResource(id = R.string.settings_avc_spoof),
++                                summary = avcSpoofSummary,
++                                enabled = uiState.avcSpoofStatus == "supported",
++                                checked = uiState.isAvcSpoofEnabled,
++                                onCheckedChange = actions.onSetAvcSpoofEnabled
++                            )
+                         }
+ 
+                         Card(
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsScreen.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsScreen.kt
+index 6f5541ee..f151546e 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsScreen.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsScreen.kt
+@@ -55,6 +55,7 @@ fun SettingPager(
+         onSetSulogEnabled = viewModel::setSulogEnabled,
+         onSetAdbRootEnabled = viewModel::setAdbRootEnabled,
+         onSetShellSuAdbOnlyEnabled = viewModel::setShellSuAdbOnlyEnabled,
++        onSetAvcSpoofEnabled = viewModel::setAvcSpoofEnabled,
+         onSetDefaultUmountModules = viewModel::setDefaultUmountModules,
+         onSetEnableWebDebugging = viewModel::setEnableWebDebugging,
+         onSetAutoJailbreak = viewModel::setAutoJailbreak,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+index 475cd74a..34e2cdd5 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+@@ -43,6 +43,10 @@ data class SettingsUiState(
+     val sulogStatus: String = "",
+     val isSulogEnabled: Boolean = false,
+ 
++    // Avc spoof
++    val avcSpoofStatus: String = "",
++    val isAvcSpoofEnabled: Boolean = true,
++
+     // Umount Modules
+     val isDefaultUmountModules: Boolean = false,
+ 
+@@ -77,6 +81,7 @@ data class SettingsScreenActions(
+     val onSetSulogEnabled: (Boolean) -> Unit,
+     val onSetAdbRootEnabled: (Boolean) -> Unit,
+     val onSetShellSuAdbOnlyEnabled: (Boolean) -> Unit,
++    val onSetAvcSpoofEnabled: (Boolean) -> Unit,
+     val onSetDefaultUmountModules: (Boolean) -> Unit,
+     val onSetEnableWebDebugging: (Boolean) -> Unit,
+     val onSetAutoJailbreak: (Boolean) -> Unit,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
+index 8e8ec756..410167cd 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
+@@ -85,6 +85,8 @@ class SettingsViewModel(
+             } else {
+                 repo.getShellSuAdbOnlyPersistValue() == 1L
+             }
++            val avcSpoofStatus = repo.getAvcSpoofStatus()
++            val isAvcSpoofEnabled = repo.isAvcSpoofEnabled()
+             val isDefaultUmountModules = repo.isDefaultUmountModules()
+             val uiMode = repo.uiMode
+             val autoJailbreak = repo.autoJailbreak
+@@ -124,6 +126,8 @@ class SettingsViewModel(
+                     isSelinuxHideEnabled = isSelinuxHideEnabled,
+                     sulogStatus = sulogStatus,
+                     isSulogEnabled = isSulogEnabled,
++                    avcSpoofStatus = avcSpoofStatus,
++                    isAvcSpoofEnabled = isAvcSpoofEnabled,
+                     isDefaultUmountModules = isDefaultUmountModules,
+                     isLkmMode = isLkmMode,
+                     autoJailbreak = autoJailbreak,
+@@ -329,6 +333,15 @@ class SettingsViewModel(
+         }
+     }
+ 
++    fun setAvcSpoofEnabled(enabled: Boolean) {
++        viewModelScope.launch(Dispatchers.IO) {
++            if (repo.setAvcSpoofEnabled(enabled)) {
++                repo.execKsudFeatureSave()
++                _uiState.update { it.copy(isAvcSpoofEnabled = enabled) }
++            }
++        }
++    }
++
+     fun setAutoJailbreak(enabled: Boolean) {
+         repo.autoJailbreak = enabled
+         _uiState.update { it.copy(autoJailbreak = enabled) }
+diff --git a/manager/app/src/main/res/values-zh-rCN/strings.xml b/manager/app/src/main/res/values-zh-rCN/strings.xml
+index 405de288..bbacb4e1 100644
+--- a/manager/app/src/main/res/values-zh-rCN/strings.xml
++++ b/manager/app/src/main/res/values-zh-rCN/strings.xml
+@@ -210,6 +210,8 @@
+     <string name="settings_sucompat_summary">允许通过 /system/bin/su 获取 Root 权限</string>
+     <string name="settings_kernel_umount">卸载模块（内核级）</string>
+     <string name="settings_kernel_umount_summary">在内核给需要的应用卸载模块</string>
++    <string name="settings_avc_spoof">avc 日志伪装</string>
++    <string name="settings_avc_spoof_summary">修复日志中 avc denial 导致的 selinux 上下文泄漏</string>
+     <string name="module_install_prompt_with_name">将安装以下模块：%1$s</string>
+     <string name="confirm">确认</string>
+     <string name="processing">处理中…</string>
+diff --git a/manager/app/src/main/res/values/strings.xml b/manager/app/src/main/res/values/strings.xml
+index d2d591df..43d98a98 100644
+--- a/manager/app/src/main/res/values/strings.xml
++++ b/manager/app/src/main/res/values/strings.xml
+@@ -230,6 +230,8 @@
+     <string name="settings_selinux_hide_failed">Error: %d</string>
+     <string name="settings_sulog">SU Log</string>
+     <string name="settings_sulog_summary">Record Root-related events into KernelSU sulog files</string>
++    <string name="settings_avc_spoof">Avc log spoofing</string>
++    <string name="settings_avc_spoof_summary">Fix selinux context leak caused by avc denial in audit log.</string>
+     <string name="feature_status_unsupported_summary">Kernel does not support this feature</string>
+     <string name="feature_status_managed_summary">This feature is managed by a module</string>
+     <string name="feature_status_forced_summary">This feature is forced by boot config</string>
+-- 
+2.43.0
+

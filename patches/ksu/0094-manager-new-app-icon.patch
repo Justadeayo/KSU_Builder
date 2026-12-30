@@ -1,0 +1,1148 @@
+From 54677972cdc89b22f173085c4f9cd84d9c132edb Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 08:44:12 +0800
+Subject: [PATCH 4/9] manager: new app icon
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Thanks to ZG089 for the design
+
+(cherry picked from commit 94fbca0b5987488090cfef4dca7fa4fd490c392d)
+
+Credits: KOWX712, 々𝗭𝗚𝗫 丨「#ɴᴇᴠᴇʀɢɪᴠᴇᴜᴘ」
+---
+ manager/app/src/main/AndroidManifest.xml      | 52 +++++++++++++-
+ .../me/weishu/kernelsu/MainActivityKowsu.kt   |  5 ++
+ .../weishu/kernelsu/MainActivityOfficial.kt   |  5 ++
+ .../data/repository/SettingsRepository.kt     |  1 +
+ .../data/repository/SettingsRepositoryImpl.kt |  4 ++
+ .../me/weishu/kernelsu/ui/MainActivity.kt     |  2 +-
+ .../kernelsu/ui/screen/about/AboutMaterial.kt |  2 +-
+ .../kernelsu/ui/screen/about/AboutMiuix.kt    |  2 +-
+ .../kernelsu/ui/screen/about/AboutScreen.kt   |  4 +-
+ .../kernelsu/ui/screen/about/AboutUiState.kt  |  1 +
+ .../screen/colorpalette/ColorPaletteScreen.kt |  1 +
+ .../ColorPaletteScreenMaterial.kt             | 69 ++++++++++++++++++-
+ .../colorpalette/ColorPaletteScreenMiuix.kt   | 36 ++++++++++
+ .../colorpalette/ColorPaletteUiState.kt       |  1 +
+ .../kernelsu/ui/screen/home/HomeMaterial.kt   |  6 +-
+ .../kernelsu/ui/screen/home/HomeMiuix.kt      |  5 +-
+ .../kernelsu/ui/screen/home/HomeUiState.kt    |  1 +
+ .../ui/screen/module/ModuleMaterial.kt        |  4 +-
+ .../kernelsu/ui/screen/module/ModuleMiuix.kt  |  3 +-
+ .../ui/screen/settings/SettingsUiState.kt     |  1 +
+ .../java/me/weishu/kernelsu/ui/theme/Theme.kt | 34 +++++----
+ .../me/weishu/kernelsu/ui/util/AppInfo.kt     | 39 +++++++++++
+ .../kernelsu/ui/util/DownloadService.kt       |  5 +-
+ .../kernelsu/ui/util/module/Shortcut.kt       | 41 +++++++++--
+ .../kernelsu/ui/viewmodel/HomeViewModel.kt    | 23 +++++++
+ .../ui/viewmodel/MainActivityViewModel.kt     |  1 +
+ .../ui/viewmodel/SettingsViewModel.kt         |  7 ++
+ .../main/res/drawable/ic_launcher_kowsu.xml   | 33 +++++++++
+ .../res/drawable/ic_launcher_kowsu_splash.xml | 36 ++++++++++
+ .../res/mipmap-anydpi/ic_launcher_kowsu.xml   |  6 ++
+ ..._launcher.xml => ic_launcher_official.xml} |  0
+ .../app/src/main/res/values-night/themes.xml  |  4 ++
+ .../src/main/res/values-zh-rCN/strings.xml    |  1 +
+ manager/app/src/main/res/values/strings.xml   |  2 +
+ manager/app/src/main/res/values/themes.xml    |  4 ++
+ 35 files changed, 409 insertions(+), 32 deletions(-)
+ create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/MainActivityKowsu.kt
+ create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/MainActivityOfficial.kt
+ create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/ui/util/AppInfo.kt
+ create mode 100644 manager/app/src/main/res/drawable/ic_launcher_kowsu.xml
+ create mode 100644 manager/app/src/main/res/drawable/ic_launcher_kowsu_splash.xml
+ create mode 100644 manager/app/src/main/res/mipmap-anydpi/ic_launcher_kowsu.xml
+ rename manager/app/src/main/res/mipmap-anydpi/{ic_launcher.xml => ic_launcher_official.xml} (100%)
+
+diff --git a/manager/app/src/main/AndroidManifest.xml b/manager/app/src/main/AndroidManifest.xml
+index b12a76ff..3aeb8e33 100644
+--- a/manager/app/src/main/AndroidManifest.xml
++++ b/manager/app/src/main/AndroidManifest.xml
+@@ -25,7 +25,7 @@
+         android:directBootAware="true"
+         android:fullBackupContent="@xml/backup_rules"
+         android:hasFragileUserData="true"
+-        android:icon="@mipmap/ic_launcher"
++        android:icon="@mipmap/ic_launcher_kowsu"
+         android:label="@string/app_name"
+         android:networkSecurityConfig="@xml/network_security_config"
+         android:supportsRtl="true"
+@@ -33,7 +33,57 @@
+         android:zygotePreloadName="me.weishu.kernelsu.magica.AppZygotePreload">
+         <activity
+             android:name=".ui.MainActivity"
++            android:exported="false" />
++
++        <activity
++            android:name=".MainActivityKowsu"
++            android:enabled="true"
++            android:exported="true"
++            android:icon="@mipmap/ic_launcher_kowsu"
++            android:label="@string/app_name"
++            android:theme="@style/Theme.KernelSU.Starting.Kowsu"
++            android:windowSoftInputMode="adjustResize">
++            <intent-filter>
++                <action android:name="android.intent.action.MAIN" />
++                <category android:name="android.intent.category.LAUNCHER" />
++            </intent-filter>
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++
++                <category android:name="android.intent.category.DEFAULT" />
++                <category android:name="android.intent.category.BROWSABLE" />
++
++                <data android:scheme="content" />
++                <data android:mimeType="application/zip" />
++                <data android:mimeType="application/x-zip-compressed" />
++                <data android:mimeType="application/x-zip" />
++            </intent-filter>
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++
++                <category android:name="android.intent.category.DEFAULT" />
++
++                <data
++                    android:host="action"
++                    android:scheme="ksu" />
++            </intent-filter>
++            <intent-filter>
++                <action android:name="android.intent.action.VIEW" />
++
++                <category android:name="android.intent.category.DEFAULT" />
++
++                <data
++                    android:host="webui"
++                    android:scheme="ksu" />
++            </intent-filter>
++        </activity>
++
++        <activity
++            android:name=".MainActivityOfficial"
++            android:enabled="false"
+             android:exported="true"
++            android:icon="@mipmap/ic_launcher_official"
++            android:label="@string/app_name_official"
+             android:theme="@style/Theme.KernelSU.Starting"
+             android:windowSoftInputMode="adjustResize">
+             <intent-filter>
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/MainActivityKowsu.kt b/manager/app/src/main/java/me/weishu/kernelsu/MainActivityKowsu.kt
+new file mode 100644
+index 00000000..8a7a4b2f
+--- /dev/null
++++ b/manager/app/src/main/java/me/weishu/kernelsu/MainActivityKowsu.kt
+@@ -0,0 +1,5 @@
++package me.weishu.kernelsu
++
++import me.weishu.kernelsu.ui.MainActivity
++
++class MainActivityKowsu : MainActivity()
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/MainActivityOfficial.kt b/manager/app/src/main/java/me/weishu/kernelsu/MainActivityOfficial.kt
+new file mode 100644
+index 00000000..4dee1081
+--- /dev/null
++++ b/manager/app/src/main/java/me/weishu/kernelsu/MainActivityOfficial.kt
+@@ -0,0 +1,5 @@
++package me.weishu.kernelsu
++
++import me.weishu.kernelsu.ui.MainActivity
++
++class MainActivityOfficial : MainActivity()
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
+index b70122d1..7c46bff4 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
+@@ -10,6 +10,7 @@ interface SettingsRepository {
+     var keyColor: Int
+     var colorStyle: String
+     var colorSpec: String
++    var enableOfficialLauncher: Boolean
+     var enablePredictiveBack: Boolean
+     var enableSwipeDismiss: Boolean
+     var pagerInterceptionMode: Int
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+index 9da00e09..4ec423b4 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+@@ -74,6 +74,10 @@ class SettingsRepositoryImpl : SettingsRepository {
+         get() = prefs.getString("color_spec", ColorSpec.SpecVersion.SPEC_2025.name) ?: ColorSpec.SpecVersion.SPEC_2025.name
+         set(value) = prefs.edit { putString("color_spec", value) }
+ 
++    override var enableOfficialLauncher: Boolean
++        get() = prefs.getBoolean("enable_official_launcher", false)
++        set(value) = prefs.edit { putBoolean("enable_official_launcher", value) }
++
+     override var enablePredictiveBack: Boolean
+         get() = prefs.getBoolean("enable_predictive_back", true)
+         set(value) = prefs.edit { putBoolean("enable_predictive_back", value) }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
+index 9a5fa181..1fc79314 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/MainActivity.kt
+@@ -135,7 +135,7 @@ import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
+ import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
+ import top.yukonga.miuix.kmp.utils.pagerGestureOverride
+ 
+-class MainActivity : ComponentActivity() {
++open class MainActivity : ComponentActivity() {
+ 
+     private val intentChannel = Channel<Intent>(capacity = Channel.BUFFERED)
+     private var contentReady = false
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMaterial.kt
+index 6e35b1b7..34f2af16 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMaterial.kt
+@@ -79,7 +79,7 @@ fun AboutScreenMaterial(
+                             .background(Color.White)
+                     ) {
+                         Image(
+-                            painter = painterResource(id = R.drawable.ic_launcher_foreground),
++                            painter = painterResource(id = state.appIconRes),
+                             contentDescription = null,
+                             contentScale = FixedScale(1f)
+                         )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMiuix.kt
+index a8837a80..61127901 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutMiuix.kt
+@@ -288,7 +288,7 @@ private fun AboutContent(
+             ) {
+                 Image(
+                     modifier = Modifier.requiredSize(140.dp),
+-                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
++                    painter = painterResource(id = state.appIconRes),
+                     contentDescription = null,
+                 )
+             }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutScreen.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutScreen.kt
+index 22773368..b1f98527 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutScreen.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutScreen.kt
+@@ -9,6 +9,7 @@ import me.weishu.kernelsu.R
+ import me.weishu.kernelsu.ui.LocalUiMode
+ import me.weishu.kernelsu.ui.UiMode
+ import me.weishu.kernelsu.ui.navigation3.LocalNavigator
++import me.weishu.kernelsu.ui.util.AppInfo
+ 
+ @Composable
+ fun AboutScreen() {
+@@ -21,7 +22,8 @@ fun AboutScreen() {
+     )
+     val state = AboutUiState(
+         title = stringResource(R.string.about),
+-        appName = stringResource(R.string.app_name),
++        appName = AppInfo.appName(),
++        appIconRes = AppInfo.appIconRes(),
+         versionName = BuildConfig.VERSION_NAME,
+         links = extractLinks(htmlString),
+     )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutUiState.kt
+index 6f7111a9..c760bccb 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/about/AboutUiState.kt
+@@ -6,6 +6,7 @@ import androidx.compose.runtime.Immutable
+ data class AboutUiState(
+     val title: String,
+     val appName: String,
++    val appIconRes: Int,
+     val versionName: String,
+     val links: List<LinkInfo>,
+ )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt
+index 6cd85be5..ac30b6d8 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreen.kt
+@@ -48,6 +48,7 @@ fun ColorPaletteScreen() {
+         onSetColorMode = viewModel::setColorMode,
+         onSetColorStyle = viewModel::setColorStyle,
+         onSetColorSpec = viewModel::setColorSpec,
++        onSetEnableOfficialLauncher = viewModel::setEnableOfficialLauncher,
+         onSetEnableBlur = viewModel::setEnableBlur,
+         onSetEnableFloatingBottomBar = viewModel::setEnableFloatingBottomBar,
+         onSetEnableNavigationBadge = viewModel::setEnableNavigationBadge,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
+index 81c062dc..dde9340f 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
+@@ -1,6 +1,8 @@
+ package me.weishu.kernelsu.ui.screen.colorpalette
+ 
+ import android.annotation.SuppressLint
++import android.content.ComponentName
++import android.content.pm.PackageManager
+ import android.os.Build
+ import androidx.compose.animation.core.animateFloatAsState
+ import androidx.compose.foundation.BorderStroke
+@@ -28,10 +30,12 @@ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.navigationBars
+ import androidx.compose.foundation.layout.only
+ import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.requiredSize
+ import androidx.compose.foundation.layout.safeDrawing
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.width
+ import androidx.compose.foundation.lazy.LazyColumn
++import androidx.compose.foundation.layout.wrapContentSize
+ import androidx.compose.foundation.lazy.LazyRow
+ import androidx.compose.foundation.lazy.items
+ import androidx.compose.foundation.shape.RoundedCornerShape
+@@ -80,6 +84,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
+ import androidx.compose.ui.platform.LocalConfiguration
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalHapticFeedback
++import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.semantics.role
+@@ -95,6 +100,8 @@ import me.weishu.kernelsu.R
+ import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
+ import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+ import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
++import me.weishu.kernelsu.MainActivityKowsu
++import me.weishu.kernelsu.MainActivityOfficial
+ import me.weishu.kernelsu.ui.component.material.SegmentedColumn
+ import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
+ import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
+@@ -175,7 +182,9 @@ fun ColorPaletteScreenMaterial(
+             verticalArrangement = Arrangement.spacedBy(13.dp)
+         ) {
+             item {
+-                ThemePreviewCard()
++                ThemePreviewCard(
++                    officialIcon = uiState.enableOfficialLauncher,
++                )
+             }
+ 
+             item {
+@@ -260,6 +269,58 @@ fun ColorPaletteScreenMaterial(
+                 }
+             }
+ 
++            item {
++                Row(
++                    modifier = Modifier
++                        .padding(horizontal = 16.dp)
++                        .fillMaxWidth(),
++                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
++                ) {
++                    val launcherOptions = listOf(false, true)
++                    launcherOptions.forEachIndexed { index, isOfficial ->
++                        ExpressiveToggleButton(
++                            checked = uiState.enableOfficialLauncher == isOfficial,
++                            onCheckedChange = { enabled ->
++                                if (enabled) {
++                                    actions.onSetEnableOfficialLauncher(isOfficial)
++                                    val pm = context.packageManager
++                                    val kowsuComponent = ComponentName(context, MainActivityKowsu::class.java)
++                                    val officialComponent = ComponentName(context, MainActivityOfficial::class.java)
++                                    val [enableComp, disableComp] = if (isOfficial) officialComponent to kowsuComponent else kowsuComponent to officialComponent
++
++                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
++                                    pm.setComponentEnabledSetting(enableComp, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
++                                    pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
++                                }
++                            },
++                            modifier = Modifier
++                                .weight(1f)
++                                .semantics { role = Role.RadioButton },
++                            shapes = when (index) {
++                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
++                                1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
++                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
++                            },
++                        ) {
++                            Row(
++                                horizontalArrangement = Arrangement.spacedBy(4.dp),
++                                verticalAlignment = Alignment.CenterVertically
++                            ) {
++                                Icon(
++                                    painter = painterResource(id = if (isOfficial) R.drawable.ic_launcher_monochrome else R.drawable.ic_launcher_kowsu),
++                                    contentDescription = null,
++                                    modifier = Modifier
++                                        .size(24.dp)
++                                        .wrapContentSize(unbounded = true)
++                                        .requiredSize(48.dp)
++                                )
++                                Text(if (isOfficial) stringResource(R.string.app_name_official) else stringResource(R.string.app_name))
++                            }
++                        }
++                    }
++                }
++            }
++
+             item {
+                 SegmentedColumn(
+                     modifier = Modifier.padding(horizontal = 16.dp),
+@@ -476,7 +537,9 @@ fun ColorPaletteScreenMaterial(
+ 
+ @SuppressLint("ConfigurationScreenWidthHeight")
+ @Composable
+-private fun ThemePreviewCard() {
++private fun ThemePreviewCard(
++    officialIcon: Boolean = false,
++) {
+     val configuration = LocalConfiguration.current
+     val screenWidth = configuration.screenWidthDp.toFloat()
+     val screenHeight = configuration.screenHeightDp.toFloat()
+@@ -508,7 +571,7 @@ private fun ThemePreviewCard() {
+                         verticalAlignment = Alignment.CenterVertically
+                     ) {
+                         Text(
+-                            text = stringResource(id = R.string.app_name),
++                            text = if (officialIcon) stringResource(R.string.app_name_official) else stringResource(R.string.app_name),
+                             style = MaterialTheme.typography.bodyMedium,
+                             color = colorScheme.onSurface
+                         )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
+index 51a8e815..80f348ee 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
+@@ -1,5 +1,7 @@
+ package me.weishu.kernelsu.ui.screen.colorpalette
+ 
++import android.content.ComponentName
++import android.content.pm.PackageManager
+ import android.os.Build
+ import androidx.annotation.StringRes
+ import androidx.compose.animation.AnimatedVisibility
+@@ -25,8 +27,10 @@ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.layout.navigationBars
+ import androidx.compose.foundation.layout.only
+ import androidx.compose.foundation.layout.padding
++import androidx.compose.foundation.layout.requiredSize
+ import androidx.compose.foundation.layout.size
+ import androidx.compose.foundation.layout.systemBars
++import androidx.compose.foundation.layout.wrapContentSize
+ import androidx.compose.foundation.lazy.LazyColumn
+ import androidx.compose.foundation.selection.selectable
+ import androidx.compose.foundation.selection.selectableGroup
+@@ -46,7 +50,9 @@ import androidx.compose.ui.graphics.Brush
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.input.nestedscroll.nestedScroll
++import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalLayoutDirection
++import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.text.font.FontWeight
+@@ -55,6 +61,8 @@ import androidx.compose.ui.unit.LayoutDirection
+ import androidx.compose.ui.unit.dp
+ import com.materialkolor.dynamiccolor.ColorSpec
+ import me.weishu.kernelsu.R
++import me.weishu.kernelsu.MainActivityKowsu
++import me.weishu.kernelsu.MainActivityOfficial
+ import me.weishu.kernelsu.ui.component.miuix.ScaleDialog
+ import me.weishu.kernelsu.ui.theme.AppSettings
+ import me.weishu.kernelsu.ui.theme.ColorMode
+@@ -105,6 +113,8 @@ fun ColorPaletteScreenMiuix(
+     val uiState = state.uiState
+     val wide = shouldShowSplitPane()
+ 
++    val context = LocalContext.current
++
+     Scaffold(
+         topBar = {
+             GlassTopAppBar(
+@@ -232,6 +242,32 @@ fun ColorPaletteScreenMiuix(
+                 }
+                 item(key = "interface") {
+                     ThemeSettingsGroup(R.string.settings_theme_group_interface) {
++                        SwitchPreference(
++                            title = stringResource(id = R.string.settings_official_icon),
++                            startAction = {
++                                Icon(
++                                    painter = painterResource(R.drawable.ic_launcher_monochrome),
++                                    contentDescription = stringResource(id = R.string.settings_official_icon),
++                                    modifier = Modifier
++                                        .padding(end = 6.dp)
++                                        .size(24.dp)
++                                        .wrapContentSize(unbounded = true)
++                                        .requiredSize(48.dp),
++                                    tint = colorScheme.onBackground
++                                )
++                            },
++                            checked = uiState.enableOfficialLauncher,
++                            onCheckedChange = { enabled ->
++                                actions.onSetEnableOfficialLauncher(enabled)
++                                val pm = context.packageManager
++                                val kowsuComponent = ComponentName(context, MainActivityKowsu::class.java)
++                                val officialComponent = ComponentName(context, MainActivityOfficial::class.java)
++                                val (enableComp, disableComp) = if (enabled) officialComponent to kowsuComponent else kowsuComponent to officialComponent
++
++                                pm.setComponentEnabledSetting(enableComp, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
++                                pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
++                            }
++                        )
+                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                             SwitchPreference(
+                                 title = stringResource(id = R.string.settings_enable_blur),
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt
+index 54ea5e30..1ad83165 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteUiState.kt
+@@ -24,6 +24,7 @@ data class ColorPaletteScreenActions(
+     val onSetColorMode: (ColorMode) -> Unit,
+     val onSetColorStyle: (String) -> Unit,
+     val onSetColorSpec: (String) -> Unit,
++    val onSetEnableOfficialLauncher: (Boolean) -> Unit,
+     val onSetEnableBlur: (Boolean) -> Unit,
+     val onSetEnableFloatingBottomBar: (Boolean) -> Unit,
+     val onSetEnableNavigationBadge: (Boolean) -> Unit,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt
+index 4110e0a5..399726e8 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMaterial.kt
+@@ -83,7 +83,7 @@ fun HomePagerMaterial(
+     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+ 
+     ExpressiveScaffold(
+-        topBar = { TopBar(scrollBehavior = scrollBehavior) },
++        topBar = { TopBar(appName = state.appName, scrollBehavior = scrollBehavior) },
+         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+     ) { innerPadding ->
+         Column(
+@@ -178,10 +178,11 @@ private fun UpdateCard(
+ 
+ @Composable
+ private fun TopBar(
++    appName: String,
+     scrollBehavior: TopAppBarScrollBehavior? = null
+ ) {
+     LargeFlexibleTopAppBar(
+-        title = { Text(stringResource(R.string.app_name)) },
++        title = { Text(appName) },
+         actions = { RebootListPopup() },
+         colors = expressiveTopAppBarColors(),
+         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+@@ -586,6 +587,7 @@ private fun previewHomeScreenState(
+     isLateLoadMode: Boolean = false,
+     selinuxStatus: String = "Enforcing",
+ ) = HomeUiState(
++    appName = "KernelSU",
+     kernelVersion = KernelVersion(6, 1, 0),
+     ksuVersion = ksuVersion,
+     lkmMode = lkmMode,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
+index 4567c671..dfed7bbf 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
+@@ -105,6 +105,7 @@ fun HomePagerMiuix(
+     Scaffold(
+         topBar = {
+             TopBar(
++                appName = state.appName,
+                 scrollBehavior = scrollBehavior,
+                 backdrop = backdrop,
+             )
+@@ -224,6 +225,7 @@ private fun UpdateCard(
+ 
+ @Composable
+ private fun TopBar(
++    appName: String,
+     scrollBehavior: ScrollBehavior,
+     backdrop: LayerBackdrop?,
+ ) {
+@@ -235,7 +237,7 @@ private fun TopBar(
+         defaultWindowInsetsPadding = false,
+         backdrop = backdrop,
+         progressiveBlur = true,
+-        title = stringResource(R.string.app_name),
++        title = appName,
+         actions = {
+             RebootListPopupMiuix()
+         },
+@@ -697,6 +699,7 @@ private fun previewHomeScreenState(
+     isLateLoadMode: Boolean = false,
+     selinuxStatus: String = "Enforcing",
+ ) = HomeUiState(
++    appName = "KernelSU",
+     kernelVersion = KernelVersion(6, 1, 0),
+     ksuVersion = ksuVersion,
+     lkmMode = lkmMode,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
+index 95d38014..1bd1955e 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeUiState.kt
+@@ -6,6 +6,7 @@ import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
+ 
+ @Immutable
+ data class HomeUiState(
++    val appName: String,
+     val kernelVersion: KernelVersion,
+     val ksuVersion: Int?,
+     val managerUAPIVersion: Int,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMaterial.kt
+index 9190dc0f..bc69c764 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMaterial.kt
+@@ -113,7 +113,6 @@ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalHapticFeedback
+ import androidx.compose.ui.platform.LocalResources
+-import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.Role
+ import androidx.compose.ui.semantics.role
+@@ -141,6 +140,7 @@ import me.weishu.kernelsu.ui.component.material.SnackBarHost
+ import me.weishu.kernelsu.ui.component.material.TonalCard
+ import me.weishu.kernelsu.ui.component.statustag.StatusTag
+ import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
++import me.weishu.kernelsu.ui.util.AppInfo
+ import me.weishu.kernelsu.ui.util.reboot
+ import top.yukonga.miuix.kmp.nav.gesture.WindowNavigationEventBridge
+ 
+@@ -599,7 +599,7 @@ private fun ModuleShortcutSheet(
+                             .background(Color.White)
+                     )
+                     Image(
+-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
++                        painter = AppInfo.appIconForeground(),
+                         contentDescription = null,
+                         contentScale = FixedScale(1.5f)
+                     )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt
+index 1b43e797..3184ca7d 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt
+@@ -102,6 +102,7 @@ import me.weishu.kernelsu.ui.component.miuix.searchPageModifier
+ import me.weishu.kernelsu.ui.theme.LocalEnableBlur
+ import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
+ import me.weishu.kernelsu.ui.theme.isInDarkTheme
++import me.weishu.kernelsu.ui.util.AppInfo
+ import me.weishu.kernelsu.ui.util.LocalPageBackdrop
+ import me.weishu.kernelsu.ui.util.getFileName
+ import me.weishu.kernelsu.ui.util.horizontalOnly
+@@ -561,7 +562,7 @@ private fun ModuleShortcutDialog(
+                                 .background(Color.White)
+                         )
+                         Image(
+-                            painter = painterResource(id = R.drawable.ic_launcher_foreground),
++                            painter = AppInfo.appIconForeground(),
+                             contentDescription = null,
+                             contentScale = FixedScale(1.5f)
+                         )
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+index 34e2cdd5..87bb9b4a 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsUiState.kt
+@@ -16,6 +16,7 @@ data class SettingsUiState(
+     val keyColor: Int = 0,
+     val colorStyle: String = PaletteStyle.TonalSpot.name,
+     val colorSpec: String = ColorSpec.SpecVersion.Default.name,
++    val enableOfficialLauncher: Boolean = false,
+     val enablePredictiveBack: Boolean = true,
+     val enableSwipeDismiss: Boolean = true,
+     val pagerInterceptionMode: Int = 1,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt
+index 16f1fd78..b08a807d 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/theme/Theme.kt
+@@ -2,6 +2,7 @@ package me.weishu.kernelsu.ui.theme
+ 
+ import androidx.compose.foundation.isSystemInDarkTheme
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.ReadOnlyComposable
+ import androidx.compose.runtime.staticCompositionLocalOf
+ import com.materialkolor.dynamiccolor.ColorSpec
+@@ -62,6 +63,7 @@ data class AppSettings(
+     val paletteStyle: PaletteStyle,
+     val colorSpec: ColorSpec.SpecVersion,
+     val miuixPureBlack: Boolean = false,
++    val enableOfficialLauncher: Boolean = false,
+ )
+ 
+ val PaletteStyle.supportsSpec2025: Boolean
+@@ -110,7 +112,9 @@ object ThemeController {
+             ColorSpec.SpecVersion.SPEC_2025
+         }
+ 
+-        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, repo.miuixPureBlack)
++        val enableOfficialLauncher = repo.enableOfficialLauncher
++
++        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, repo.miuixPureBlack, enableOfficialLauncher)
+     }
+ }
+ 
+@@ -120,17 +124,21 @@ fun KernelSUTheme(
+     uiMode: UiMode = LocalUiMode.current,
+     content: @Composable () -> Unit
+ ) {
+-
+-    when (uiMode) {
+-        UiMode.Miuix -> MiuixKernelSUTheme(
+-            appSettings = appSettings,
+-            content = content
+-        )
+-
+-        UiMode.Material -> MaterialKernelSUTheme(
+-            appSettings = appSettings,
+-            content = content
+-        )
++    CompositionLocalProvider(
++        LocalColorMode provides appSettings.colorMode.value,
++        LocalEnableOfficialLauncher provides appSettings.enableOfficialLauncher,
++    ) {
++        when (uiMode) {
++            UiMode.Miuix -> MiuixKernelSUTheme(
++                appSettings = appSettings,
++                content = content
++            )
++
++            UiMode.Material -> MaterialKernelSUTheme(
++                appSettings = appSettings,
++                content = content
++            )
++        }
+     }
+ }
+ 
+@@ -146,6 +154,8 @@ fun isInDarkTheme(): Boolean {
+ 
+ val LocalColorMode = staticCompositionLocalOf { 0 }
+ 
++val LocalEnableOfficialLauncher = staticCompositionLocalOf { false }
++
+ val LocalEnableBlur = staticCompositionLocalOf { false }
+ 
+ val LocalEnableFloatingBottomBar = staticCompositionLocalOf { false }
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/AppInfo.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/AppInfo.kt
+new file mode 100644
+index 00000000..db12709b
+--- /dev/null
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/AppInfo.kt
+@@ -0,0 +1,39 @@
++package me.weishu.kernelsu.ui.util
++
++import androidx.compose.runtime.Composable
++import androidx.compose.ui.res.painterResource
++import androidx.compose.ui.res.stringResource
++import me.weishu.kernelsu.R
++import me.weishu.kernelsu.ui.theme.LocalEnableOfficialLauncher
++
++object AppInfo {
++    @Composable
++    fun appName(): String {
++        return if (LocalEnableOfficialLauncher.current) {
++            stringResource(R.string.app_name_official)
++        } else {
++            stringResource(R.string.app_name)
++        }
++    }
++
++    @Composable
++    fun appIconRes(): Int {
++        return if (LocalEnableOfficialLauncher.current) {
++            R.drawable.ic_launcher_foreground
++        } else {
++            R.drawable.ic_launcher_kowsu
++        }
++    }
++
++    @Composable
++    fun appIconForeground() = painterResource(id = appIconRes())
++
++    @Composable
++    fun appIconMonochrome() = painterResource(
++        id = if (LocalEnableOfficialLauncher.current) {
++            R.drawable.ic_launcher_monochrome
++        } else {
++            R.drawable.ic_launcher_kowsu
++        }
++    )
++}
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/DownloadService.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/DownloadService.kt
+index d64320c2..c3d2a3de 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/DownloadService.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/DownloadService.kt
+@@ -30,7 +30,7 @@ import me.weishu.kernelsu.data.registry.RegistryDownloadStore
+ import me.weishu.kernelsu.data.registry.RegistryUrls
+ import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
+ import me.weishu.kernelsu.ksuApp
+-import me.weishu.kernelsu.ui.MainActivity
++import me.weishu.kernelsu.ui.util.module.Shortcut
+ import okhttp3.Call
+ import okhttp3.OkHttpClient
+ import okhttp3.Request
+@@ -375,7 +375,8 @@ class DownloadService : Service() {
+ 
+         val primaryPendingIntent = when (completionAction) {
+             DownloadCompletionAction.INSTALL_MODULE -> PendingIntent.getActivity(
+-                this, id, Intent(this, MainActivity::class.java).apply {
++                this, id, Intent().apply {
++                    component = Shortcut.getLauncherComponent(this@DownloadService)
+                     action = ACTION_INSTALL_MODULE
+                     putExtra(EXTRA_MODULE_URI, uri.toString())
+                     putExtra(EXTRA_DOWNLOAD_ID, id)
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/module/Shortcut.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/module/Shortcut.kt
+index c0797a53..2059dd4f 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/util/module/Shortcut.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/util/module/Shortcut.kt
+@@ -1,24 +1,29 @@
+ package me.weishu.kernelsu.ui.util.module
+ 
+ import android.app.AppOpsManager
++import android.content.ComponentName
+ import android.content.Context
+ import android.content.Intent
+ import android.graphics.Bitmap
+ import android.graphics.BitmapFactory
++import android.graphics.Canvas
+ import android.net.Uri
+ import android.provider.Settings
+ import android.util.Log
+ import android.widget.Toast
++import androidx.core.content.ContextCompat
+ import androidx.core.content.pm.ShortcutInfoCompat
+ import androidx.core.content.pm.ShortcutManagerCompat
++import androidx.core.graphics.createBitmap
+ import androidx.core.graphics.drawable.IconCompat
+ import androidx.core.graphics.scale
+ import androidx.core.net.toUri
+ import com.topjohnwu.superuser.io.SuFile
+ import com.topjohnwu.superuser.io.SuFileInputStream
++import me.weishu.kernelsu.MainActivityKowsu
++import me.weishu.kernelsu.MainActivityOfficial
+ import me.weishu.kernelsu.R
+ import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
+-import me.weishu.kernelsu.ui.MainActivity
+ import me.weishu.kernelsu.ui.screen.module.ShortcutType
+ import me.weishu.kernelsu.ui.util.getRootShell
+ import me.weishu.kernelsu.ui.util.isColorOS
+@@ -52,7 +57,8 @@ object Shortcut {
+         iconUri: String?
+     ) {
+         val shortcutId = "module_action_$moduleId"
+-        val shortcutIntent = Intent(context, MainActivity::class.java).apply {
++        val shortcutIntent = Intent().apply {
++            component = getLauncherComponent(context)
+             action = Intent.ACTION_VIEW
+             data = buildShortcutUri(moduleId, ShortcutType.Action)
+             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+@@ -75,7 +81,8 @@ object Shortcut {
+         iconUri: String?
+     ) {
+         val shortcutId = "module_webui_$moduleId"
+-        val shortcutIntent = Intent(context, MainActivity::class.java).apply {
++        val shortcutIntent = Intent().apply {
++            component = getLauncherComponent(context)
+             action = Intent.ACTION_VIEW
+             data = buildShortcutUri(moduleId, ShortcutType.WebUI)
+             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+@@ -104,7 +111,7 @@ object Shortcut {
+         Log.d(TAG, "$logPrefix: shortcutId=$shortcutId, hasPinned=$hasPinned")
+ 
+         val iconCompat = createShortcutIcon(context, iconUri)
+-        val finalIcon = iconCompat ?: IconCompat.createWithResource(context, R.mipmap.ic_launcher)
++        val finalIcon = iconCompat ?: getDefaultIconBitmap(context)?.let { IconCompat.createWithBitmap(it) }
+ 
+         val shortcut = ShortcutInfoCompat.Builder(context, shortcutId)
+             .setShortLabel(name)
+@@ -289,6 +296,32 @@ object Shortcut {
+         }
+     }
+ 
++    fun getDefaultIconBitmap(context: Context): Bitmap? {
++        val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
++        val isOfficial = prefs.getBoolean("enable_official_launcher", false)
++        val resId = if (isOfficial) R.mipmap.ic_launcher_official else R.mipmap.ic_launcher_kowsu
++        return getBitmapFromVectorDrawable(context, resId)
++    }
++
++    fun getLauncherComponent(context: Context): ComponentName {
++        val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
++        val isOfficial = prefs.getBoolean("enable_official_launcher", false)
++        return if (isOfficial) {
++            ComponentName(context, MainActivityOfficial::class.java)
++        } else {
++            ComponentName(context, MainActivityKowsu::class.java)
++        }
++    }
++
++    private fun getBitmapFromVectorDrawable(context: Context, drawableId: Int): Bitmap? {
++        val drawable = ContextCompat.getDrawable(context, drawableId) ?: return null
++        val bitmap = createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight)
++        val canvas = Canvas(bitmap)
++        drawable.setBounds(0, 0, canvas.width, canvas.height)
++        drawable.draw(canvas)
++        return bitmap
++    }
++
+     private enum class ShortcutPermissionState {
+         Granted,
+         Denied,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt
+index bb20a8ad..2cfb5818 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/HomeViewModel.kt
+@@ -1,5 +1,7 @@
+ package me.weishu.kernelsu.ui.viewmodel
+ 
++import android.content.Context
++import android.content.SharedPreferences
+ import android.os.Build
+ import android.os.SystemClock
+ import android.system.Os
+@@ -16,6 +18,7 @@ import me.weishu.kernelsu.BuildConfig
+ import me.weishu.kernelsu.Natives
+ import me.weishu.kernelsu.data.repository.SettingsRepository
+ import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
++import me.weishu.kernelsu.R
+ import me.weishu.kernelsu.getKernelVersion
+ import me.weishu.kernelsu.ksuApp
+ import me.weishu.kernelsu.ui.screen.home.HomeUiState
+@@ -36,12 +39,28 @@ class HomeViewModel(
+         const val UPDATE_RETRY_INTERVAL_MILLIS = 5 * 60 * 1_000L
+     }
+ 
++    private val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
++    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
++        when (key) {
++            "enable_official_launcher" -> _uiState.update { it.copy(appName = buildState().appName) }
++        }
++    }
++
+     private val _uiState = MutableStateFlow(buildState())
+     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+ 
+     private var updateCheckInProgress = false
+     private var nextUpdateCheckAt = 0L
+ 
++    init {
++        prefs.registerOnSharedPreferenceChangeListener(listener)
++    }
++
++    override fun onCleared() {
++        prefs.unregisterOnSharedPreferenceChangeListener(listener)
++        super.onCleared()
++    }
++
+     fun refresh() {
+         viewModelScope.launch {
+             val baseState = withContext(Dispatchers.IO) { buildState() }
+@@ -67,6 +86,9 @@ class HomeViewModel(
+     }
+ 
+     private fun buildState(): HomeUiState {
++        val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
++        val isOfficial = prefs.getBoolean("enable_official_launcher", false)
++        val appName = if (isOfficial) ksuApp.getString(R.string.app_name_official) else ksuApp.getString(R.string.app_name)
+         val kernelVersion = getKernelVersion()
+         val isManager = Natives.isManager
+         val ksuVersion = if (isManager) Natives.version else null
+@@ -77,6 +99,7 @@ class HomeViewModel(
+         val managerVersion = getManagerVersion(ksuApp)
+ 
+         return HomeUiState(
++            appName = appName,
+             kernelVersion = kernelVersion,
+             ksuVersion = ksuVersion,
+             lkmMode = lkmMode,
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt
+index 09633302..c9c12c73 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/MainActivityViewModel.kt
+@@ -63,6 +63,7 @@ class MainActivityViewModel(
+             "key_color",
+             "color_style",
+             "color_spec",
++            "enable_official_launcher",
+             "page_scale",
+             "module_description_max_lines",
+             "enable_blur",
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
+index 410167cd..8cc6c327 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/viewmodel/SettingsViewModel.kt
+@@ -46,6 +46,7 @@ class SettingsViewModel(
+             val pageScale = repo.pageScale
+             val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
+             val enableWebDebugging = repo.enableWebDebugging
++            val enableOfficialLauncher = repo.enableOfficialLauncher
+             val colorStyle = repo.colorStyle
+             val colorSpec = repo.colorSpec
+             val isLkmMode = repo.isLkmMode()
+@@ -102,6 +103,7 @@ class SettingsViewModel(
+                     miuixMonet = miuixMonet,
+                     miuixPureBlack = repo.miuixPureBlack,
+                     keyColor = keyColor,
++                    enableOfficialLauncher = enableOfficialLauncher,
+                     enablePredictiveBack = enablePredictiveBack,
+                     enableSwipeDismiss = enableSwipeDismiss,
+                     pagerInterceptionMode = pagerInterceptionMode,
+@@ -227,6 +229,11 @@ class SettingsViewModel(
+         _uiState.update { it.copy(colorSpec = spec) }
+     }
+ 
++    fun setEnableOfficialLauncher(enabled: Boolean) {
++        repo.enableOfficialLauncher = enabled
++        _uiState.update { it.copy(enableOfficialLauncher = enabled) }
++    }
++
+     fun setEnablePredictiveBack(enabled: Boolean) {
+         repo.enablePredictiveBack = enabled
+         _uiState.update { it.copy(enablePredictiveBack = enabled) }
+diff --git a/manager/app/src/main/res/drawable/ic_launcher_kowsu.xml b/manager/app/src/main/res/drawable/ic_launcher_kowsu.xml
+new file mode 100644
+index 00000000..6398d527
+--- /dev/null
++++ b/manager/app/src/main/res/drawable/ic_launcher_kowsu.xml
+@@ -0,0 +1,33 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="108dp"
++    android:height="108dp"
++    android:viewportWidth="135.5"
++    android:viewportHeight="135.5">
++  <path
++      android:pathData="M85,55a22,22 0,0 1,-2.5 29.7,22 22,0 0,1 -29.7,0 22,22 0,0 1,-2 -30"
++      android:strokeLineJoin="round"
++      android:strokeWidth="3.5"
++      android:fillColor="#00000000"
++      android:strokeColor="#000"
++      android:strokeLineCap="round"/>
++  <path
++      android:pathData="M85,55a22,22 0,0 1,-2.5 29.7,22 22,0 0,1 -29.7,0 22,22 0,0 1,-2 -30"
++      android:strokeLineJoin="round"
++      android:strokeWidth="3.5"
++      android:fillColor="#00000000"
++      android:strokeColor="#00000000"
++      android:strokeLineCap="round"/>
++  <path
++      android:fillColor="#FF000000"
++      android:pathData="M65,66.8a6.3,6.3 0,0 0,-6.1 6.3v15.8h17.6L76.5,73c0,-3.5 -2.7,-6.3 -6,-6.3zM67.8,71.5q1.5,0.1 1.8,1.9L69.6,77a1.7,1.7 0,1 1,-3.5 0v-3.7q0,-1.8 1.7,-2"
++      android:strokeLineJoin="round"
++      android:strokeWidth="2.4"
++      android:strokeLineCap="round"/>
++  <path
++      android:pathData="M65.7,54.2h19.1a4.4,4.4 0,0 0,4.4 -4.8h0.1V45h-43v4.8c0,2.6 2,4.5 4.4,4.5h5"
++      android:strokeLineJoin="round"
++      android:strokeWidth="3.5"
++      android:fillColor="#00000000"
++      android:strokeColor="#000"
++      android:strokeLineCap="round"/>
++</vector>
+diff --git a/manager/app/src/main/res/drawable/ic_launcher_kowsu_splash.xml b/manager/app/src/main/res/drawable/ic_launcher_kowsu_splash.xml
+new file mode 100644
+index 00000000..734a3af8
+--- /dev/null
++++ b/manager/app/src/main/res/drawable/ic_launcher_kowsu_splash.xml
+@@ -0,0 +1,36 @@
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="512dp"
++    android:height="512dp"
++    android:viewportWidth="135.5"
++    android:viewportHeight="135.5">
++  <path
++      android:pathData="M67.75,67.75m-38.16,0a38.16,38.16 0,1 1,76.32 0a38.16,38.16 0,1 1,-76.32 0"
++      android:fillColor="#fff"/>
++  <path
++      android:pathData="M82.01,60.73a18.2,18.2 0,0 1,-2.06 24.55,18.2 18.2,0 0,1 -24.55,0 18.2,18.2 0,0 1,-1.65 -24.8"
++      android:strokeLineJoin="round"
++      android:strokeWidth="2.89"
++      android:fillColor="#00000000"
++      android:strokeColor="#000"
++      android:strokeLineCap="round"/>
++  <path
++      android:pathData="M82.01,60.73a18.2,18.2 0,0 1,-2.06 24.55,18.2 18.2,0 0,1 -24.55,0 18.2,18.2 0,0 1,-1.65 -24.8"
++      android:strokeLineJoin="round"
++      android:strokeWidth="2.89"
++      android:fillColor="#00000000"
++      android:strokeColor="#00000000"
++      android:strokeLineCap="round"/>
++  <path
++      android:fillColor="#FF000000"
++      android:pathData="M65.48,70.48a5.2,5.2 0,0 0,-5.04 5.2v13.07L75,88.75L75,75.6c0,-2.9 -2.23,-5.21 -4.96,-5.21zM67.8,74.37q1.24,0.08 1.49,1.57v2.97a1.45,1.45 0,1 1,-2.9 0v-3.06q0,-1.48 1.4,-1.65"
++      android:strokeLineJoin="round"
++      android:strokeWidth="2.4"
++      android:strokeLineCap="round"/>
++  <path
++      android:pathData="M66.06,60.07h15.79a3.64,3.64 0,0 0,3.64 -3.97h0.08v-3.64H50.03v3.97a3.63,3.63 0,0 0,3.63 3.72h4.14"
++      android:strokeLineJoin="round"
++      android:strokeWidth="2.89"
++      android:fillColor="#00000000"
++      android:strokeColor="#000"
++      android:strokeLineCap="round"/>
++</vector>
+diff --git a/manager/app/src/main/res/mipmap-anydpi/ic_launcher_kowsu.xml b/manager/app/src/main/res/mipmap-anydpi/ic_launcher_kowsu.xml
+new file mode 100644
+index 00000000..cdc9f2a6
+--- /dev/null
++++ b/manager/app/src/main/res/mipmap-anydpi/ic_launcher_kowsu.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
++    <background android:drawable="@color/ic_launcher_background"/>
++    <foreground android:drawable="@drawable/ic_launcher_kowsu"/>
++    <monochrome android:drawable="@drawable/ic_launcher_kowsu"/>
++</adaptive-icon>
+\ No newline at end of file
+diff --git a/manager/app/src/main/res/mipmap-anydpi/ic_launcher.xml b/manager/app/src/main/res/mipmap-anydpi/ic_launcher_official.xml
+similarity index 100%
+rename from manager/app/src/main/res/mipmap-anydpi/ic_launcher.xml
+rename to manager/app/src/main/res/mipmap-anydpi/ic_launcher_official.xml
+diff --git a/manager/app/src/main/res/values-night/themes.xml b/manager/app/src/main/res/values-night/themes.xml
+index e81872da..13a667d7 100644
+--- a/manager/app/src/main/res/values-night/themes.xml
++++ b/manager/app/src/main/res/values-night/themes.xml
+@@ -13,6 +13,10 @@
+         <item name="postSplashScreenTheme">@style/Theme.KernelSU</item>
+     </style>
+ 
++    <style name="Theme.KernelSU.Starting.Kowsu" parent="Theme.KernelSU.Starting">
++        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_kowsu_splash</item>
++    </style>
++
+     <style name="Theme.KernelSU.WebUI" parent="Theme.KernelSU" />
+ 
+ </resources>
+diff --git a/manager/app/src/main/res/values-zh-rCN/strings.xml b/manager/app/src/main/res/values-zh-rCN/strings.xml
+index bbacb4e1..62dc1eac 100644
+--- a/manager/app/src/main/res/values-zh-rCN/strings.xml
++++ b/manager/app/src/main/res/values-zh-rCN/strings.xml
+@@ -242,6 +242,7 @@
+     <string name="settings_module_description_max_lines">模块描述最大行数</string>
+     <string name="settings_module_description_max_lines_summary">超出行数的描述自动折叠，点按卡片展开全文</string>
+     <string name="unit_lines">行</string>
++    <string name="settings_official_icon">使用官方图标</string>
+     <string name="settings_color_spec">色彩标准</string>
+     <string name="settings_color_style">色彩风格</string>
+     <string name="color_blue">蓝色</string>
+diff --git a/manager/app/src/main/res/values/strings.xml b/manager/app/src/main/res/values/strings.xml
+index 43d98a98..4dcfa0f5 100644
+--- a/manager/app/src/main/res/values/strings.xml
++++ b/manager/app/src/main/res/values/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="app_name_official" translatable="false">KernelSU</string>
+     <string name="home">Home</string>
+     <string name="home_not_installed">Not installed</string>
+     <string name="home_click_to_install">Tap to install</string>
+@@ -266,6 +267,7 @@
+     <string name="settings_module_description_max_lines">Module description max lines</string>
+     <string name="settings_module_description_max_lines_summary">Descriptions over this limit collapse automatically. Tap the card to expand.</string>
+     <string name="unit_lines">Lines</string>
++    <string name="settings_official_icon">Use official app icon</string>
+     <string name="settings_color_spec">Color Spec</string>
+     <string name="settings_color_style">Color Style</string>
+     <string name="color_blue">Blue</string>
+diff --git a/manager/app/src/main/res/values/themes.xml b/manager/app/src/main/res/values/themes.xml
+index fd576ba7..d2c05d92 100644
+--- a/manager/app/src/main/res/values/themes.xml
++++ b/manager/app/src/main/res/values/themes.xml
+@@ -13,6 +13,10 @@
+         <item name="postSplashScreenTheme">@style/Theme.KernelSU</item>
+     </style>
+ 
++    <style name="Theme.KernelSU.Starting.Kowsu" parent="Theme.KernelSU.Starting">
++        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_kowsu_splash</item>
++    </style>
++
+     <style name="Theme.KernelSU.WebUI" parent="Theme.KernelSU">
+         <item name="android:windowLightStatusBar">true</item>
+         <item name="android:windowLightNavigationBar">true</item>
+-- 
+2.43.0
+
