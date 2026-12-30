@@ -1,0 +1,179 @@
+From ab018016b05986f6ba366ad82317098533285389 Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 15:21:54 +0100
+Subject: [PATCH] manager: official icon by default, scroll animation on
+
+Drop the icon toggle and keep the official launcher. Scroll animation is on
+by default and its toggle stays.
+---
+ manager/app/src/main/AndroidManifest.xml      |  6 +--
+ .../data/repository/SettingsRepositoryImpl.kt |  4 +-
+ .../ColorPaletteScreenMaterial.kt             | 54 +------------------
+ .../colorpalette/ColorPaletteScreenMiuix.kt   | 26 ---------
+ 4 files changed, 6 insertions(+), 84 deletions(-)
+
+diff --git a/manager/app/src/main/AndroidManifest.xml b/manager/app/src/main/AndroidManifest.xml
+index 4e3d8f51..52ed02af 100644
+--- a/manager/app/src/main/AndroidManifest.xml
++++ b/manager/app/src/main/AndroidManifest.xml
+@@ -25,7 +25,7 @@
+         android:directBootAware="true"
+         android:fullBackupContent="@xml/backup_rules"
+         android:hasFragileUserData="true"
+-        android:icon="@mipmap/ic_launcher_kowsu"
++        android:icon="@mipmap/ic_launcher_official"
+         android:label="@string/app_name"
+         android:networkSecurityConfig="@xml/network_security_config"
+         android:supportsRtl="true"
+@@ -37,7 +37,7 @@
+ 
+         <activity
+             android:name=".MainActivityKowsu"
+-            android:enabled="true"
++            android:enabled="false"
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_kowsu"
+             android:label="@string/app_name"
+@@ -69,7 +69,7 @@
+ 
+         <activity
+             android:name=".MainActivityOfficial"
+-            android:enabled="false"
++            android:enabled="true"
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_official"
+             android:label="@string/app_name_official"
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+index 320269dc..4fd3e098 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepositoryImpl.kt
+@@ -75,7 +75,7 @@ class SettingsRepositoryImpl : SettingsRepository {
+         set(value) = prefs.edit { putString("color_spec", value) }
+ 
+     override var enableOfficialLauncher: Boolean
+-        get() = prefs.getBoolean("enable_official_launcher", false)
++        get() = prefs.getBoolean("enable_official_launcher", true)
+         set(value) = prefs.edit { putBoolean("enable_official_launcher", value) }
+ 
+     override var classicUi: Boolean
+@@ -87,7 +87,7 @@ class SettingsRepositoryImpl : SettingsRepository {
+         set(value) = prefs.edit { putBoolean("show_switch_icon", value) }
+ 
+     override var scrollAnimation: Boolean
+-        get() = prefs.getBoolean("scroll_animation", false)
++        get() = prefs.getBoolean("scroll_animation", true)
+         set(value) = prefs.edit { putBoolean("scroll_animation", value) }
+ 
+     override var enablePredictiveBack: Boolean
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
+index fe7e3c34..957cc3ec 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMaterial.kt
+@@ -185,7 +185,7 @@ fun ColorPaletteScreenMaterial(
+         ) {
+             item {
+                 ThemePreviewCard(
+-                    officialIcon = uiState.enableOfficialLauncher,
++                    officialIcon = true,
+                     classicUi = uiState.classicUi,
+                 )
+             }
+@@ -272,58 +272,6 @@ fun ColorPaletteScreenMaterial(
+                 }
+             }
+ 
+-            item {
+-                Row(
+-                    modifier = Modifier
+-                        .padding(horizontal = 16.dp)
+-                        .fillMaxWidth(),
+-                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+-                ) {
+-                    val launcherOptions = listOf(false, true)
+-                    launcherOptions.forEachIndexed { index, isOfficial ->
+-                        ExpressiveToggleButton(
+-                            checked = uiState.enableOfficialLauncher == isOfficial,
+-                            onCheckedChange = { enabled ->
+-                                if (enabled) {
+-                                    actions.onSetEnableOfficialLauncher(isOfficial)
+-                                    val pm = context.packageManager
+-                                    val kowsuComponent = ComponentName(context, MainActivityKowsu::class.java)
+-                                    val officialComponent = ComponentName(context, MainActivityOfficial::class.java)
+-                                    val [enableComp, disableComp] = if (isOfficial) officialComponent to kowsuComponent else kowsuComponent to officialComponent
+-
+-                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+-                                    pm.setComponentEnabledSetting(enableComp, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+-                                    pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+-                                }
+-                            },
+-                            modifier = Modifier
+-                                .weight(1f)
+-                                .semantics { role = Role.RadioButton },
+-                            shapes = when (index) {
+-                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+-                                1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+-                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+-                            },
+-                        ) {
+-                            Row(
+-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+-                                verticalAlignment = Alignment.CenterVertically
+-                            ) {
+-                                Icon(
+-                                    painter = painterResource(id = if (isOfficial) R.drawable.ic_launcher_monochrome else R.drawable.ic_launcher_kowsu),
+-                                    contentDescription = null,
+-                                    modifier = Modifier
+-                                        .size(24.dp)
+-                                        .wrapContentSize(unbounded = true)
+-                                        .requiredSize(48.dp)
+-                                )
+-                                Text(if (isOfficial) stringResource(R.string.app_name_official) else stringResource(R.string.app_name))
+-                            }
+-                        }
+-                    }
+-                }
+-            }
+-
+             item {
+                 SegmentedColumn(
+                     modifier = Modifier.padding(horizontal = 16.dp),
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
+index 5bae0f94..07b8ae44 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/colorpalette/ColorPaletteScreenMiuix.kt
+@@ -242,32 +242,6 @@ fun ColorPaletteScreenMiuix(
+                 }
+                 item(key = "interface") {
+                     ThemeSettingsGroup(R.string.settings_theme_group_interface) {
+-                        SwitchPreference(
+-                            title = stringResource(id = R.string.settings_official_icon),
+-                            startAction = {
+-                                Icon(
+-                                    painter = painterResource(R.drawable.ic_launcher_monochrome),
+-                                    contentDescription = stringResource(id = R.string.settings_official_icon),
+-                                    modifier = Modifier
+-                                        .padding(end = 6.dp)
+-                                        .size(24.dp)
+-                                        .wrapContentSize(unbounded = true)
+-                                        .requiredSize(48.dp),
+-                                    tint = colorScheme.onBackground
+-                                )
+-                            },
+-                            checked = uiState.enableOfficialLauncher,
+-                            onCheckedChange = { enabled ->
+-                                actions.onSetEnableOfficialLauncher(enabled)
+-                                val pm = context.packageManager
+-                                val kowsuComponent = ComponentName(context, MainActivityKowsu::class.java)
+-                                val officialComponent = ComponentName(context, MainActivityOfficial::class.java)
+-                                val (enableComp, disableComp) = if (enabled) officialComponent to kowsuComponent else kowsuComponent to officialComponent
+-
+-                                pm.setComponentEnabledSetting(enableComp, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+-                                pm.setComponentEnabledSetting(disableComp, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+-                            }
+-                        )
+                         SwitchPreference(
+                             title = stringResource(id = R.string.settings_scroll_animation),
+                             checked = uiState.scrollAnimation,
+-- 
+2.43.0
+
