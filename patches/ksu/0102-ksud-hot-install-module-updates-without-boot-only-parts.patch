@@ -1,0 +1,35 @@
+From 75625830e7779251d26646c6f7707b444372d8c2 Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 14:13:37 +0100
+Subject: [PATCH] ksud: hot install module updates without boot-only parts
+
+Hot install a module update without a reboot when it has no system/,
+vendor/, product/, system_ext/, odm/, system.prop or post-fs-data.sh.
+Modules that opt in with MODULE_HOT_INSTALL_REQUEST keep their behavior.
+---
+ userspace/ksud/src/installer.sh | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/userspace/ksud/src/installer.sh b/userspace/ksud/src/installer.sh
+index 30ef3992..35332111 100644
+--- a/userspace/ksud/src/installer.sh
++++ b/userspace/ksud/src/installer.sh
+@@ -453,8 +453,13 @@ install_module() {
+     rm -rf $NVBASE/modules/$MODID/disable 2>/dev/null
+     cp -af $MODPATH/module.prop $NVBASE/modules/$MODID/module.prop
+ 
+-    # Tell ksud to apply the module right away
+-    if [ "$MODULE_HOT_INSTALL_REQUEST" = "true" ]; then
++    # Hot install (no reboot) for modules without boot-only parts. Anything that only
++    # takes effect at boot keeps the reboot prompt. A module that opts in still gets it.
++    HOT_OK=true
++    for BOOT_ONLY in system vendor product system_ext odm system.prop post-fs-data.sh; do
++      [ -e "$MODPATH/$BOOT_ONLY" ] && HOT_OK=false
++    done
++    if [ "$MODULE_HOT_INSTALL_REQUEST" = "true" ] || $HOT_OK; then
+       echo "$MODULE_HOT_RUN_SCRIPT" > $MODPATH/.ksu_hot_install
+     else
+       rm -f $MODPATH/.ksu_hot_install
+-- 
+2.43.0
+
