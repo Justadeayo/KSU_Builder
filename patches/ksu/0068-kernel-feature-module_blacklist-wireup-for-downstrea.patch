@@ -1,4 +1,4 @@
-From 7bd36828249ea9bd5322bc32d23e7b52d75affc3 Mon Sep 17 00:00:00 2001
+From fdbf736feee8f915f8636aa1d35345ba7f46f21d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 11 Oct 2026 20:30:44 +0800
 Subject: [PATCH 68/90] kernel: feature: module_blacklist: wire up for

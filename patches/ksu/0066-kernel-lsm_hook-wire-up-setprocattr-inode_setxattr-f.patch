@@ -1,4 +1,4 @@
-From 6f96f7172db81d5faa10188ee1bbfdce4286702d Mon Sep 17 00:00:00 2001
+From 44c2e64b1c741196b34085908fd99cf83792c006 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 17 May 2026 14:17:27 +0800
 Subject: [PATCH 66/90] kernel: lsm_hook: wire up setprocattr and

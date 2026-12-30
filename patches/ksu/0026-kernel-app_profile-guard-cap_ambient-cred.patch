@@ -1,4 +1,4 @@
-From 133d113697050787004937db2390d4b28d051a57 Mon Sep 17 00:00:00 2001
+From 10fe333589d027c8bc0bd736100fbd92f5df1ed8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 27 Sep 2026 17:48:39 +0800
 Subject: [PATCH 26/90] kernel: app_profile: guard cap_ambient cred handling

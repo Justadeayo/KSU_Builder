@@ -1,4 +1,4 @@
-From b6477e431454b10e7605937be2fb4115f960c95b Mon Sep 17 00:00:00 2001
+From 2e815025a14b03e0e85af896527e321871d9a299 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 2 Nov 2026 10:05:56 +0800
 Subject: [PATCH 32/90] kernel: selinux/rules: backport policy generation

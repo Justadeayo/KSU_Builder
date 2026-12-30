@@ -1,4 +1,4 @@
-From 9420b0dbd0eb57cc43d74c119a4433627b9fb25f Mon Sep 17 00:00:00 2001
+From 31d4c2cdfb951f162eb88c07b5e1cfcfd6447863 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 11 May 2026 19:31:03 +0800
 Subject: [PATCH 65/90] kernel: feature: wire up smaller selinux_hide

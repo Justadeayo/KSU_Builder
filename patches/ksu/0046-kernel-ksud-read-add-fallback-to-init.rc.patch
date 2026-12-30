@@ -1,4 +1,4 @@
-From da3efd2444396e10c429f00b0f060e0c3a2cbf1b Mon Sep 17 00:00:00 2001
+From 69541f44978d26825951571302c437dd3ea64dbd Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 27 May 2026 23:06:04 +0800
 Subject: [PATCH 46/90] kernel: ksud: read: add fallback to /init.rc

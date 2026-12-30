@@ -1,4 +1,4 @@
-From 46b4f73d176d8e3753fa5745f2334a55c25aa3f3 Mon Sep 17 00:00:00 2001
+From 3439d4be721d50baf449a8e5f7f835d3b9448a04 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 12 Mar 2026 20:22:47 +0800
 Subject: [PATCH 01/90] manager: default to Material UI and add 32-bit/legacy
@@ -88,7 +88,7 @@ index 0ab0323c..4110e0a5 100644
                  else -> "GKI"
              }
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
-index 6bf3251e..c5a4e0b9 100644
+index 53c527d3..11d502a5 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 @@ -137,9 +137,6 @@ fun HomePagerMiuix(

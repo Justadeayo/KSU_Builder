@@ -1,4 +1,4 @@
-From 77504c4980656db4aba1a468f613ca1d25b64e59 Mon Sep 17 00:00:00 2001
+From dd5d0d86f32644a66d4b1d1572214e80d768dbe8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Apr 2025 14:53:14 +0800
 Subject: [PATCH 05/90] ksud: add armeabi-v7a support and bundle

@@ -1,4 +1,4 @@
-From 089346da76942508c63d2c83b510b35542ce3f7b Mon Sep 17 00:00:00 2001
+From 208aead6e7d705075e6dead4b24233b35c94b8e0 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 24 May 2026 23:34:10 +0800
 Subject: [PATCH 61/90] kernel: branch_link_hook: add experimental arm64 BL

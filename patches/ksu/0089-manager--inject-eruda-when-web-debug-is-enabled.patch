@@ -1,4 +1,4 @@
-From 2d2c4facab6fcd4ea7c263e569cc0399828fd57d Mon Sep 17 00:00:00 2001
+From 8df5cfd8c7153b203776efec6377bc1167463c4c Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 28 Nov 2026 21:28:27 +0100
 Subject: [PATCH 89/90] manager: inject eruda when web debug is enabled
@@ -41,10 +41,10 @@ index fb8b576d..120ff6ab 100644
              File file = getCanonicalFileIfChild(mDirectory, path);
              if (file != null) {
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
-index 2136f362..d5d351a1 100644
+index 6d775ee9..c2a91a79 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/webui/WebViewHelper.kt
-@@ -95,7 +95,8 @@ internal suspend fun prepareWebView(
+@@ -109,7 +109,8 @@ internal suspend fun prepareWebView(
              webView.setBackgroundColor(Color.TRANSPARENT)
  
              val prefs = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -54,7 +54,7 @@ index 2136f362..d5d351a1 100644
  
              webView.settings.apply {
                  javaScriptEnabled = true
-@@ -156,6 +157,21 @@ internal suspend fun prepareWebView(
+@@ -170,6 +171,21 @@ internal suspend fun prepareWebView(
                      return webViewAssetLoader.shouldInterceptRequest(url)
                  }
  

@@ -1,4 +1,4 @@
-From e22e03627a6f1460e9778337b6b7be03c500e2c8 Mon Sep 17 00:00:00 2001
+From d4493cd9c6b3448aad68705cd3f13a40f058653b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 3 Oct 2026 18:45:40 +0800
 Subject: [PATCH 08/90] userspace: ksud: work around 32-bit timespec in module
@@ -6,10 +6,10 @@ Subject: [PATCH 08/90] userspace: ksud: work around 32-bit timespec in module
 
 
 diff --git a/userspace/ksud/src/module.rs b/userspace/ksud/src/module.rs
-index d2bdfe2e..3f3cfbdd 100644
+index 9f63d552..e1fa38a8 100644
 --- a/userspace/ksud/src/module.rs
 +++ b/userspace/ksud/src/module.rs
-@@ -229,7 +229,7 @@ impl SigchldBlock {
+@@ -230,7 +230,7 @@ impl SigchldBlock {
              }
              let timeout = libc::timespec {
                  tv_sec: remaining.as_secs() as libc::time_t,

@@ -1,4 +1,4 @@
-From 61a8b15462b1825345c29f6ea3a966895240c674 Mon Sep 17 00:00:00 2001
+From dcc32099422b6e3d4b9da0fa367573ec8f9f6d32 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 25 Apr 2026 09:16:38 +0800
 Subject: [PATCH 23/90] kernel: pkg_observer: initialize for downstream
