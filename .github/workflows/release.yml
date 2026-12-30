@@ -42,6 +42,19 @@ jobs:
           set -euo pipefail
           source config.env
           echo "NOMOUNT_REPO_PIN=${NOMOUNT_REPO_PIN}" >> "$GITHUB_ENV"
+          rm -rf /tmp/nomount-ver && git init -q /tmp/nomount-ver
+          git -C /tmp/nomount-ver remote add origin "$NOMOUNT_REPO_URL"
+          git -C /tmp/nomount-ver fetch -q --depth 1 origin "$NOMOUNT_REPO_PIN"
+          NOMOUNT_VER="$(git -C /tmp/nomount-ver show FETCH_HEAD:module/module.prop | grep -m1 '^version=' | cut -d= -f2)"
+          [ -n "$NOMOUNT_VER" ] || { echo "::error::could not read NoMount version"; exit 1; }
+          echo "NOMOUNT_VERSION=${NOMOUNT_VER}" >> "$GITHUB_ENV"
+          # KernelSU version name as upstream builds it: git describe at the pin, minus the commit suffix
+          rm -rf /tmp/ksu-ver && git clone -q --filter=blob:none --no-checkout "$KSU_REPO_URL" /tmp/ksu-ver
+          KSU_DESC="$(git -C /tmp/ksu-ver describe --tags --always "$KSU_REPO_PIN")"
+          KSU_VER="$(echo "$KSU_DESC" | sed -E 's/-[0-9]+-g[0-9a-f]+$/+/')"
+          [ -n "$KSU_VER" ] || { echo "::error::could not read KernelSU version"; exit 1; }
+          echo "KSU_VERSION=${KSU_VER}" >> "$GITHUB_ENV"
+          echo "KSU_BASE_VERSION=${KSU_VER%+}" >> "$GITHUB_ENV"
           rm -rf /tmp/susfs-ver && git init -q /tmp/susfs-ver
           git -C /tmp/susfs-ver remote add origin "$SUSFS_REPO_URL"
           git -C /tmp/susfs-ver fetch -q --depth 1 origin "$SUSFS_REPO_PIN"
@@ -58,7 +71,7 @@ jobs:
             OFFSET=3
             RUN_NUM=${{ github.run_number }}
             TAG_BUILD=$((OFFSET + RUN_NUM))
-            VERSION_TAG="v3.3.1-${TAG_BUILD}"
+            VERSION_TAG="${KSU_BASE_VERSION}-${TAG_BUILD}"
             
             git config user.name "Justus"
             git config user.email "Justadeayo@users.noreply.github.com"
@@ -105,15 +118,16 @@ jobs:
           name: Release ${{ env.TAG_NAME }}
           generate_release_notes: false
           body: |
-            * Included SUSFS ${{ env.SUSFS_VERSION }}
-            * Added support for ${{ env.NOMOUNT_REPO_PIN }} NoMount meta modules
-            * Added Eruda debugging for modules WebUI
-            * Synced with upstream changes.
-            * Other Improvement to kernel side
-            **Kernel:** XCalibur-XF       
-            **KernelSU:** v3.3.1+
-            **Kernel Zip:** ${{ env.ZIP_URL }}
-            
+            > [!NOTE]
+            > * Included SUSFS ${{ env.SUSFS_VERSION }}
+            > * Added support for ${{ env.NOMOUNT_VERSION }} NoMount meta modules
+            > * Added Eruda debugging for modules WebUI
+            > * Synced with upstream changes.
+            > * Other Improvement to kernel side
+            > * **Kernel:** XCalibur-XF
+            > * **KernelSU:** ${{ env.KSU_VERSION }}
+            > * **Kernel Zip:** ${{ env.ZIP_URL }}
+
             ~by Justadeayo🎖️
           files: |
             release_assets/manager/*.apk
