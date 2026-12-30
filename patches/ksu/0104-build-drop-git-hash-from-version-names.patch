@@ -1,0 +1,48 @@
+From fd0245f7d53b9f27b19de6ab95baf452a26239ee Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 15:12:25 +0100
+Subject: [PATCH] build: drop git hash from version names
+
+Manager and ksud version names keep the tag and commit count only.
+---
+ manager/build.gradle.kts | 4 +++-
+ userspace/ksud/build.rs  | 8 ++++++++
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/manager/build.gradle.kts b/manager/build.gradle.kts
+index 201e6098..fe674a98 100644
+--- a/manager/build.gradle.kts
++++ b/manager/build.gradle.kts
+@@ -22,7 +22,9 @@ fun getGitCommitCount(): Int {
+ 
+ fun getGitDescribe(): String {
+     val process = Runtime.getRuntime().exec(arrayOf("git", "describe", "--tags", "--always"))
+-    return process.inputStream.bufferedReader().use { it.readText().trim() }
++    val describe = process.inputStream.bufferedReader().use { it.readText().trim() }
++    // v3.3.2-20-g747fc27a -> v3.3.2-20
++    return describe.replace(Regex("-g[0-9a-f]+$"), "")
+ }
+ 
+ fun getVersionCode(): Int {
+diff --git a/userspace/ksud/build.rs b/userspace/ksud/build.rs
+index 84a2161f..67925176 100644
+--- a/userspace/ksud/build.rs
++++ b/userspace/ksud/build.rs
+@@ -29,6 +29,14 @@ fn get_git_version() -> Result<(u32, String), std::io::Error> {
+             .stdout,
+     )
+     .map_err(|_| std::io::Error::other("Failed to read git describe stdout"))?;
++    // v3.3.2-20-g747fc27a -> 3.3.2-20
++    let mut version_name = version_name.trim().to_string();
++    if let Some(idx) = version_name.rfind("-g") {
++        let hash = &version_name[idx + 2..];
++        if !hash.is_empty() && hash.chars().all(|c| c.is_ascii_hexdigit()) {
++            version_name.truncate(idx);
++        }
++    }
+     let version_name = version_name.trim_start_matches('v').to_string();
+     Ok((version_code, version_name))
+ }
+-- 
+2.43.0
+
