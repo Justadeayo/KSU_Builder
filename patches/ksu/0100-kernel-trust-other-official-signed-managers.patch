@@ -1,0 +1,51 @@
+From 4e52d287e70603bc7aab07a7fb52234d68d63345 Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Wed, 30 Dec 2026 13:58:31 +0100
+Subject: [PATCH] kernel: trust other official-signed managers
+
+Accept manager APKs signed by BakaSU, KOWX712, midori01 and KernelSU-Next
+in addition to the configured key and tiann's official key.
+
+Credits: sKernelSU, KOWX712, Baka-SU, midori01, rifsxd
+---
+ kernel/manager/apk_sign.c | 26 +++++++++++++++++++++++++-
+ 1 file changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/kernel/manager/apk_sign.c b/kernel/manager/apk_sign.c
+index c6269ff4..664ce918 100644
+--- a/kernel/manager/apk_sign.c
++++ b/kernel/manager/apk_sign.c
+@@ -319,5 +319,29 @@ int get_pkg_from_apk_dir_path(char *pkg, const char *path)
+ 
+ bool is_manager_apk(char *path)
+ {
+-	return check_v2_signature(path, EXPECTED_SIZE, EXPECTED_HASH);
++	// Our configured manager key
++	if (check_v2_signature(path, EXPECTED_SIZE, EXPECTED_HASH))
++		return true;
++
++	// tiann/KernelSU official
++	if (check_v2_signature(path, 0x033b, "c371061b19d8c7d7d6133c6a9bafe198fa944e50c1b31c9d8daa8d7f1fc2d2d6"))
++		return true;
++
++	// Baka-SU/BakaSU
++	if (check_v2_signature(path, 0x377, "d3469712b6214462764a1d8d3e5cbe1d6819a0b629791b9f4101867821f1df64"))
++		return true;
++
++	// KOWX712/KernelSU
++	if (check_v2_signature(path, 0x375, "484fcba6e6c43b1fb09700633bf2fb4758f13cb0b2f4457b80d075084b26c588"))
++		return true;
++
++	// midori01/KernelSU
++	if (check_v2_signature(path, 0x0368, "b9ee6759de4794f954883458b722b97ae6527cb7709a051db9a2348c0eea1e42"))
++		return true;
++
++	// KernelSU-Next (default key from its kernel/Kbuild)
++	if (check_v2_signature(path, 0x3e6, "79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7"))
++		return true;
++
++	return false;
+ }
+-- 
+2.43.0
+
