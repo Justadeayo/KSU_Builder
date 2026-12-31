@@ -1,25 +1,10 @@
-From ede5fa5144bb61ab54145215ca9a9a54647f6eec Mon Sep 17 00:00:00 2001
+From 85b0613798971d0414d2fd8c7a015dd9e468770d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 14:10:46 +0100
-Subject: [PATCH] manager: drop avc spoof toggle
+Subject: [PATCH 101/104] manager: drop avc spoof toggle
 
 The kernel side of the AVC spoof feature is not ported, so the toggle
 has nothing to control.
----
- manager/app/src/main/cpp/jni.cc               | 11 -----------
- manager/app/src/main/cpp/ksu.cc               | 19 -------------------
- manager/app/src/main/cpp/ksu.h                |  5 -----
- .../main/java/me/weishu/kernelsu/Natives.kt   |  9 ---------
- .../data/repository/SettingsRepository.kt     |  4 ----
- .../data/repository/SettingsRepositoryImpl.kt |  6 ------
- .../ui/screen/settings/SettingsMaterial.kt    | 19 -------------------
- .../ui/screen/settings/SettingsMiuix.kt       | 13 -------------
- .../ui/screen/settings/SettingsScreen.kt      |  1 -
- .../ui/screen/settings/SettingsUiState.kt     |  5 -----
- .../ui/viewmodel/SettingsViewModel.kt         | 13 -------------
- .../src/main/res/values-zh-rCN/strings.xml    |  2 --
- manager/app/src/main/res/values/strings.xml   |  2 --
- 13 files changed, 109 deletions(-)
 
 diff --git a/manager/app/src/main/cpp/jni.cc b/manager/app/src/main/cpp/jni.cc
 index 1d68e95e..b70fbd4a 100644

@@ -1,21 +1,14 @@
-From 8c084ad458426f84bb2bcb6677c106fb3cb2046f Mon Sep 17 00:00:00 2001
+From b4d0eb18c215930548990a8de4fafb9e926b2887 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 8/9] manager: support install lkm by flashing apk in recovery
+Subject: [PATCH 098/104] manager: support install lkm by flashing apk in
+ recovery
 
 Rename .apk to .zip and flash in recovery to install lkm. Rename to uninstall.zip and flash in recovery to uninstall lkm.
 
 (cherry picked from commit ef78eb62f5898f1c112448b63832207df035fe9d)
 
 Credits: KOWX712
----
- manager/app/.gitignore            |  1 +
- manager/app/build.gradle.kts      | 16 +++++++++++-
- manager/scripts/update_binary.sh  | 42 +++++++++++++++++++++++++++++++
- manager/scripts/updater_script.sh |  1 +
- 4 files changed, 59 insertions(+), 1 deletion(-)
- create mode 100644 manager/scripts/update_binary.sh
- create mode 100644 manager/scripts/updater_script.sh
 
 diff --git a/manager/app/.gitignore b/manager/app/.gitignore
 index dc5ca963..117b6b02 100644

@@ -1,7 +1,7 @@
-From 23be55c49be77b140859556ab9a48f837b28d24a Mon Sep 17 00:00:00 2001
+From 6f70bf59aa6b5543c4dc4b19a494b2570310b4b4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 2/9] manager: QOL
+Subject: [PATCH 092/104] manager: QOL
 
 - default to material ui
 - bring back old animation spec
@@ -14,18 +14,6 @@ Subject: [PATCH 2/9] manager: QOL
 (cherry picked from commit c046cfeb17c98285880ae248f361b7d0f4e89ced)
 
 Credits: KOWX712
----
- .../me/weishu/kernelsu/KernelSUApplication.kt |  3 ++-
- .../data/repository/ModuleRepositoryImpl.kt   |  2 +-
- .../data/repository/SettingsRepositoryImpl.kt |  2 +-
- .../me/weishu/kernelsu/ui/MainActivity.kt     |  8 +++++-
- .../ExecuteModuleActionUtils.kt               |  2 +-
- .../kernelsu/ui/screen/home/HomeMiuix.kt      | 27 +++++++++----------
- .../kernelsu/ui/screen/home/HomeUiState.kt    |  9 ++-----
- .../ui/screen/settings/SettingsUiState.kt     |  4 +--
- .../kernelsu/ui/viewmodel/ModuleViewModel.kt  |  2 +-
- .../weishu/kernelsu/ui/webui/WebViewHelper.kt |  2 +-
- 10 files changed, 31 insertions(+), 30 deletions(-)
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/KernelSUApplication.kt b/manager/app/src/main/java/me/weishu/kernelsu/KernelSUApplication.kt
 index 93be84c2..cbe48d7a 100644
@@ -114,7 +102,7 @@ index aef91ba7..d4bd6fa7 100644
              onExit()
              return@LaunchedEffect
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
-index 11d502a5..4567c671 100644
+index 316bea48..41fb9702 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 @@ -1,5 +1,6 @@

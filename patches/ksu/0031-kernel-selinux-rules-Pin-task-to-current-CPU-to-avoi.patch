@@ -1,7 +1,7 @@
-From 3f09019b27dd7efda3e749e86e45e00a6a1574cf Mon Sep 17 00:00:00 2001
+From 5ee62e3784392bb2f68207cb547d0d222e9765f7 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 27 Mar 2026 01:14:53 +0800
-Subject: [PATCH 31/90] kernel: selinux/rules: pin task to current CPU during
+Subject: [PATCH 031/104] kernel: selinux/rules: pin task to current CPU during
  rule injection
 
 

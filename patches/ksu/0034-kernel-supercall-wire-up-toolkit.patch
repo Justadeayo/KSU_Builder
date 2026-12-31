@@ -1,8 +1,8 @@
-From 4ca7bebfadfaf300ee6542123493bd3817587647 Mon Sep 17 00:00:00 2001
+From 6a321ffd3cb116a613769d11322816a40e51f107 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 27 Nov 2025 12:59:47 +0800
-Subject: [PATCH 34/90] kernel: supercall: wire up toolkit and ksuver/ksuflags
- overrides
+Subject: [PATCH 034/104] kernel: supercall: wire up toolkit and
+ ksuver/ksuflags overrides
 
 
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c

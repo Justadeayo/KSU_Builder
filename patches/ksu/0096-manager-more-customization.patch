@@ -1,7 +1,7 @@
-From eebdfb35616c91272776a5b958d766422c0388a8 Mon Sep 17 00:00:00 2001
+From a1622aeab14bf3a1a65a9c37bfcb8f21f26b717b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 6/9] manager: more customization
+Subject: [PATCH 096/104] manager: more customization
 
 * manager: bring back classic home ui
 * manager: add switch icon toggle
@@ -10,28 +10,6 @@ Subject: [PATCH 6/9] manager: more customization
 (cherry picked from commit acc4be382ca88edac019bcc9aef49df8447fc537)
 
 Credits: KOWX712
----
- .../data/repository/SettingsRepository.kt     |   3 +
- .../data/repository/SettingsRepositoryImpl.kt |  12 +
- .../me/weishu/kernelsu/ui/MainActivity.kt     | 122 +++++++---
- .../ui/component/bottombar/BottomBar.kt       |  12 +-
- .../ui/component/material/ExpressiveSwitch.kt |   3 +-
- .../screen/colorpalette/ColorPaletteScreen.kt |   3 +
- .../ColorPaletteScreenMaterial.kt             |  44 +++-
- .../colorpalette/ColorPaletteScreenMiuix.kt   |   7 +
- .../colorpalette/ColorPaletteUiState.kt       |   3 +
- .../kernelsu/ui/screen/home/HomeMaterial.kt   | 230 ++++++++++++++++++
- .../kernelsu/ui/screen/home/HomeUiState.kt    |   1 +
- .../ui/screen/settings/SettingsUiState.kt     |   3 +
- .../java/me/weishu/kernelsu/ui/theme/Theme.kt |  16 +-
- .../kernelsu/ui/util/CompositionProvider.kt   |   6 +
- .../kernelsu/ui/viewmodel/HomeViewModel.kt    |   3 +
- .../ui/viewmodel/MainActivityViewModel.kt     |   3 +
- .../ui/viewmodel/SettingsViewModel.kt         |  21 ++
- .../src/main/res/values-zh-rCN/strings.xml    |   3 +
- manager/app/src/main/res/values/strings.xml   |   3 +
- 19 files changed, 460 insertions(+), 38 deletions(-)
- create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/ui/util/CompositionProvider.kt
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt b/manager/app/src/main/java/me/weishu/kernelsu/data/repository/SettingsRepository.kt
 index 7c46bff4..1225b57f 100644

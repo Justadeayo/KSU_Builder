@@ -1,7 +1,7 @@
-From d67b682d905040ed69e61e71a209d020061dcf15 Mon Sep 17 00:00:00 2001
+From 9149d6226f5b98cbf89e134161dd8e28d5c52477 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 12 Oct 2026 07:22:55 +0800
-Subject: [PATCH 69/90] kernel: feature: shell_su_adb_only: adjust for
+Subject: [PATCH 069/104] kernel: feature: shell_su_adb_only: adjust for
  downstream
 
 

@@ -1,7 +1,7 @@
-From 2660818bf077fdcf66397de8e36b521b3a6af465 Mon Sep 17 00:00:00 2001
+From 572b6c1dd0570be2533416bd4f38c8a59eb146c0 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 24 Sep 2026 11:21:43 +0800
-Subject: [PATCH 62/90] kernel: feature: umount: adjust for downstream
+Subject: [PATCH 062/104] kernel: feature: umount: adjust for downstream
 
 
 diff --git a/kernel/feature/kernel_umount.c b/kernel/feature/kernel_umount.c

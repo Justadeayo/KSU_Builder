@@ -1,7 +1,8 @@
-From 603c555b88faeec3eb2a4cc580fb7190d44fbe7f Mon Sep 17 00:00:00 2001
+From e50a5a470844a14d58eeb61ce6af3ba4e9bfd149 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 16 Mar 2026 17:51:39 +0800
-Subject: [PATCH 37/90] kernel: allowlist: add option to always allow shell su
+Subject: [PATCH 037/104] kernel: allowlist: add option to always allow shell
+ su
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

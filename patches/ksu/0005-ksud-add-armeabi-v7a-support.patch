@@ -1,7 +1,7 @@
-From dd5d0d86f32644a66d4b1d1572214e80d768dbe8 Mon Sep 17 00:00:00 2001
+From 478a2b16c82c75ea72ea4a33763e89cdae5a246e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Apr 2025 14:53:14 +0800
-Subject: [PATCH 05/90] ksud: add armeabi-v7a support and bundle
+Subject: [PATCH 005/104] ksud: add armeabi-v7a support and bundle
  busybox/waitsys
 
 

@@ -1,7 +1,7 @@
-From ca7f4e7182294f3e64a38e9c68dc60575208e482 Mon Sep 17 00:00:00 2001
+From 130979ff879e8ecec0ab53d262d15bc73202906a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 12 Dec 2025 22:15:55 +0800
-Subject: [PATCH 73/90] kernel: tiny_sulog: wire up timestamped ringbuffer
+Subject: [PATCH 073/104] kernel: tiny_sulog: wire up timestamped ringbuffer
 
 
 diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c

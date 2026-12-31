@@ -1,7 +1,7 @@
-From 72eabfe5ef171ad224b3c8a8453993a1bcd451c8 Mon Sep 17 00:00:00 2001
+From ae343b587a1b2aca954a381ed41a5dabc95b620a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 11 Sep 2026 12:01:55 +0800
-Subject: [PATCH 17/90] kernel: compat: consolidate compat shims and hacks
+Subject: [PATCH 017/104] kernel: compat: consolidate compat shims and hacks
 
 
 diff --git a/kernel/kernel_compat.h b/kernel/kernel_compat.h

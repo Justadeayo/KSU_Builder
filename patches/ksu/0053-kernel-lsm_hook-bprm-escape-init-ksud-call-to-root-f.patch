@@ -1,7 +1,8 @@
-From b8508997156e91fe2a375e6aa4decaaac96f2e4d Mon Sep 17 00:00:00 2001
+From b0cd3ecc6048775a3586dd5fda26d5537332b5ef Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 21 May 2026 20:19:28 +0800
-Subject: [PATCH 53/90] kernel: lsm_hook: escape init ksud call to root on 3.x
+Subject: [PATCH 053/104] kernel: lsm_hook: escape init ksud call to root on
+ 3.x
 
 
 diff --git a/kernel/hook/lsm_hooks_ultralegacy.c b/kernel/hook/lsm_hooks_ultralegacy.c

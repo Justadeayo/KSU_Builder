@@ -1,7 +1,7 @@
-From 23ee682f9a57b880b835e84ba37579924cd0697a Mon Sep 17 00:00:00 2001
+From a63a3e09ad35955e8ba453480dabbc60e00a030a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 13 Dec 2026 22:26:52 +0100
-Subject: [PATCH 90/90] kernel: port upstream UID policy and bump uapi to 7
+Subject: [PATCH 090/104] kernel: port upstream UID policy and bump uapi to 7
 
 Port upstream 825a389b (UID policy snapshots and change notifications) ontothe downstream allowlist, manager identity and ioctl table. The kernel now implements the GET_UID_POLICY_SNAPSHOT and GET_UID_POLICY_EVENT_FD ioctls and reports KERNEL_SU_UAPI_VERSION 7 in both uapi headers.
 

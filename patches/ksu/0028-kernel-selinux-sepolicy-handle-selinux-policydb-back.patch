@@ -1,7 +1,7 @@
-From 5f242aa1b43e3183430c1d9b3f7fad3970240e6e Mon Sep 17 00:00:00 2001
+From d42a4c453478f2ffc572a5d1acda65424ed964c1 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 22 Dec 2025 15:12:05 +0800
-Subject: [PATCH 28/90] kernel: selinux/sepolicy: handle policydb backports
+Subject: [PATCH 028/104] kernel: selinux/sepolicy: handle policydb backports
 
 
 diff --git a/kernel/Makefile b/kernel/Makefile

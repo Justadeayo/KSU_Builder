@@ -1,7 +1,7 @@
-From c48c562b3ac759abe42609c98f1166e1efd60371 Mon Sep 17 00:00:00 2001
+From 0b8cfd612c8dd3a07701628f821ad18daa5fb161 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 10 Jun 2025 17:08:08 +0800
-Subject: [PATCH 83/90] kernel: ksu: print quirks and backports on init
+Subject: [PATCH 083/104] kernel: ksu: print quirks and backports on init
 
 
 diff --git a/kernel/ksu.c b/kernel/ksu.c

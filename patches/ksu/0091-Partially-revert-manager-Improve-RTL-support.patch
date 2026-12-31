@@ -1,58 +1,13 @@
-From 3feddb88329e3a9018df888c3ce45e91c92d9d78 Mon Sep 17 00:00:00 2001
+From b4a1a0f8a1e077882212e7bcb18339c987e64565 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 1/9] Partially revert "manager: Improve RTL support"
+Subject: [PATCH 091/104] Partially revert "manager: Improve RTL support"
 
 Partially revert 2f150e77e9035b87f289d270e29b52063c068cfc for some translation that we still need to use
 
 (cherry picked from commit 22e129de838cf2d57306c414811371cb5d553084)
 
 Credits: KOWX712
----
- manager/app/src/main/res/values-ar/strings.xml     | 2 ++
- manager/app/src/main/res/values-az/strings.xml     | 2 ++
- manager/app/src/main/res/values-bg/strings.xml     | 2 ++
- manager/app/src/main/res/values-bn-rBD/strings.xml | 2 ++
- manager/app/src/main/res/values-bn/strings.xml     | 2 ++
- manager/app/src/main/res/values-bs/strings.xml     | 2 ++
- manager/app/src/main/res/values-da/strings.xml     | 2 ++
- manager/app/src/main/res/values-de/strings.xml     | 2 ++
- manager/app/src/main/res/values-es/strings.xml     | 2 ++
- manager/app/src/main/res/values-et/strings.xml     | 2 ++
- manager/app/src/main/res/values-fa/strings.xml     | 2 ++
- manager/app/src/main/res/values-fil/strings.xml    | 2 ++
- manager/app/src/main/res/values-fr/strings.xml     | 2 ++
- manager/app/src/main/res/values-hi/strings.xml     | 2 ++
- manager/app/src/main/res/values-hr/strings.xml     | 2 ++
- manager/app/src/main/res/values-hu/strings.xml     | 2 ++
- manager/app/src/main/res/values-in/strings.xml     | 2 ++
- manager/app/src/main/res/values-it/strings.xml     | 2 ++
- manager/app/src/main/res/values-iw/strings.xml     | 2 ++
- manager/app/src/main/res/values-ja/strings.xml     | 2 ++
- manager/app/src/main/res/values-kn/strings.xml     | 2 ++
- manager/app/src/main/res/values-ko/strings.xml     | 2 ++
- manager/app/src/main/res/values-lt/strings.xml     | 2 ++
- manager/app/src/main/res/values-lv/strings.xml     | 2 ++
- manager/app/src/main/res/values-mr/strings.xml     | 2 ++
- manager/app/src/main/res/values-ms/strings.xml     | 2 ++
- manager/app/src/main/res/values-nl/strings.xml     | 2 ++
- manager/app/src/main/res/values-pl/strings.xml     | 2 ++
- manager/app/src/main/res/values-pt-rBR/strings.xml | 2 ++
- manager/app/src/main/res/values-pt/strings.xml     | 2 ++
- manager/app/src/main/res/values-ro/strings.xml     | 2 ++
- manager/app/src/main/res/values-ru/strings.xml     | 2 ++
- manager/app/src/main/res/values-sl/strings.xml     | 2 ++
- manager/app/src/main/res/values-sr/strings.xml     | 2 ++
- manager/app/src/main/res/values-te/strings.xml     | 2 ++
- manager/app/src/main/res/values-th/strings.xml     | 2 ++
- manager/app/src/main/res/values-tr/strings.xml     | 2 ++
- manager/app/src/main/res/values-uk/strings.xml     | 2 ++
- manager/app/src/main/res/values-vi/strings.xml     | 2 ++
- manager/app/src/main/res/values-zh-rCN/strings.xml | 2 ++
- manager/app/src/main/res/values-zh-rHK/strings.xml | 2 ++
- manager/app/src/main/res/values-zh-rTW/strings.xml | 2 ++
- manager/app/src/main/res/values/strings.xml        | 2 ++
- 43 files changed, 86 insertions(+)
 
 diff --git a/manager/app/src/main/res/values-ar/strings.xml b/manager/app/src/main/res/values-ar/strings.xml
 index 90f35a37..04721584 100644

@@ -1,7 +1,7 @@
-From 8df5cfd8c7153b203776efec6377bc1167463c4c Mon Sep 17 00:00:00 2001
+From e86fc8994c90ee0deadb0a63fdc66ab0eb4a7d2a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 28 Nov 2026 21:28:27 +0100
-Subject: [PATCH 89/90] manager: inject eruda when web debug is enabled
+Subject: [PATCH 089/104] manager: inject eruda when web debug is enabled
 
 Signed-off-by: Justus <justadeayo@gmail.com>
 

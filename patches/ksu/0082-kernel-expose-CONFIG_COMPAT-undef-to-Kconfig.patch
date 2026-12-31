@@ -1,7 +1,7 @@
-From b71788fc2c6ea19018ddf2dfa52d9bd23d83bf04 Mon Sep 17 00:00:00 2001
+From 7e81ffed1cf0009cacf5ebe5446ba8b901d64823 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 14 Oct 2026 08:05:42 +0800
-Subject: [PATCH 81/90] kernel: expose CONFIG_COMPAT undef to Kconfig
+Subject: [PATCH 081/104] kernel: expose CONFIG_COMPAT undef to Kconfig
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

@@ -1,7 +1,7 @@
-From 63489414f2239480a11c7bc4ce0a1ad5d29f3a91 Mon Sep 17 00:00:00 2001
+From b9d5e9956c1101195caf4d9a7d37f04b174bd264 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 9/9] manager: translation squash
+Subject: [PATCH 099/104] manager: translation squash
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -11,10 +11,6 @@ Indonesian: @Neebe3289 (#18, #20, #22. #25, #34)
 (cherry picked from commit c03ff3eca6ed38264b908e1b425b415aa336ee0f)
 
 Credits: KOWX712, ꑄℭѧᝰ.ᐟ, Juno Bủh, Neebe3289, VietnameseTranslation
----
- manager/app/src/main/res/values-in/strings.xml | 12 ++++++++++++
- manager/app/src/main/res/values-vi/strings.xml | 16 ++++++++++++++--
- 2 files changed, 26 insertions(+), 2 deletions(-)
 
 diff --git a/manager/app/src/main/res/values-in/strings.xml b/manager/app/src/main/res/values-in/strings.xml
 index 0eaf820d..999fcb79 100644

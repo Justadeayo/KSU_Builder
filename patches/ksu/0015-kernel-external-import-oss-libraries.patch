@@ -1,7 +1,7 @@
-From 57421cef9f1843d3e8910bbb3989e6bed1583230 Mon Sep 17 00:00:00 2001
+From 1b208371fb1c5a66a0dfb7e5a716761a7e3268ee Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 24 Jul 2026 23:04:26 +0800
-Subject: [PATCH 15/90] kernel: external: import chibihash, hashtable and
+Subject: [PATCH 015/104] kernel: external: import chibihash, hashtable and
  overflow helpers
 
 

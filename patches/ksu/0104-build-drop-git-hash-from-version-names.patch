@@ -1,13 +1,9 @@
-From fd0245f7d53b9f27b19de6ab95baf452a26239ee Mon Sep 17 00:00:00 2001
+From 1d75d5b68fcaf11f23f7007c9e1911da742774cc Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 15:12:25 +0100
-Subject: [PATCH] build: drop git hash from version names
+Subject: [PATCH 103/104] build: drop git hash from version names
 
 Manager and ksud version names keep the tag and commit count only.
----
- manager/build.gradle.kts | 4 +++-
- userspace/ksud/build.rs  | 8 ++++++++
- 2 files changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/manager/build.gradle.kts b/manager/build.gradle.kts
 index 201e6098..fe674a98 100644

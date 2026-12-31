@@ -1,8 +1,8 @@
-From d4493cd9c6b3448aad68705cd3f13a40f058653b Mon Sep 17 00:00:00 2001
+From b33dc593036716eb99af9d6c58d65b67365b1c5e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 3 Oct 2026 18:45:40 +0800
-Subject: [PATCH 08/90] userspace: ksud: work around 32-bit timespec in module
- code
+Subject: [PATCH 008/104] userspace: ksud: work around 32-bit timespec in
+ module code
 
 
 diff --git a/userspace/ksud/src/module.rs b/userspace/ksud/src/module.rs

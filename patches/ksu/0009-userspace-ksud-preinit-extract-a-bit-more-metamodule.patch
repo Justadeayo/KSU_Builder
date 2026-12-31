@@ -1,7 +1,7 @@
-From 846d369a80bb00294cfa3dcb7162291acc45e218 Mon Sep 17 00:00:00 2001
+From 70beebd5cebca248dae533c74495c0123cdbce08 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 21 Oct 2026 19:57:01 +0800
-Subject: [PATCH 09/90] userspace: ksud: preinit: extract more of /metamodule
+Subject: [PATCH 009/104] userspace: ksud: preinit: extract more of /metamodule
 
 
 diff --git a/userspace/ksud/src/preinit.rs b/userspace/ksud/src/preinit.rs

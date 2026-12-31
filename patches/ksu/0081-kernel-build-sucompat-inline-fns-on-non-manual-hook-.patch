@@ -1,7 +1,7 @@
-From ad3e217abee7f84a96e90163d9be6f9ea5a886dd Mon Sep 17 00:00:00 2001
+From 4601683fc74b5bb508d9defb5dfb5e5c7dbbfcd6 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 25 Apr 2026 20:46:57 +0800
-Subject: [PATCH 80/90] kernel: build: inline sucompat fns on non-manual hook
+Subject: [PATCH 080/104] kernel: build: inline sucompat fns on non-manual hook
  methods
 
 

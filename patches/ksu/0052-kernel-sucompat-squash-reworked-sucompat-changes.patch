@@ -1,7 +1,7 @@
-From f214ac83e80ea3f9c135f056e94083e9658ba36b Mon Sep 17 00:00:00 2001
+From 771ad26e91847bb212b3141ea44377030206a2c4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 17 Apr 2026 13:37:22 +0800
-Subject: [PATCH 52/90] kernel: sucompat: rework sucompat and add manual hook
+Subject: [PATCH 052/104] kernel: sucompat: rework sucompat and add manual hook
  support
 
 

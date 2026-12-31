@@ -1,7 +1,7 @@
-From 28fae83c8fc3b9375ea1c0e59dd55f648cc5536d Mon Sep 17 00:00:00 2001
+From 765b7f3ba302f729d030883ab70d9c009685cf63 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 14 Jan 2026 18:59:31 +0800
-Subject: [PATCH 21/90] kernel: lsm_hook: stack hooks on selinux_ops for
+Subject: [PATCH 021/104] kernel: lsm_hook: stack hooks on selinux_ops for
  pre-4.2 kernels
 
 

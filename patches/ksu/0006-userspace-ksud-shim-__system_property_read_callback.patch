@@ -1,7 +1,7 @@
-From 9e69db8c8fb508faf4b7ce633d3f4975aed6bba0 Mon Sep 17 00:00:00 2001
+From 22926498632d9d79626ef00f317312c60d049dcd Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 29 Aug 2026 23:47:16 +0800
-Subject: [PATCH 06/90] userspace: ksud: shim __system_property_read_callback
+Subject: [PATCH 006/104] userspace: ksud: shim __system_property_read_callback
 
 
 diff --git a/userspace/ksud/Cargo.toml b/userspace/ksud/Cargo.toml

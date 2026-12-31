@@ -1,7 +1,7 @@
-From 1fbcda6f878c3ba94759b44b8f54b0e152ecb758 Mon Sep 17 00:00:00 2001
+From 1e7ad4d82bfb18e528b016006866e55d90d96bea Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Tue, 17 Nov 2026 09:22:24 +0800
-Subject: [PATCH 67/90] kernel: selinux_hide_arm64: add aarch64 dedicated
+Subject: [PATCH 067/104] kernel: selinux_hide_arm64: add aarch64 dedicated
  routine
 
 

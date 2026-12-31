@@ -1,7 +1,7 @@
-From 44c2e64b1c741196b34085908fd99cf83792c006 Mon Sep 17 00:00:00 2001
+From 802965abc2cebea03fb67631bcf142e834c35d7b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 17 May 2026 14:17:27 +0800
-Subject: [PATCH 66/90] kernel: lsm_hook: wire up setprocattr and
+Subject: [PATCH 066/104] kernel: lsm_hook: wire up setprocattr and
  inode_setxattr for selinux_hide
 
 

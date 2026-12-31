@@ -1,7 +1,7 @@
-From 7507315302da4298abdc63f3a210902d0d87aebc Mon Sep 17 00:00:00 2001
+From f452d90545ebb93401e8985d839a29f52d0d4bc6 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 7/9] manager: add AnyKernel3 flashing support
+Subject: [PATCH 097/104] manager: add AnyKernel3 flashing support
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -38,27 +38,6 @@ This commit included squash of:
 (cherry picked from commit d32abb42b4dc2045a0cebafc5daeb83245c33017)
 
 Credits: KOWX712, Rifat Azad, fatalcoder524, ℤ𝔾𝕏 // #𝓝𝓲𝓰𝓱𝓽𝓥𝓲𝓫𝓮𝓼
----
- manager/app/src/main/AndroidManifest.xml      |  56 ++++----
- .../ui/navigation3/IntentDispatcher.kt        |  34 ++++-
- .../kernelsu/ui/screen/flash/FlashUtils.kt    |   8 ++
- .../ui/screen/install/InstallMaterial.kt      |  15 +++
- .../ui/screen/install/InstallMiuix.kt         | 123 ++++++++++--------
- .../ui/screen/install/InstallScreen.kt        |  24 ++++
- .../ui/screen/install/InstallUiState.kt       |   2 +
- .../ui/screen/install/InstallUtils.kt         |   6 +
- .../java/me/weishu/kernelsu/ui/util/KsuCli.kt |  98 ++++++++++++++
- .../res/drawable/anykernel_foreground.xml     |   9 ++
- .../main/res/drawable/module_foreground.xml   |   9 ++
- .../src/main/res/mipmap-anydpi/anykernel.xml  |   5 +
- .../app/src/main/res/mipmap-anydpi/module.xml |   5 +
- .../src/main/res/values-zh-rCN/strings.xml    |   2 +
- manager/app/src/main/res/values/strings.xml   |   2 +
- 15 files changed, 313 insertions(+), 85 deletions(-)
- create mode 100644 manager/app/src/main/res/drawable/anykernel_foreground.xml
- create mode 100644 manager/app/src/main/res/drawable/module_foreground.xml
- create mode 100644 manager/app/src/main/res/mipmap-anydpi/anykernel.xml
- create mode 100644 manager/app/src/main/res/mipmap-anydpi/module.xml
 
 diff --git a/manager/app/src/main/AndroidManifest.xml b/manager/app/src/main/AndroidManifest.xml
 index 3aeb8e33..4e3d8f51 100644
@@ -318,7 +297,7 @@ index f61ac6f6..31a980ab 100644
      }
  
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt
-index dc7ff186..82901736 100644
+index f1c718f6..b4c4f7b4 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt
 @@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
@@ -412,7 +391,7 @@ index dc7ff186..82901736 100644
 +                                    onClick = actions.onUploadLkm,
 +                                    startAction = {
                                          Icon(
--                                            MiuixIcons.Symbol.Close1.toImageVector(),
+-                                            MiuixIcons.Symbol.Close.toImageVector(),
 -                                            modifier = Modifier.size(16.dp),
 -                                            contentDescription = stringResource(android.R.string.cancel),
 -                                            tint = colorScheme.onSurfaceVariantActions

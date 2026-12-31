@@ -1,7 +1,7 @@
-From 54677972cdc89b22f173085c4f9cd84d9c132edb Mon Sep 17 00:00:00 2001
+From 491333c34d67865fed38ac4d83d7cae3ad4a6b6a Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 4/9] manager: new app icon
+Subject: [PATCH 094/104] manager: new app icon
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -11,50 +11,6 @@ Thanks to ZG089 for the design
 (cherry picked from commit 94fbca0b5987488090cfef4dca7fa4fd490c392d)
 
 Credits: KOWX712, 々𝗭𝗚𝗫 丨「#ɴᴇᴠᴇʀɢɪᴠᴇᴜᴘ」
----
- manager/app/src/main/AndroidManifest.xml      | 52 +++++++++++++-
- .../me/weishu/kernelsu/MainActivityKowsu.kt   |  5 ++
- .../weishu/kernelsu/MainActivityOfficial.kt   |  5 ++
- .../data/repository/SettingsRepository.kt     |  1 +
- .../data/repository/SettingsRepositoryImpl.kt |  4 ++
- .../me/weishu/kernelsu/ui/MainActivity.kt     |  2 +-
- .../kernelsu/ui/screen/about/AboutMaterial.kt |  2 +-
- .../kernelsu/ui/screen/about/AboutMiuix.kt    |  2 +-
- .../kernelsu/ui/screen/about/AboutScreen.kt   |  4 +-
- .../kernelsu/ui/screen/about/AboutUiState.kt  |  1 +
- .../screen/colorpalette/ColorPaletteScreen.kt |  1 +
- .../ColorPaletteScreenMaterial.kt             | 69 ++++++++++++++++++-
- .../colorpalette/ColorPaletteScreenMiuix.kt   | 36 ++++++++++
- .../colorpalette/ColorPaletteUiState.kt       |  1 +
- .../kernelsu/ui/screen/home/HomeMaterial.kt   |  6 +-
- .../kernelsu/ui/screen/home/HomeMiuix.kt      |  5 +-
- .../kernelsu/ui/screen/home/HomeUiState.kt    |  1 +
- .../ui/screen/module/ModuleMaterial.kt        |  4 +-
- .../kernelsu/ui/screen/module/ModuleMiuix.kt  |  3 +-
- .../ui/screen/settings/SettingsUiState.kt     |  1 +
- .../java/me/weishu/kernelsu/ui/theme/Theme.kt | 34 +++++----
- .../me/weishu/kernelsu/ui/util/AppInfo.kt     | 39 +++++++++++
- .../kernelsu/ui/util/DownloadService.kt       |  5 +-
- .../kernelsu/ui/util/module/Shortcut.kt       | 41 +++++++++--
- .../kernelsu/ui/viewmodel/HomeViewModel.kt    | 23 +++++++
- .../ui/viewmodel/MainActivityViewModel.kt     |  1 +
- .../ui/viewmodel/SettingsViewModel.kt         |  7 ++
- .../main/res/drawable/ic_launcher_kowsu.xml   | 33 +++++++++
- .../res/drawable/ic_launcher_kowsu_splash.xml | 36 ++++++++++
- .../res/mipmap-anydpi/ic_launcher_kowsu.xml   |  6 ++
- ..._launcher.xml => ic_launcher_official.xml} |  0
- .../app/src/main/res/values-night/themes.xml  |  4 ++
- .../src/main/res/values-zh-rCN/strings.xml    |  1 +
- manager/app/src/main/res/values/strings.xml   |  2 +
- manager/app/src/main/res/values/themes.xml    |  4 ++
- 35 files changed, 409 insertions(+), 32 deletions(-)
- create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/MainActivityKowsu.kt
- create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/MainActivityOfficial.kt
- create mode 100644 manager/app/src/main/java/me/weishu/kernelsu/ui/util/AppInfo.kt
- create mode 100644 manager/app/src/main/res/drawable/ic_launcher_kowsu.xml
- create mode 100644 manager/app/src/main/res/drawable/ic_launcher_kowsu_splash.xml
- create mode 100644 manager/app/src/main/res/mipmap-anydpi/ic_launcher_kowsu.xml
- rename manager/app/src/main/res/mipmap-anydpi/{ic_launcher.xml => ic_launcher_official.xml} (100%)
 
 diff --git a/manager/app/src/main/AndroidManifest.xml b/manager/app/src/main/AndroidManifest.xml
 index b12a76ff..3aeb8e33 100644
@@ -525,7 +481,7 @@ index 4110e0a5..399726e8 100644
      ksuVersion = ksuVersion,
      lkmMode = lkmMode,
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
-index 4567c671..dfed7bbf 100644
+index 41fb9702..9b47679d 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/home/HomeMiuix.kt
 @@ -105,6 +105,7 @@ fun HomePagerMiuix(
@@ -603,7 +559,7 @@ index 9190dc0f..bc69c764 100644
                          contentScale = FixedScale(1.5f)
                      )
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt
-index 1b43e797..3184ca7d 100644
+index e8a6500b..cc3fe1f5 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt
 +++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/module/ModuleMiuix.kt
 @@ -102,6 +102,7 @@ import me.weishu.kernelsu.ui.component.miuix.searchPageModifier

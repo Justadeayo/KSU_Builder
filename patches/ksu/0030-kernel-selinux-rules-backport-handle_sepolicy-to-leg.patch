@@ -1,7 +1,7 @@
-From 19158631ff8bb1d190111c9bab002466840b25a8 Mon Sep 17 00:00:00 2001
+From bb7b423ea076fbc94afc3c9bc715e508a47052eb Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 12 Mar 2026 18:28:16 +0800
-Subject: [PATCH 30/90] kernel: selinux/rules: backport handle_sepolicy to
+Subject: [PATCH 030/104] kernel: selinux/rules: backport handle_sepolicy to
  legacy policydb
 
 

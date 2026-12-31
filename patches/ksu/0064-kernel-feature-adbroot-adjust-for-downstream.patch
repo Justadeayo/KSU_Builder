@@ -1,7 +1,7 @@
-From b72e85429d18702dcd1419678477dc057f92feea Mon Sep 17 00:00:00 2001
+From e6b9507f83918673d87d16fde716306a95c8c4c7 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sat, 14 Nov 2026 16:15:00 +0800
-Subject: [PATCH 64/90] kernel: feature: adbroot: adjust for downstream
+Subject: [PATCH 064/104] kernel: feature: adbroot: adjust for downstream
 
 
 diff --git a/kernel/Kconfig b/kernel/Kconfig

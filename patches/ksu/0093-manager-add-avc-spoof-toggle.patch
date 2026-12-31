@@ -1,26 +1,11 @@
-From 0f94c095bebf31ae193a74e563ad02d7f90cb60a Mon Sep 17 00:00:00 2001
+From b2ebb5fb216b5418eed829f18c64d94831cf0610 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 3/9] manager: add avc spoof toggle
+Subject: [PATCH 093/104] manager: add avc spoof toggle
 
 (cherry picked from commit f2a5c911025e309963ae9dff220fcc77d3c0d51f)
 
 Credits: KOWX712
----
- manager/app/src/main/cpp/jni.cc               | 11 +++++++++++
- manager/app/src/main/cpp/ksu.cc               | 19 +++++++++++++++++++
- manager/app/src/main/cpp/ksu.h                |  5 +++++
- .../main/java/me/weishu/kernelsu/Natives.kt   |  9 +++++++++
- .../data/repository/SettingsRepository.kt     |  4 ++++
- .../data/repository/SettingsRepositoryImpl.kt |  6 ++++++
- .../ui/screen/settings/SettingsMaterial.kt    | 19 +++++++++++++++++++
- .../ui/screen/settings/SettingsMiuix.kt       | 13 +++++++++++++
- .../ui/screen/settings/SettingsScreen.kt      |  1 +
- .../ui/screen/settings/SettingsUiState.kt     |  5 +++++
- .../ui/viewmodel/SettingsViewModel.kt         | 13 +++++++++++++
- .../src/main/res/values-zh-rCN/strings.xml    |  2 ++
- manager/app/src/main/res/values/strings.xml   |  2 ++
- 13 files changed, 109 insertions(+)
 
 diff --git a/manager/app/src/main/cpp/jni.cc b/manager/app/src/main/cpp/jni.cc
 index b70fbd4a..1d68e95e 100644

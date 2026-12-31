@@ -1,7 +1,7 @@
-From 4c8d526e7e8f19d65b48c03d5a07ad9a4e51d437 Mon Sep 17 00:00:00 2001
+From ea748530b3d06cbf4e84014c0ad2704904c25a7e Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 31 Oct 2025 05:20:15 +0800
-Subject: [PATCH 33/90] kernel: supercall: provide sys_reboot handler
+Subject: [PATCH 033/104] kernel: supercall: provide sys_reboot handler
 
 
 diff --git a/kernel/supercall/supercall.c b/kernel/supercall/supercall.c

@@ -1,7 +1,7 @@
-From b0e0f84becd17f6dfaa4d965ebaf0a812cb519e2 Mon Sep 17 00:00:00 2001
+From 8db80ec28b0cbe7a4d28d55d2d18fdb204a10b3b Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 19 Oct 2026 17:50:43 +0800
-Subject: [PATCH 12/90] kernel: add legacy support files
+Subject: [PATCH 012/104] kernel: add legacy support files
 
 
 diff --git a/kernel/LICENSE b/kernel/LICENSE

@@ -1,7 +1,7 @@
-From 03d41a0b9c924ec2cf93e661ae82605829b8b14f Mon Sep 17 00:00:00 2001
+From 6903ce18e58639449fd0525f03d16fddf4b2e3d8 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 08:44:12 +0800
-Subject: [PATCH 5/9] manager: add webui shortcut in settings screen
+Subject: [PATCH 095/104] manager: add webui shortcut in settings screen
 
 - KernelSU toolkit
 - KPatch Next
@@ -9,16 +9,6 @@ Subject: [PATCH 5/9] manager: add webui shortcut in settings screen
 (cherry picked from commit 25d147eec5572cac6c9897f7bfdd2eec10c8248a)
 
 Credits: KOWX712
----
- .../ui/screen/settings/SettingsMaterial.kt    | 52 +++++++++++++++++++
- .../ui/screen/settings/SettingsMiuix.kt       | 27 ++++++++++
- .../ui/screen/settings/SettingsScreen.kt      | 17 ++++++
- .../ui/screen/settings/SettingsUiState.kt     |  5 ++
- .../java/me/weishu/kernelsu/ui/util/KsuCli.kt |  5 ++
- .../ui/viewmodel/SettingsViewModel.kt         |  7 +++
- .../src/main/res/values-zh-rCN/strings.xml    |  4 ++
- manager/app/src/main/res/values/strings.xml   |  4 ++
- 8 files changed, 121 insertions(+)
 
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMaterial.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/settings/SettingsMaterial.kt
 index 61fc6daa..577d93ad 100644

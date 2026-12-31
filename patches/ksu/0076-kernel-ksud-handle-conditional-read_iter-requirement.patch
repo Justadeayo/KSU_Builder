@@ -1,8 +1,8 @@
-From 00302088a4244b97ff06ffbae4966d503182cf2b Mon Sep 17 00:00:00 2001
+From ca9df9a2c13c0bcded69fe7a2c15109f71edabd4 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Fri, 13 Jun 2025 18:53:15 +0800
-Subject: [PATCH 76/90] kernel: ksud: handle conditional read_iter requirement
- for < 3.16
+Subject: [PATCH 076/104] kernel: ksud: handle conditional read_iter
+ requirement for < 3.16
 
 
 diff --git a/kernel/Makefile b/kernel/Makefile

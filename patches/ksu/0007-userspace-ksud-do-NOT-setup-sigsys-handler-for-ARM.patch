@@ -1,7 +1,7 @@
-From b2ad2e222caeb42ec17e6a43150de9924bbaf6ae Mon Sep 17 00:00:00 2001
+From aba66ad170d6caae6aea0b34b3c6264bc22e0eff Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Mon, 7 Sep 2026 12:29:22 +0800
-Subject: [PATCH 07/90] userspace: ksud: skip sigsys handler setup on ARM
+Subject: [PATCH 007/104] userspace: ksud: skip sigsys handler setup on ARM
 
 
 diff --git a/userspace/ksud/src/ksucalls.rs b/userspace/ksud/src/ksucalls.rs

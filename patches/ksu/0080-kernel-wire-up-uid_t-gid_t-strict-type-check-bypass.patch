@@ -1,7 +1,7 @@
-From ff40a9098c19dfca6c8bbdfcc03cd8de10ce70d4 Mon Sep 17 00:00:00 2001
+From 52450bb8e07d44bba091b27d5d3ea6682d2da58f Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 13 Nov 2025 08:22:18 +0800
-Subject: [PATCH 79/90] kernel: wire up uid_t/gid_t strict type check bypass
+Subject: [PATCH 079/104] kernel: wire up uid_t/gid_t strict type check bypass
 
 
 diff --git a/kernel/feature/kernel_umount.c b/kernel/feature/kernel_umount.c

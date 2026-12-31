@@ -1,7 +1,7 @@
-From 43ae5ef29f8bd274f92169a0fb60ab2d5e693b71 Mon Sep 17 00:00:00 2001
+From ebf09327ba0e5cb49dda9116311ec71356537316 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Sun, 3 May 2026 00:08:16 +0800
-Subject: [PATCH 29/90] kernel: selinux/sepolicy: abstract avtab slot access
+Subject: [PATCH 029/104] kernel: selinux/sepolicy: abstract avtab slot access
  for compat
 
 

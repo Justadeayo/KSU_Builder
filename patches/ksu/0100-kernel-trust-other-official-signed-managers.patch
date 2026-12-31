@@ -1,15 +1,12 @@
-From 4e52d287e70603bc7aab07a7fb52234d68d63345 Mon Sep 17 00:00:00 2001
+From 80f97891544b96a8d14118f9b4b19268482fbd40 Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Wed, 30 Dec 2026 13:58:31 +0100
-Subject: [PATCH] kernel: trust other official-signed managers
+Subject: [PATCH 100/104] kernel: trust other official-signed managers
 
 Accept manager APKs signed by BakaSU, KOWX712, midori01 and KernelSU-Next
 in addition to the configured key and tiann's official key.
 
 Credits: sKernelSU, KOWX712, Baka-SU, midori01, rifsxd
----
- kernel/manager/apk_sign.c | 26 +++++++++++++++++++++++++-
- 1 file changed, 25 insertions(+), 1 deletion(-)
 
 diff --git a/kernel/manager/apk_sign.c b/kernel/manager/apk_sign.c
 index c6269ff4..664ce918 100644
