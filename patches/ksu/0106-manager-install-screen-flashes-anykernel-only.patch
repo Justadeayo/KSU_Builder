@@ -1,14 +1,27 @@
-From 9a273ae9a85a7a409dce28456d30bd9444e505b7 Mon Sep 17 00:00:00 2001
+From efbf5b3d092c4863747cd42b93ba317d7cdfe85d Mon Sep 17 00:00:00 2001
 From: Justus <justadeayo@gmail.com>
 Date: Thu, 31 Dec 2026 19:59:13 +0100
-Subject: [PATCH] manager: install screen flashes AnyKernel only
+Subject: [PATCH] fix: manager: install screen flashes AnyKernel only
 
-Remove the select-file, download and direct-install options. AnyKernel is
-the only install method left.
+Remove the select-file, download and direct-install options. AnyKernel is the only install method left.
 ---
+ .../me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt    | 2 +-
  .../me/weishu/kernelsu/ui/screen/install/InstallScreen.kt   | 6 ------
- 1 file changed, 6 deletions(-)
+ 2 files changed, 1 insertion(+), 7 deletions(-)
 
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt
+index b4c4f7b4..aba6890b 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallMiuix.kt
+@@ -219,7 +219,7 @@ internal fun InstallScreenMiuix(
+                                         if (uiState.lkmSelection is LkmSelection.LkmUri) {
+                                             IconButton(onClick = actions.onClearLkm) {
+                                                 Icon(
+-                                                    MiuixIcons.Symbol.Close1.toImageVector(),
++                                                    MiuixIcons.Symbol.Close.toImageVector(),
+                                                     modifier = Modifier.size(16.dp),
+                                                     contentDescription = stringResource(android.R.string.cancel),
+                                                     tint = colorScheme.onSurfaceVariantActions
 diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt
 index 88182834..fd58994f 100644
 --- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt
@@ -28,4 +41,3 @@ index 88182834..fd58994f 100644
      }
 -- 
 2.43.0
-
