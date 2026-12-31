@@ -1,0 +1,31 @@
+From 9a273ae9a85a7a409dce28456d30bd9444e505b7 Mon Sep 17 00:00:00 2001
+From: Justus <justadeayo@gmail.com>
+Date: Thu, 31 Dec 2026 19:59:13 +0100
+Subject: [PATCH] manager: install screen flashes AnyKernel only
+
+Remove the select-file, download and direct-install options. AnyKernel is
+the only install method left.
+---
+ .../me/weishu/kernelsu/ui/screen/install/InstallScreen.kt   | 6 ------
+ 1 file changed, 6 deletions(-)
+
+diff --git a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt
+index 88182834..fd58994f 100644
+--- a/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt
++++ b/manager/app/src/main/java/me/weishu/kernelsu/ui/screen/install/InstallScreen.kt
+@@ -79,12 +79,6 @@ fun InstallScreen() {
+     val downloadFileMsg = stringResource(id = R.string.download_dialog_msg)
+     val installMethodOptions = remember(rootAvailable, isAbDevice, isGkiDevice, selectFileTip, selectFileTipNoGki, downloadFileMsg) {
+         buildList {
+-            add(InstallMethod.SelectFile(summary = if (isGkiDevice) selectFileTip else selectFileTipNoGki))
+-            add(InstallMethod.DownloadFile(summary = downloadFileMsg))
+-            if (rootAvailable && isGkiDevice) {
+-                add(InstallMethod.DirectInstall)
+-                if (isAbDevice) add(InstallMethod.DirectInstallToInactiveSlot)
+-            }
+             if (rootAvailable) add(InstallMethod.AnyKernel())
+         }
+     }
+-- 
+2.43.0
+
